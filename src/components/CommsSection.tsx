@@ -8,8 +8,9 @@ import {
   Terminal,
   CheckCircle2,
   ArrowUpRight,
+  MessageCircle,
 } from "lucide-react";
-import { GithubIcon, LinkedinIcon } from "@/components/BrandIcons";
+import { GithubIcon, LinkedinIcon, InstagramIcon } from "@/components/BrandIcons";
 import { COMMS_LINKS } from "@/data/portfolio";
 
 export function CommsSection() {
@@ -79,6 +80,50 @@ export function CommsSection() {
             </a>
 
             <a
+              href={COMMS_LINKS.whatsapp}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="terminal-panel terminal-panel-hover flex items-center justify-between rounded-2xl p-5"
+            >
+              <div className="flex items-center gap-4">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#438BFF]/35 bg-[#080D18] text-[#42D9E8]">
+                  <MessageCircle className="h-5 w-5" />
+                </span>
+                <div>
+                  <p className="font-mono text-[11px] text-[#94A3B8]">
+                    WHATSAPP_DIRECT
+                  </p>
+                  <p className="font-sans text-base font-semibold text-[#F5F7FA]">
+                    {COMMS_LINKS.whatsappDisplay}
+                  </p>
+                </div>
+              </div>
+              <ArrowUpRight className="h-4 w-4 text-[#42D9E8]" />
+            </a>
+
+            <a
+              href={COMMS_LINKS.instagram}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="terminal-panel terminal-panel-hover flex items-center justify-between rounded-2xl p-5"
+            >
+              <div className="flex items-center gap-4">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#438BFF]/35 bg-[#080D18] text-[#42D9E8]">
+                  <InstagramIcon className="h-5 w-5" />
+                </span>
+                <div>
+                  <p className="font-mono text-[11px] text-[#94A3B8]">
+                    INSTAGRAM
+                  </p>
+                  <p className="font-sans text-base font-semibold text-[#F5F7FA]">
+                    {COMMS_LINKS.instagramHandle}
+                  </p>
+                </div>
+              </div>
+              <ArrowUpRight className="h-4 w-4 text-[#42D9E8]" />
+            </a>
+
+            <a
               href={COMMS_LINKS.github}
               target="_blank"
               rel="noopener noreferrer"
@@ -93,7 +138,7 @@ export function CommsSection() {
                     GITHUB_REPOSITORY
                   </p>
                   <p className="font-sans text-base font-semibold text-[#F5F7FA]">
-                    github.com/pieteralva
+                    github.com/PieterAlva
                   </p>
                 </div>
               </div>
@@ -115,7 +160,7 @@ export function CommsSection() {
                     LINKEDIN_NETWORK
                   </p>
                   <p className="font-sans text-base font-semibold text-[#F5F7FA]">
-                    linkedin.com/in/pieteralva
+                    Pieter Alva Pradana
                   </p>
                 </div>
               </div>

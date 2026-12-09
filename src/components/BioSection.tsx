@@ -37,13 +37,12 @@ export function BioSection() {
             className="lg:col-span-4"
           >
             <div className="terminal-panel h-full rounded-2xl p-4">
-              <div className="overflow-hidden rounded-xl border border-[#438BFF]/30 bg-[#080D18]">
+              <div className="relative aspect-[4/5] overflow-hidden rounded-xl border border-[#438BFF]/30 bg-[#080D18]">
                 <Image
-                  src="/images/operator-profile.svg"
-                  alt="Pieter Alva Pradana operator profile portrait"
-                  width={480}
-                  height={560}
-                  className="h-auto w-full object-cover"
+                  src="/images/pieter-profile.jpg"
+                  alt="Pieter Alva Pradana profile photograph"
+                  fill
+                  className="object-cover object-top"
                 />
               </div>
               <div className="mt-4 space-y-2 border-t border-[#438BFF]/15 pt-4 font-mono text-xs">

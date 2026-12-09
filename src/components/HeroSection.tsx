@@ -100,7 +100,7 @@ export function HeroSection() {
 
             <a
               href={COMMS_LINKS.cvUrl}
-              download="CV-Pieter-Alva-Pradana.txt"
+              download="CV-Pieter-Alva-Pradana.pdf"
               className="inline-flex items-center gap-2 rounded-lg border border-[#94A3B8]/30 bg-transparent px-4 py-3 font-mono text-xs font-semibold tracking-wider text-[#94A3B8] transition hover:border-[#F5F7FA]/60 hover:text-[#F5F7FA]"
             >
               <Download className="h-4 w-4" />
