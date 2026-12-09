@@ -16,18 +16,19 @@ export function TinyPredatorsShowcase() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="font-mono text-xs tracking-[0.2em] text-[var(--accent-cyan)]">
-              SPECIAL_GAME_SHOWCASE {"//"} UNITY_2D_FEATURE
+            <p className="text-xs font-semibold uppercase tracking-widest text-[var(--accent-cyan)]">
+              {lang === "id" ? "Sorotan Game Unity 2D" : "Featured 2D Game"}
             </p>
             <h2 className="mt-2 font-sans text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
-              TINY PREDATORS — {lang === "id" ? "DUNIA BAWAH LAUT" : "UNDERWATER WORLD"}
+              Tiny Predators —{" "}
+              {lang === "id" ? "Petualangan Bawah Laut" : "Underwater Survival"}
             </h2>
           </div>
           <Link
             href="/projects/tiny-predators"
-            className="inline-flex items-center gap-2 font-mono text-xs font-semibold text-[var(--accent-cyan)] transition hover:text-[var(--text-primary)]"
+            className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--accent-cyan)] transition hover:text-[var(--text-primary)]"
           >
-            {lang === "id" ? "BUKA DETAIL GAME" : "OPEN FULL GAME DOSSIER"}
+            {lang === "id" ? "Lihat Detail Game" : "View Game Details"}
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
@@ -127,9 +128,9 @@ export function TinyPredatorsShowcase() {
           {/* Gameplay + Development Process + Unity Tech */}
           <div className="mt-8 grid gap-6 lg:grid-cols-2">
             <div className="rounded-2xl border border-white/15 bg-slate-950/60 p-6 backdrop-blur-md">
-              <div className="mb-2 flex items-center gap-2 font-mono text-xs text-amber-300">
+              <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-300">
                 <Sparkles className="h-4 w-4" />
-                <span>GAMEPLAY_LOOP</span>
+                <span>{lang === "id" ? "Cara Bermain" : "Gameplay"}</span>
               </div>
               <h3 className="font-sans text-xl font-bold text-white">
                 {lang === "id"
@@ -144,9 +145,13 @@ export function TinyPredatorsShowcase() {
             </div>
 
             <div className="rounded-2xl border border-white/15 bg-slate-950/60 p-6 backdrop-blur-md">
-              <div className="mb-2 flex items-center gap-2 font-mono text-xs text-cyan-300">
+              <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-cyan-300">
                 <Layers className="h-4 w-4" />
-                <span>DEVELOPMENT_PROCESS &amp; UNITY_TECH</span>
+                <span>
+                  {lang === "id"
+                    ? "Proses Pembuatan & Unity"
+                    : "How It Was Built"}
+                </span>
               </div>
               <p className="text-sm leading-relaxed text-sky-100/85">
                 {lang === "id" ? (

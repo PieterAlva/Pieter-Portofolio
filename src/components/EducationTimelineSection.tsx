@@ -12,12 +12,22 @@ type TrackFilter =
   | "CAREER_JOURNEY"
   | "ACHIEVEMENT_DATABASE";
 
-const TRACKS: { id: TrackFilter; label: string }[] = [
-  { id: "ALL", label: "ALL_RECORDS" },
-  { id: "EDUCATION_LOG", label: "EDUCATION_LOG" },
-  { id: "CAREER_JOURNEY", label: "CAREER_JOURNEY" },
-  { id: "ACHIEVEMENT_DATABASE", label: "ACHIEVEMENT_DATABASE" },
+const TRACKS: { id: TrackFilter; en: string; idLabel: string }[] = [
+  { id: "ALL", en: "All", idLabel: "Semua" },
+  { id: "EDUCATION_LOG", en: "Education", idLabel: "Pendidikan" },
+  { id: "CAREER_JOURNEY", en: "Experience", idLabel: "Pengalaman" },
+  {
+    id: "ACHIEVEMENT_DATABASE",
+    en: "Organizations & Certs",
+    idLabel: "Organisasi & Sertifikat",
+  },
 ];
+
+function getTrackLabel(track: TimelineEntry["track"], lang: "en" | "id") {
+  if (track === "EDUCATION_LOG") return lang === "id" ? "Pendidikan" : "Education";
+  if (track === "CAREER_JOURNEY") return lang === "id" ? "Pengalaman" : "Experience";
+  return lang === "id" ? "Organisasi & Sertifikat" : "Organizations & Certs";
+}
 
 function getTrackIcon(track: TimelineEntry["track"]) {
   if (track === "EDUCATION_LOG") return GraduationCap;
@@ -42,13 +52,13 @@ export function EducationTimelineSection() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-10 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="font-mono text-xs tracking-[0.2em] text-[var(--accent-cyan)]">
-              EDUCATION_LOG {"//"} CAREER_JOURNEY {"//"} ACHIEVEMENT_DATABASE
+            <p className="text-xs font-semibold uppercase tracking-widest text-[var(--accent-cyan)]">
+              {lang === "id" ? "Riwayat & Pencapaian" : "Background"}
             </p>
             <h2 className="mt-2 font-sans text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
               {lang === "id"
-                ? "PENDIDIKAN & PENGALAMAN"
-                : "EDUCATION & EXPERIENCE"}
+                ? "Pendidikan & Pengalaman"
+                : "Education & Experience"}
             </h2>
           </div>
 
@@ -58,13 +68,13 @@ export function EducationTimelineSection() {
                 key={track.id}
                 type="button"
                 onClick={() => setActiveTrack(track.id)}
-                className={`rounded-lg border px-3 py-1.5 font-mono text-[11px] tracking-wider transition ${
+                className={`rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition ${
                   activeTrack === track.id
                     ? "border-[var(--accent-cyan)] bg-[var(--accent-cyan)]/15 text-[var(--accent-cyan)]"
                     : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                 }`}
               >
-                {track.label}
+                {lang === "id" ? track.idLabel : track.en}
               </button>
             ))}
           </div>
@@ -91,16 +101,13 @@ export function EducationTimelineSection() {
                 <div className="terminal-panel terminal-panel-hover rounded-2xl p-5 sm:p-6">
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
                     <div className="flex flex-wrap items-center gap-2.5">
-                      <span className="rounded bg-[var(--accent-blue)]/15 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[var(--accent-cyan)]">
-                        {entry.track}
+                      <span className="rounded-md bg-[var(--accent-blue)]/15 px-2.5 py-0.5 text-xs font-semibold text-[var(--accent-cyan)]">
+                        {getTrackLabel(entry.track, lang)}
                       </span>
-                      <span className="font-mono text-xs text-[var(--text-muted)]">
+                      <span className="text-xs font-medium text-[var(--text-muted)]">
                         {entry.period}
                       </span>
                     </div>
-                    <span className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-card-inner)] px-2.5 py-0.5 font-mono text-[10px] text-[var(--accent-cyan)]">
-                      {entry.status}
-                    </span>
                   </div>
 
                   <h3 className="mt-3 font-sans text-xl font-bold text-[var(--text-primary)]">

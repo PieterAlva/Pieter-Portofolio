@@ -34,14 +34,14 @@ export function ProjectDetailClient({
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <Link
           href="/#project-archive"
-          className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 font-mono text-xs text-[var(--text-muted)] transition hover:border-[var(--accent-cyan)] hover:text-[var(--accent-cyan)]"
+          className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-medium text-[var(--text-muted)] transition hover:border-[var(--accent-cyan)] hover:text-[var(--accent-cyan)]"
         >
           <ArrowLeft className="h-4 w-4" />
-          {lang === "id" ? "KEMBALI_KE_ARSIP" : "RETURN_TO_ARCHIVE"}
+          {lang === "id" ? "Kembali ke Daftar Proyek" : "Back to Projects"}
         </Link>
 
-        <span className="font-mono text-xs text-[var(--accent-cyan)]">
-          {project.code} {"//"} {project.year}
+        <span className="text-xs font-medium text-[var(--accent-cyan)]">
+          {project.year} · {project.role}
         </span>
       </div>
 
@@ -69,12 +69,12 @@ export function ProjectDetailClient({
       {/* Metadata & Links */}
       <div className="mb-10 grid gap-6 lg:grid-cols-12">
         <div className="terminal-panel rounded-2xl p-6 lg:col-span-8">
-          <div className="mb-4 flex items-center gap-2 font-mono text-xs text-[var(--accent-cyan)]">
+          <div className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--accent-cyan)]">
             <CheckCircle2 className="h-4 w-4" />
             <span>
               {lang === "id"
-                ? "FITUR_UTAMA & IMPLEMENTASI"
-                : "KEY_FEATURES & IMPLEMENTATION"}
+                ? "Fitur Utama & Implementasi"
+                : "Key Features & Implementation"}
             </span>
           </div>
           <ul className="space-y-3 text-sm leading-relaxed text-[var(--text-primary)]">
@@ -87,10 +87,10 @@ export function ProjectDetailClient({
           </ul>
 
           <div className="mt-6 border-t border-[var(--border-subtle)] pt-5">
-            <div className="mb-2 flex items-center gap-2 font-mono text-xs text-[var(--accent-blue)]">
+            <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--accent-blue)]">
               <Layers className="h-4 w-4" />
               <span>
-                {lang === "id" ? "ARSITEKTUR_SISTEM" : "SYSTEM_ARCHITECTURE"}
+                {lang === "id" ? "Arsitektur Sistem" : "System Architecture"}
               </span>
             </div>
             <p className="text-sm leading-relaxed text-[var(--text-muted)]">
@@ -101,9 +101,9 @@ export function ProjectDetailClient({
 
         <div className="flex flex-col gap-6 lg:col-span-4">
           <div className="terminal-panel rounded-2xl p-6">
-            <div className="mb-4 flex items-center gap-2 font-mono text-xs text-[var(--accent-cyan)]">
+            <div className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--accent-cyan)]">
               <Cpu className="h-4 w-4" />
-              <span>PROJECT_METADATA</span>
+              <span>{lang === "id" ? "Informasi Proyek" : "Project Info"}</span>
             </div>
             <dl className="space-y-3 font-mono text-xs">
               <div className="flex justify-between border-b border-[var(--border-subtle)] pb-2">
@@ -146,16 +146,16 @@ export function ProjectDetailClient({
                 className="inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card-inner)] px-4 py-2.5 font-mono text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--accent-cyan)] hover:text-[var(--accent-cyan)]"
               >
                 <GithubIcon className="h-4 w-4" />
-                GITHUB_REPOSITORY
+                {lang === "id" ? "Lihat di GitHub" : "View on GitHub"}
               </a>
               <a
                 href={project.liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#438BFF] to-[#42D9E8] px-4 py-2.5 font-mono text-xs font-semibold text-slate-950 transition hover:brightness-110"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#438BFF] to-[#42D9E8] px-4 py-2.5 text-xs font-semibold text-slate-950 transition hover:brightness-110"
               >
                 <ExternalLink className="h-4 w-4" />
-                LIVE_DEMO
+                {lang === "id" ? "Lihat Demo" : "Live Demo"}
               </a>
             </div>
           </div>
@@ -171,8 +171,8 @@ export function ProjectDetailClient({
           <div className="flex items-center gap-3">
             <ArrowLeft className="h-4 w-4 text-[var(--accent-cyan)]" />
             <div>
-              <p className="font-mono text-[10px] text-[var(--text-muted)]">
-                {lang === "id" ? "PROYEK_SEBELUMNYA" : "PREVIOUS_RECORD"}
+              <p className="text-[11px] text-[var(--text-muted)]">
+                {lang === "id" ? "Proyek Sebelumnya" : "Previous Project"}
               </p>
               <p className="font-sans text-sm font-semibold text-[var(--text-primary)]">
                 {prevProject.title}
@@ -187,8 +187,8 @@ export function ProjectDetailClient({
         >
           <div className="flex items-center gap-3">
             <div>
-              <p className="font-mono text-[10px] text-[var(--text-muted)]">
-                {lang === "id" ? "PROYEK_BERIKUTNYA" : "NEXT_RECORD"}
+              <p className="text-[11px] text-[var(--text-muted)]">
+                {lang === "id" ? "Proyek Berikutnya" : "Next Project"}
               </p>
               <p className="font-sans text-sm font-semibold text-[var(--text-primary)]">
                 {nextProject.title}

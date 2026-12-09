@@ -13,11 +13,11 @@ import { ProjectPreview } from "@/components/ProjectPreview";
 import { usePreferences } from "@/components/PreferencesProvider";
 import { PROJECTS, type ProjectCategory } from "@/data/portfolio";
 
-const CATEGORIES: ("ALL" | ProjectCategory)[] = [
-  "ALL",
-  "WEB DEVELOPMENT",
-  "MOBILE DEVELOPMENT",
-  "GAME DEVELOPMENT",
+const CATEGORIES: { id: "ALL" | ProjectCategory; en: string; idLabel: string }[] = [
+  { id: "ALL", en: "All Projects", idLabel: "Semua" },
+  { id: "WEB DEVELOPMENT", en: "Web", idLabel: "Web" },
+  { id: "MOBILE DEVELOPMENT", en: "Mobile", idLabel: "Mobile" },
+  { id: "GAME DEVELOPMENT", en: "Game", idLabel: "Game" },
 ];
 
 export function ProjectArchiveSection() {
@@ -40,36 +40,36 @@ export function ProjectArchiveSection() {
         {/* Header & Filter Bar */}
         <div className="mb-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="font-mono text-xs tracking-[0.2em] text-[var(--accent-cyan)]">
-              PROJECT_ARCHIVE {"//"} DATABASE_INDEX
+            <p className="text-xs font-semibold uppercase tracking-widest text-[var(--accent-cyan)]">
+              {lang === "id" ? "Portofolio Proyek" : "Selected Works"}
             </p>
             <h2 className="mt-2 font-sans text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
               {lang === "id"
-                ? "ARSIP PROYEK UNGGULAN"
-                : "FEATURED ENGINEERING ARCHIVE"}
+                ? "Karya & Sistem yang Pernah Dibangun"
+                : "Projects I’ve Built"}
             </h2>
             <p className="mt-2 max-w-2xl text-sm text-[var(--text-muted)] sm:text-base">
               {lang === "id"
-                ? `${PROJECTS.length} sistem terdokumentasi di bidang pengembangan web, aplikasi mobile, dan game Unity 2D. Pilih proyek untuk melihat detail arsitekturnya.`
-                : `${PROJECTS.length} documented systems across web platforms, mobile utilities, and Unity 2D game development. Select any record to inspect its architecture.`}
+                ? `${PROJECTS.length} proyek di bidang pengembangan web, aplikasi mobile, dan game Unity 2D. Klik salah satu kartu untuk melihat detailnya.`
+                : `${PROJECTS.length} projects across web platforms, mobile apps, and Unity 2D game development. Select any card to read more.`}
             </p>
           </div>
 
           <div className="flex flex-wrap gap-2">
             {CATEGORIES.map((cat) => {
-              const isSelected = activeCategory === cat;
+              const isSelected = activeCategory === cat.id;
               return (
                 <button
-                  key={cat}
+                  key={cat.id}
                   type="button"
-                  onClick={() => setActiveCategory(cat)}
-                  className={`rounded-lg border px-3.5 py-2 font-mono text-xs tracking-wider transition ${
+                  onClick={() => setActiveCategory(cat.id)}
+                  className={`rounded-xl border px-4 py-2 text-xs font-semibold transition ${
                     isSelected
                       ? "border-[var(--accent-cyan)] bg-[var(--accent-cyan)]/15 text-[var(--accent-cyan)]"
                       : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:border-[var(--accent-blue)] hover:text-[var(--text-primary)]"
                   }`}
                 >
-                  {cat}
+                  {lang === "id" ? cat.idLabel : cat.en}
                 </button>
               );
             })}

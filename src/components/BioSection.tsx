@@ -18,20 +18,24 @@ export function BioSection() {
         {/* Section Header */}
         <div className="mb-12 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="font-mono text-xs tracking-[0.2em] text-[var(--accent-cyan)]">
-              BIO_DATA {"//"} PERSONAL_TELEMETRY
+            <p className="text-xs font-semibold uppercase tracking-widest text-[var(--accent-cyan)]">
+              {lang === "id" ? "Tentang Saya" : "About Me"}
             </p>
             <h2 className="mt-2 font-sans text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
-              {lang === "id" ? "PROFIL OPERATOR" : "OPERATOR PROFILE"}
+              {lang === "id"
+                ? "Mengenal Pieter Lebih Dekat"
+                : "Background & Story"}
             </h2>
           </div>
-          <p className="font-mono text-xs text-[var(--text-muted)]">
-            ORIGIN: MECHANICAL_ENG &rarr; SOFTWARE_ENG
+          <p className="text-sm text-[var(--text-muted)]">
+            {lang === "id"
+              ? "Dari Teknik Mesin ke Rekayasa Perangkat Lunak"
+              : "From Mechanical Engineering to Software Engineering"}
           </p>
         </div>
 
         <div className="grid gap-8 lg:grid-cols-12">
-          {/* Profile Photograph & Core Badges */}
+          {/* Profile Photo */}
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -43,27 +47,27 @@ export function BioSection() {
               <div className="relative aspect-[4/5] overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card-inner)]">
                 <Image
                   src="/images/pieter-profile.jpg"
-                  alt="Pieter Alva Pradana profile photograph"
+                  alt="Pieter Alva Pradana"
                   fill
                   className="object-cover object-top"
                 />
               </div>
-              <div className="mt-4 space-y-2 border-t border-[var(--border-subtle)] pt-4 font-mono text-xs">
+              <div className="mt-4 space-y-2 border-t border-[var(--border-subtle)] pt-4 text-xs">
                 <div className="flex items-center justify-between text-[var(--text-muted)]">
-                  <span>OPERATOR</span>
-                  <span className="text-[var(--text-primary)]">
+                  <span>{lang === "id" ? "Nama" : "Name"}</span>
+                  <span className="font-medium text-[var(--text-primary)]">
                     {BIO_DATA.fullName}
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-[var(--text-muted)]">
-                  <span>BASE</span>
-                  <span className="text-[var(--accent-cyan)]">
-                    Surakarta, ID
+                  <span>{lang === "id" ? "Kota" : "City"}</span>
+                  <span className="font-medium text-[var(--accent-cyan)]">
+                    Surakarta, Indonesia
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-[var(--text-muted)]">
-                  <span>FOCUS</span>
-                  <span className="text-[var(--text-primary)]">
+                  <span>{lang === "id" ? "Bidang" : "Focus"}</span>
+                  <span className="font-medium text-[var(--text-primary)]">
                     Web · Mobile · Unity
                   </span>
                 </div>
@@ -71,7 +75,7 @@ export function BioSection() {
             </div>
           </motion.div>
 
-          {/* Biography & Engineering Transition */}
+          {/* Biography & Transition */}
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -79,21 +83,20 @@ export function BioSection() {
             transition={{ duration: 0.45, delay: 0.08 }}
             className="flex flex-col gap-6 lg:col-span-8"
           >
-            {/* Journey Highlight Card */}
             <div className="terminal-panel rounded-2xl p-6 sm:p-7">
-              <div className="mb-4 flex items-center gap-2 font-mono text-xs text-[var(--accent-cyan)]">
+              <div className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--accent-cyan)]">
                 <ArrowRightLeft className="h-4 w-4" />
                 <span>
                   {lang === "id"
-                    ? "TRANSISI_BIDANG // TEKNIK_MESIN_KE_RPL"
-                    : "DISCIPLINE_TRANSITION // MECHANICAL_TO_SOFTWARE"}
+                    ? "Perjalanan Lintas Disiplin"
+                    : "Cross-Discipline Journey"}
                 </span>
               </div>
 
               <div className="mb-5 grid gap-3 sm:grid-cols-2">
                 <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card-inner)] p-4">
-                  <p className="font-mono text-[11px] text-[var(--text-muted)]">
-                    2021 — 2024 // FOUNDATION
+                  <p className="text-xs text-[var(--text-muted)]">
+                    2021 — 2024 · {lang === "id" ? "Fondasi" : "Foundation"}
                   </p>
                   <p className="mt-1 font-sans text-base font-semibold text-[var(--text-primary)]">
                     {lang === "id" ? "Teknik Mesin" : "Mechanical Engineering"}
@@ -103,9 +106,9 @@ export function BioSection() {
                   </p>
                 </div>
                 <div className="rounded-xl border border-[var(--border-glow)] bg-[var(--bg-card-inner)] p-4">
-                  <p className="font-mono text-[11px] text-[var(--accent-cyan)]">
-                    2024 — {lang === "id" ? "SEKARANG" : "PRESENT"} {"//"}{" "}
-                    EVOLUTION
+                  <p className="text-xs text-[var(--accent-cyan)]">
+                    2024 — {lang === "id" ? "Sekarang" : "Present"} ·{" "}
+                    {lang === "id" ? "Saat Ini" : "Current"}
                   </p>
                   <p className="mt-1 font-sans text-base font-semibold text-[var(--text-primary)]">
                     {lang === "id"
@@ -126,15 +129,12 @@ export function BioSection() {
               </p>
             </div>
 
-            {/* Interests & Strengths */}
             <div className="grid gap-6 sm:grid-cols-2">
               <div className="terminal-panel rounded-2xl p-6">
-                <div className="mb-4 flex items-center gap-2 font-mono text-xs text-[var(--accent-cyan)]">
+                <div className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--accent-cyan)]">
                   <Compass className="h-4 w-4" />
                   <span>
-                    {lang === "id"
-                      ? "MINAT_PROFESIONAL"
-                      : "PROFESSIONAL_INTERESTS"}
+                    {lang === "id" ? "Minat Utama" : "Interests"}
                   </span>
                 </div>
                 <ul className="space-y-2.5 text-sm text-[var(--text-muted)]">
@@ -148,10 +148,10 @@ export function BioSection() {
               </div>
 
               <div className="terminal-panel rounded-2xl p-6">
-                <div className="mb-4 flex items-center gap-2 font-mono text-xs text-[var(--accent-cyan)]">
+                <div className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--accent-cyan)]">
                   <ShieldCheck className="h-4 w-4" />
                   <span>
-                    {lang === "id" ? "KEUNGGULAN_UTAMA" : "CORE_STRENGTHS"}
+                    {lang === "id" ? "Nilai & Kekuatan" : "Strengths"}
                   </span>
                 </div>
                 <ul className="space-y-2.5 text-sm text-[var(--text-muted)]">

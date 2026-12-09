@@ -2,9 +2,27 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Menu, X, Terminal, Sun, Moon, Languages } from "lucide-react";
-import { NAV_ITEMS } from "@/data/portfolio";
+import { Menu, X, Sun, Moon, Languages } from "lucide-react";
 import { usePreferences } from "@/components/PreferencesProvider";
+
+const NAV_LINKS = [
+  { id: "core-sys", en: "Home", idLabel: "Beranda", href: "/#core-sys" },
+  {
+    id: "project-archive",
+    en: "Projects",
+    idLabel: "Proyek",
+    href: "/#project-archive",
+  },
+  { id: "tech-stack", en: "Skills", idLabel: "Keahlian", href: "/#tech-stack" },
+  { id: "bio-data", en: "About", idLabel: "Tentang", href: "/#bio-data" },
+  {
+    id: "education",
+    en: "Journey",
+    idLabel: "Perjalanan",
+    href: "/#education",
+  },
+  { id: "comms", en: "Contact", idLabel: "Kontak", href: "/#comms" },
+];
 
 export function Navbar() {
   const [activeId, setActiveId] = useState("core-sys");
@@ -12,7 +30,7 @@ export function Navbar() {
   const { theme, lang, toggleTheme, toggleLang } = usePreferences();
 
   useEffect(() => {
-    const sections = NAV_ITEMS.map((item) =>
+    const sections = NAV_LINKS.map((item) =>
       document.getElementById(item.id)
     ).filter(Boolean) as HTMLElement[];
 
@@ -42,15 +60,12 @@ export function Navbar() {
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
         <Link
           href="/#core-sys"
-          className="group flex items-center gap-2.5 font-mono text-xs sm:text-sm tracking-wider text-[var(--text-primary)]"
+          className="group flex items-center gap-2.5 text-sm font-bold tracking-tight text-[var(--text-primary)]"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--accent-cyan)] transition group-hover:border-[var(--accent-cyan)]">
-            <Terminal className="h-4 w-4" />
+          <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs font-bold text-[var(--accent-cyan)] transition group-hover:border-[var(--accent-cyan)]">
+            PA
           </span>
-          <span className="font-semibold">
-            PIETER <span className="text-[var(--accent-blue)]">{"//"}</span>{" "}
-            <span className="text-[var(--accent-cyan)]">ARCHITECT</span>
-          </span>
+          <span>Pieter Alva</span>
         </Link>
 
         {/* Desktop Nav */}
@@ -58,31 +73,31 @@ export function Navbar() {
           aria-label="Primary navigation"
           className="hidden items-center gap-1 lg:flex"
         >
-          {NAV_ITEMS.map((item) => {
+          {NAV_LINKS.map((item) => {
             const isActive = activeId === item.id;
             return (
               <Link
                 key={item.id}
                 href={item.href}
-                className={`relative rounded-md px-3 py-1.5 font-mono text-xs tracking-wider transition ${
+                className={`rounded-lg px-3.5 py-1.5 text-sm font-medium transition ${
                   isActive
                     ? "bg-[var(--bg-surface)] text-[var(--accent-cyan)] border border-[var(--border-glow)]"
                     : "text-[var(--text-muted)] hover:text-[var(--text-primary)] border border-transparent"
                 }`}
               >
-                {item.label}
+                {lang === "id" ? item.idLabel : item.en}
               </Link>
             );
           })}
         </nav>
 
-        {/* Controls: Language, Theme, Status */}
+        {/* Controls */}
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={toggleLang}
             aria-label="Switch language"
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 font-mono text-[11px] font-semibold text-[var(--text-primary)] transition hover:border-[var(--accent-cyan)]"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--accent-cyan)]"
           >
             <Languages className="h-3.5 w-3.5 text-[var(--accent-cyan)]" />
             <span>{lang.toUpperCase()}</span>
@@ -102,11 +117,6 @@ export function Navbar() {
               <Moon className="h-4 w-4 text-blue-600" />
             )}
           </button>
-
-          <div className="hidden items-center gap-2 pl-2 font-mono text-[11px] text-[var(--text-muted)] xl:flex">
-            <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
-            <span>SYS_ONLINE</span>
-          </div>
 
           <button
             type="button"
@@ -128,20 +138,20 @@ export function Navbar() {
           className="border-t border-[var(--border-subtle)] bg-[var(--bg-deep)] px-4 py-3 lg:hidden"
         >
           <div className="grid grid-cols-2 gap-2">
-            {NAV_ITEMS.map((item) => {
+            {NAV_LINKS.map((item) => {
               const isActive = activeId === item.id;
               return (
                 <Link
                   key={item.id}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className={`rounded-md border px-3 py-2 font-mono text-xs tracking-wider transition ${
+                  className={`rounded-lg border px-3 py-2 text-xs font-medium transition ${
                     isActive
                       ? "border-[var(--border-glow)] bg-[var(--bg-surface)] text-[var(--accent-cyan)]"
                       : "border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                   }`}
                 >
-                  {item.label}
+                  {lang === "id" ? item.idLabel : item.en}
                 </Link>
               );
             })}

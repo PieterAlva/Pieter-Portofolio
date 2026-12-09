@@ -5,7 +5,6 @@ import { motion } from "motion/react";
 import {
   Mail,
   Send,
-  Terminal,
   CheckCircle2,
   ArrowUpRight,
   MessageCircle,
@@ -44,16 +43,16 @@ export function CommsSection() {
     <section id="comms" className="py-20 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-10">
-          <p className="font-mono text-xs tracking-[0.2em] text-[var(--accent-cyan)]">
-            COMMS {"//"} UPLINK_TERMINAL
+          <p className="text-xs font-semibold uppercase tracking-widest text-[var(--accent-cyan)]">
+            {lang === "id" ? "Kontak" : "Contact"}
           </p>
           <h2 className="mt-2 font-sans text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
-            ESTABLISH COMMS
+            {lang === "id" ? "Mari Terhubung" : "Let’s Work Together"}
           </h2>
           <p className="mt-3 max-w-2xl text-base text-[var(--text-muted)]">
             {lang === "id"
-              ? "Punya proyek, peluang kolaborasi, atau ide menarik? Mari terhubung dan bangun sesuatu yang berdampak."
-              : "Have a project, collaboration opportunity, or interesting idea? Let's connect and build something meaningful."}
+              ? "Punya proyek, peluang magang, atau ide menarik? Jangan ragu untuk menghubungi saya lewat kanal di bawah ini."
+              : "Have a project, internship opportunity, or interesting idea? Feel free to reach out through any of the channels below."}
           </p>
         </div>
 
@@ -75,9 +74,7 @@ export function CommsSection() {
                   <Mail className="h-5 w-5" />
                 </span>
                 <div>
-                  <p className="font-mono text-[11px] text-[var(--text-muted)]">
-                    DIRECT_EMAIL
-                  </p>
+                  <p className="text-xs text-[var(--text-muted)]">Email</p>
                   <p className="font-sans text-sm font-semibold text-[var(--text-primary)] sm:text-base">
                     {COMMS_LINKS.email}
                   </p>
@@ -97,9 +94,7 @@ export function CommsSection() {
                   <MessageCircle className="h-5 w-5" />
                 </span>
                 <div>
-                  <p className="font-mono text-[11px] text-[var(--text-muted)]">
-                    WHATSAPP_DIRECT
-                  </p>
+                  <p className="text-xs text-[var(--text-muted)]">WhatsApp</p>
                   <p className="font-sans text-sm font-semibold text-[var(--text-primary)] sm:text-base">
                     {COMMS_LINKS.whatsappDisplay}
                   </p>
@@ -119,9 +114,7 @@ export function CommsSection() {
                   <InstagramIcon className="h-5 w-5" />
                 </span>
                 <div>
-                  <p className="font-mono text-[11px] text-[var(--text-muted)]">
-                    INSTAGRAM
-                  </p>
+                  <p className="text-xs text-[var(--text-muted)]">Instagram</p>
                   <p className="font-sans text-sm font-semibold text-[var(--text-primary)] sm:text-base">
                     {COMMS_LINKS.instagramHandle}
                   </p>
@@ -141,9 +134,7 @@ export function CommsSection() {
                   <GithubIcon className="h-5 w-5" />
                 </span>
                 <div>
-                  <p className="font-mono text-[11px] text-[var(--text-muted)]">
-                    GITHUB_REPOSITORY
-                  </p>
+                  <p className="text-xs text-[var(--text-muted)]">GitHub</p>
                   <p className="font-sans text-sm font-semibold text-[var(--text-primary)] sm:text-base">
                     github.com/PieterAlva
                   </p>
@@ -163,9 +154,7 @@ export function CommsSection() {
                   <LinkedinIcon className="h-5 w-5" />
                 </span>
                 <div>
-                  <p className="font-mono text-[11px] text-[var(--text-muted)]">
-                    LINKEDIN_NETWORK
-                  </p>
+                  <p className="text-xs text-[var(--text-muted)]">LinkedIn</p>
                   <p className="font-sans text-sm font-semibold text-[var(--text-primary)] sm:text-base">
                     Pieter Alva Pradana
                   </p>
@@ -183,13 +172,13 @@ export function CommsSection() {
             transition={{ duration: 0.4, delay: 0.08 }}
             className="terminal-panel rounded-2xl p-6 sm:p-8 lg:col-span-7"
           >
-            <div className="mb-6 flex items-center justify-between border-b border-[var(--border-subtle)] pb-3 font-mono text-xs">
+            <div className="mb-6 flex items-center justify-between border-b border-[var(--border-subtle)] pb-3 text-sm font-semibold">
               <span className="flex items-center gap-2 text-[var(--accent-cyan)]">
-                <Terminal className="h-4 w-4" />
-                TRANSMISSION_FORM.SH
+                <Mail className="h-4 w-4" />
+                {lang === "id" ? "Kirim Pesan Langsung" : "Send a Message"}
               </span>
-              <span className="text-[var(--text-muted)]">
-                ENCRYPTED_CHANNEL
+              <span className="text-xs font-normal text-[var(--text-muted)]">
+                {lang === "id" ? "Respon Cepat" : "Quick Reply"}
               </span>
             </div>
 
@@ -199,8 +188,8 @@ export function CommsSection() {
                   <CheckCircle2 className="h-5 w-5" />
                   <span className="font-semibold">
                     {lang === "id"
-                      ? "PESAN_SIAP // SIAP DIKIRIM"
-                      : "TRANSMISSION_QUEUED // MESSAGE READY"}
+                      ? "Pesan Siap Dikirim"
+                      : "Message Ready to Send"}
                   </span>
                 </div>
                 <p className="mt-3 font-sans text-sm text-[var(--text-primary)]">
@@ -236,9 +225,9 @@ export function CommsSection() {
                   <button
                     type="button"
                     onClick={handleReset}
-                    className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card-inner)] px-4 py-2 font-mono text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                    className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card-inner)] px-4 py-2 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                   >
-                    {lang === "id" ? "BUAT_PESAN_BARU" : "NEW_TRANSMISSION"}
+                    {lang === "id" ? "Tulis Pesan Lain" : "Write Another"}
                   </button>
                 </div>
               </div>
@@ -248,9 +237,9 @@ export function CommsSection() {
                   <div>
                     <label
                       htmlFor="comms-name"
-                      className="mb-1.5 block font-mono text-[11px] tracking-wider text-[var(--text-muted)]"
+                      className="mb-1.5 block text-xs font-medium text-[var(--text-muted)]"
                     >
-                      {lang === "id" ? "NAMA_PENGIRIM *" : "SENDER_NAME *"}
+                      {lang === "id" ? "Nama Lengkap *" : "Your Name *"}
                     </label>
                     <input
                       id="comms-name"
@@ -258,18 +247,16 @@ export function CommsSection() {
                       required
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      placeholder="Alex Mercer"
+                      placeholder={lang === "id" ? "Nama Anda" : "Your name"}
                       className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card-inner)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]/50 focus:border-[var(--accent-cyan)] focus:outline-none"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="comms-email"
-                      className="mb-1.5 block font-mono text-[11px] tracking-wider text-[var(--text-muted)]"
+                      className="mb-1.5 block text-xs font-medium text-[var(--text-muted)]"
                     >
-                      {lang === "id"
-                        ? "ALAMAT_EMAIL *"
-                        : "RETURN_ADDRESS (EMAIL) *"}
+                      {lang === "id" ? "Alamat Email *" : "Email Address *"}
                     </label>
                     <input
                       id="comms-email"
@@ -277,7 +264,7 @@ export function CommsSection() {
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="alex@domain.com"
+                      placeholder="nama@email.com"
                       className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card-inner)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]/50 focus:border-[var(--accent-cyan)] focus:outline-none"
                     />
                   </div>
@@ -286,9 +273,9 @@ export function CommsSection() {
                 <div>
                   <label
                     htmlFor="comms-subject"
-                    className="mb-1.5 block font-mono text-[11px] tracking-wider text-[var(--text-muted)]"
+                    className="mb-1.5 block text-xs font-medium text-[var(--text-muted)]"
                   >
-                    {lang === "id" ? "SUBJEK_PESAN" : "SUBJECT_HEADER"}
+                    {lang === "id" ? "Subjek" : "Subject"}
                   </label>
                   <input
                     id="comms-subject"
@@ -307,9 +294,9 @@ export function CommsSection() {
                 <div>
                   <label
                     htmlFor="comms-message"
-                    className="mb-1.5 block font-mono text-[11px] tracking-wider text-[var(--text-muted)]"
+                    className="mb-1.5 block text-xs font-medium text-[var(--text-muted)]"
                   >
-                    {lang === "id" ? "ISI_PESAN *" : "PAYLOAD_MESSAGE *"}
+                    {lang === "id" ? "Pesan *" : "Message *"}
                   </label>
                   <textarea
                     id="comms-message"
@@ -320,7 +307,7 @@ export function CommsSection() {
                     placeholder={
                       lang === "id"
                         ? "Ceritakan proyek, jadwal, atau ide kolaborasi Anda..."
-                        : "Describe your project, timeline, or collaboration idea..."
+                        : "Tell me about your project, timeline, or idea..."
                     }
                     className="w-full resize-none rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card-inner)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]/50 focus:border-[var(--accent-cyan)] focus:outline-none"
                   />
@@ -328,10 +315,10 @@ export function CommsSection() {
 
                 <button
                   type="submit"
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#438BFF] to-[#42D9E8] px-5 py-3 font-mono text-xs font-semibold tracking-wider text-slate-950 shadow-[0_0_24px_-6px_rgba(66,217,232,0.55)] transition hover:brightness-110 sm:w-auto"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#438BFF] to-[#42D9E8] px-5 py-3 text-sm font-semibold text-slate-950 shadow-[0_0_24px_-6px_rgba(66,217,232,0.55)] transition hover:brightness-110 sm:w-auto"
                 >
                   <Send className="h-4 w-4" />
-                  {lang === "id" ? "KIRIM_PESAN" : "TRANSMIT_MESSAGE"}
+                  {lang === "id" ? "Kirim Pesan" : "Send Message"}
                 </button>
               </form>
             )}
