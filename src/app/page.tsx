@@ -11,7 +11,7 @@ import { Footer } from "@/components/Footer";
 
 export default function HomePage() {
   return (
-    <div className="relative min-h-screen bg-[#080D18] text-[#F5F7FA]">
+    <div className="relative min-h-screen bg-[var(--bg-deep)] text-[var(--text-primary)]">
       <div className="bg-tech-grid pointer-events-none fixed inset-0 z-0 opacity-70" />
       <div className="bg-core-radial pointer-events-none fixed inset-0 z-0" />
 

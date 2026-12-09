@@ -29,13 +29,13 @@ export function BootIntro() {
     const stepTimers = BOOT_LINES.map((_, idx) =>
       setTimeout(() => {
         setLineIndex(idx + 1);
-      }, idx * 340 + 180)
+      }, idx * 320 + 160)
     );
 
     const finishTimer = setTimeout(() => {
       sessionStorage.setItem("pieter_sys_booted", "1");
       setVisible(false);
-    }, BOOT_LINES.length * 340 + 550);
+    }, BOOT_LINES.length * 320 + 500);
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -63,8 +63,8 @@ export function BootIntro() {
       {visible && (
         <motion.div
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0, transition: { duration: 0.4, ease: "easeOut" } }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#080D18] px-6"
+          exit={{ opacity: 0, transition: { duration: 0.35, ease: "easeOut" } }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--bg-deep)] px-6"
           role="dialog"
           aria-label="System boot sequence"
         >
@@ -73,18 +73,18 @@ export function BootIntro() {
           <motion.div
             initial={{ opacity: 0, y: 12, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.3 }}
+            transition={{ duration: 0.25 }}
             className="terminal-panel relative w-full max-w-xl rounded-xl p-6 sm:p-8"
           >
-            <div className="mb-5 flex items-center justify-between border-b border-[#438BFF]/20 pb-3">
-              <div className="flex items-center gap-2.5 font-mono text-xs tracking-wider text-[#42D9E8]">
+            <div className="mb-5 flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
+              <div className="flex items-center gap-2.5 font-mono text-xs tracking-wider text-[var(--accent-cyan)]">
                 <Terminal className="h-4 w-4" />
                 <span>PIETER_OS // BOOT_SEQUENCE</span>
               </div>
               <button
                 type="button"
                 onClick={handleSkip}
-                className="inline-flex items-center gap-1.5 rounded-md border border-[#438BFF]/30 bg-[#101827] px-3 py-1 font-mono text-xs text-[#94A3B8] transition hover:border-[#42D9E8] hover:text-[#F5F7FA]"
+                className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 font-mono text-xs text-[var(--text-muted)] transition hover:border-[var(--accent-cyan)] hover:text-[var(--text-primary)]"
               >
                 <SkipForward className="h-3.5 w-3.5" />
                 SKIP_INTRO
@@ -105,13 +105,13 @@ export function BootIntro() {
                     transition={{ duration: 0.2 }}
                     className={`flex items-center gap-2.5 ${
                       isLast && isShown
-                        ? "text-[#42D9E8] font-semibold"
+                        ? "font-semibold text-[var(--accent-cyan)]"
                         : isShown
-                          ? "text-[#F5F7FA]"
-                          : "text-[#94A3B8]/40"
+                          ? "text-[var(--text-primary)]"
+                          : "text-[var(--text-muted)]/40"
                     }`}
                   >
-                    <span className="text-[#438BFF]">&gt;</span>
+                    <span className="text-[var(--accent-blue)]">&gt;</span>
                     <span>{line}</span>
                     {isLast && isShown && (
                       <CheckCircle2 className="ml-auto h-4 w-4 text-emerald-400" />
@@ -122,7 +122,7 @@ export function BootIntro() {
             </div>
 
             <div className="mt-6">
-              <div className="h-1 w-full overflow-hidden rounded-full bg-[#1E293B]">
+              <div className="h-1 w-full overflow-hidden rounded-full bg-slate-700/30">
                 <motion.div
                   className="h-full bg-gradient-to-r from-[#438BFF] to-[#42D9E8]"
                   initial={{ width: "0%" }}

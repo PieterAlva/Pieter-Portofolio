@@ -4,6 +4,7 @@ import { useState } from "react";
 import { motion } from "motion/react";
 import { GraduationCap, Briefcase, Award, MapPin } from "lucide-react";
 import { TIMELINE_ENTRIES, type TimelineEntry } from "@/data/portfolio";
+import { usePreferences } from "@/components/PreferencesProvider";
 
 type TrackFilter =
   | "ALL"
@@ -26,6 +27,7 @@ function getTrackIcon(track: TimelineEntry["track"]) {
 
 export function EducationTimelineSection() {
   const [activeTrack, setActiveTrack] = useState<TrackFilter>("ALL");
+  const { lang } = usePreferences();
 
   const visibleEntries =
     activeTrack === "ALL"
@@ -35,16 +37,18 @@ export function EducationTimelineSection() {
   return (
     <section
       id="education"
-      className="border-b border-[#438BFF]/15 py-20 sm:py-24"
+      className="border-b border-[var(--border-subtle)] py-20 sm:py-24"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-10 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="font-mono text-xs tracking-[0.2em] text-[#42D9E8]">
+            <p className="font-mono text-xs tracking-[0.2em] text-[var(--accent-cyan)]">
               EDUCATION_LOG {"//"} CAREER_JOURNEY {"//"} ACHIEVEMENT_DATABASE
             </p>
-            <h2 className="mt-2 font-sans text-3xl font-bold tracking-tight text-[#F5F7FA] sm:text-4xl">
-              EDUCATION &amp; EXPERIENCE
+            <h2 className="mt-2 font-sans text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
+              {lang === "id"
+                ? "PENDIDIKAN & PENGALAMAN"
+                : "EDUCATION & EXPERIENCE"}
             </h2>
           </div>
 
@@ -56,8 +60,8 @@ export function EducationTimelineSection() {
                 onClick={() => setActiveTrack(track.id)}
                 className={`rounded-lg border px-3 py-1.5 font-mono text-[11px] tracking-wider transition ${
                   activeTrack === track.id
-                    ? "border-[#42D9E8] bg-[#42D9E8]/15 text-[#42D9E8]"
-                    : "border-[#438BFF]/25 bg-[#101827] text-[#94A3B8] hover:text-[#F5F7FA]"
+                    ? "border-[var(--accent-cyan)] bg-[var(--accent-cyan)]/15 text-[var(--accent-cyan)]"
+                    : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 {track.label}
@@ -67,7 +71,7 @@ export function EducationTimelineSection() {
         </div>
 
         {/* Interactive Timeline */}
-        <div className="relative space-y-6 before:absolute before:top-2 before:bottom-2 before:left-4 before:w-px before:bg-gradient-to-b before:from-[#42D9E8] before:via-[#438BFF]/50 before:to-transparent sm:before:left-6">
+        <div className="relative space-y-6 before:absolute before:top-2 before:bottom-2 before:left-4 before:w-px before:bg-gradient-to-b before:from-[var(--accent-cyan)] before:via-[var(--accent-blue)]/50 before:to-transparent sm:before:left-6">
           {visibleEntries.map((entry, idx) => {
             const Icon = getTrackIcon(entry.track);
             return (
@@ -80,45 +84,45 @@ export function EducationTimelineSection() {
                 className="relative pl-11 sm:pl-16"
               >
                 {/* Timeline Node */}
-                <span className="absolute top-5 left-0 flex h-8 w-8 items-center justify-center rounded-full border border-[#42D9E8]/60 bg-[#080D18] text-[#42D9E8] shadow-[0_0_16px_rgba(66,217,232,0.3)] sm:left-2">
+                <span className="absolute top-5 left-0 flex h-8 w-8 items-center justify-center rounded-full border border-[var(--accent-cyan)]/60 bg-[var(--bg-deep)] text-[var(--accent-cyan)] shadow-[0_0_16px_rgba(66,217,232,0.25)] sm:left-2">
                   <Icon className="h-4 w-4" />
                 </span>
 
                 <div className="terminal-panel terminal-panel-hover rounded-2xl p-5 sm:p-6">
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#438BFF]/15 pb-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
                     <div className="flex flex-wrap items-center gap-2.5">
-                      <span className="rounded bg-[#438BFF]/15 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#42D9E8]">
+                      <span className="rounded bg-[var(--accent-blue)]/15 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[var(--accent-cyan)]">
                         {entry.track}
                       </span>
-                      <span className="font-mono text-xs text-[#94A3B8]">
+                      <span className="font-mono text-xs text-[var(--text-muted)]">
                         {entry.period}
                       </span>
                     </div>
-                    <span className="rounded-md border border-[#42D9E8]/30 bg-[#080D18] px-2.5 py-0.5 font-mono text-[10px] text-[#42D9E8]">
+                    <span className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-card-inner)] px-2.5 py-0.5 font-mono text-[10px] text-[var(--accent-cyan)]">
                       {entry.status}
                     </span>
                   </div>
 
-                  <h3 className="mt-3 font-sans text-xl font-bold text-[#F5F7FA]">
-                    {entry.title}
+                  <h3 className="mt-3 font-sans text-xl font-bold text-[var(--text-primary)]">
+                    {entry.title[lang]}
                   </h3>
-                  <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-[#438BFF]">
+                  <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-[var(--accent-blue)]">
                     <span className="font-medium">{entry.organization}</span>
-                    <span className="inline-flex items-center gap-1 font-mono text-xs text-[#94A3B8]">
+                    <span className="inline-flex items-center gap-1 font-mono text-xs text-[var(--text-muted)]">
                       <MapPin className="h-3.5 w-3.5" />
                       {entry.location}
                     </span>
                   </div>
 
-                  <p className="mt-3 text-sm leading-relaxed text-[#94A3B8]">
-                    {entry.summary}
+                  <p className="mt-3 text-sm leading-relaxed text-[var(--text-muted)]">
+                    {entry.summary[lang]}
                   </p>
 
                   <div className="mt-4 flex flex-wrap gap-1.5">
                     {entry.tags.map((tag) => (
                       <span
                         key={tag}
-                        className="rounded-md border border-[#438BFF]/20 bg-[#080D18] px-2.5 py-1 font-mono text-[11px] text-[#F5F7FA]/80"
+                        className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-card-inner)] px-2.5 py-1 font-mono text-[11px] text-[var(--text-primary)]"
                       >
                         {tag}
                       </span>

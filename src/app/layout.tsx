@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Space_Grotesk, JetBrains_Mono } from "next/font/google";
+import { PreferencesProvider } from "@/components/PreferencesProvider";
 import "./globals.css";
 
 const spaceGrotesk = Space_Grotesk({
@@ -53,9 +54,10 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${spaceGrotesk.variable} ${jetbrainsMono.variable} dark h-full antialiased`}
+      suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col bg-[#080D18] text-[#F5F7FA] selection:bg-[#42D9E8]/25">
-        {children}
+      <body className="min-h-full flex flex-col bg-[var(--bg-deep)] text-[var(--text-primary)] selection:bg-[#42D9E8]/25">
+        <PreferencesProvider>{children}</PreferencesProvider>
       </body>
     </html>
   );

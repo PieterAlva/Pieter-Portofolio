@@ -4,25 +4,28 @@ import Image from "next/image";
 import { motion } from "motion/react";
 import { UserCheck, ArrowRightLeft, Compass, ShieldCheck } from "lucide-react";
 import { BIO_DATA } from "@/data/portfolio";
+import { usePreferences } from "@/components/PreferencesProvider";
 
 export function BioSection() {
+  const { lang } = usePreferences();
+
   return (
     <section
       id="bio-data"
-      className="border-b border-[#438BFF]/15 py-20 sm:py-24"
+      className="border-b border-[var(--border-subtle)] py-20 sm:py-24"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="mb-12 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="font-mono text-xs tracking-[0.2em] text-[#42D9E8]">
+            <p className="font-mono text-xs tracking-[0.2em] text-[var(--accent-cyan)]">
               BIO_DATA {"//"} PERSONAL_TELEMETRY
             </p>
-            <h2 className="mt-2 font-sans text-3xl font-bold tracking-tight text-[#F5F7FA] sm:text-4xl">
-              OPERATOR PROFILE
+            <h2 className="mt-2 font-sans text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
+              {lang === "id" ? "PROFIL OPERATOR" : "OPERATOR PROFILE"}
             </h2>
           </div>
-          <p className="font-mono text-xs text-[#94A3B8]">
+          <p className="font-mono text-xs text-[var(--text-muted)]">
             ORIGIN: MECHANICAL_ENG &rarr; SOFTWARE_ENG
           </p>
         </div>
@@ -37,7 +40,7 @@ export function BioSection() {
             className="lg:col-span-4"
           >
             <div className="terminal-panel h-full rounded-2xl p-4">
-              <div className="relative aspect-[4/5] overflow-hidden rounded-xl border border-[#438BFF]/30 bg-[#080D18]">
+              <div className="relative aspect-[4/5] overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card-inner)]">
                 <Image
                   src="/images/pieter-profile.jpg"
                   alt="Pieter Alva Pradana profile photograph"
@@ -45,18 +48,24 @@ export function BioSection() {
                   className="object-cover object-top"
                 />
               </div>
-              <div className="mt-4 space-y-2 border-t border-[#438BFF]/15 pt-4 font-mono text-xs">
-                <div className="flex items-center justify-between text-[#94A3B8]">
+              <div className="mt-4 space-y-2 border-t border-[var(--border-subtle)] pt-4 font-mono text-xs">
+                <div className="flex items-center justify-between text-[var(--text-muted)]">
                   <span>OPERATOR</span>
-                  <span className="text-[#F5F7FA]">{BIO_DATA.fullName}</span>
+                  <span className="text-[var(--text-primary)]">
+                    {BIO_DATA.fullName}
+                  </span>
                 </div>
-                <div className="flex items-center justify-between text-[#94A3B8]">
+                <div className="flex items-center justify-between text-[var(--text-muted)]">
                   <span>BASE</span>
-                  <span className="text-[#42D9E8]">Surakarta, ID</span>
+                  <span className="text-[var(--accent-cyan)]">
+                    Surakarta, ID
+                  </span>
                 </div>
-                <div className="flex items-center justify-between text-[#94A3B8]">
+                <div className="flex items-center justify-between text-[var(--text-muted)]">
                   <span>FOCUS</span>
-                  <span className="text-[#F5F7FA]">Web · Mobile · Unity</span>
+                  <span className="text-[var(--text-primary)]">
+                    Web · Mobile · Unity
+                  </span>
                 </div>
               </div>
             </div>
@@ -72,55 +81,66 @@ export function BioSection() {
           >
             {/* Journey Highlight Card */}
             <div className="terminal-panel rounded-2xl p-6 sm:p-7">
-              <div className="mb-4 flex items-center gap-2 font-mono text-xs text-[#42D9E8]">
+              <div className="mb-4 flex items-center gap-2 font-mono text-xs text-[var(--accent-cyan)]">
                 <ArrowRightLeft className="h-4 w-4" />
-                <span>DISCIPLINE_TRANSITION // MECHANICAL_TO_SOFTWARE</span>
+                <span>
+                  {lang === "id"
+                    ? "TRANSISI_BIDANG // TEKNIK_MESIN_KE_RPL"
+                    : "DISCIPLINE_TRANSITION // MECHANICAL_TO_SOFTWARE"}
+                </span>
               </div>
 
               <div className="mb-5 grid gap-3 sm:grid-cols-2">
-                <div className="rounded-xl border border-[#438BFF]/25 bg-[#080D18]/80 p-4">
-                  <p className="font-mono text-[11px] text-[#94A3B8]">
+                <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card-inner)] p-4">
+                  <p className="font-mono text-[11px] text-[var(--text-muted)]">
                     2021 — 2024 // FOUNDATION
                   </p>
-                  <p className="mt-1 font-sans text-base font-semibold text-[#F5F7FA]">
-                    Mechanical Engineering
+                  <p className="mt-1 font-sans text-base font-semibold text-[var(--text-primary)]">
+                    {lang === "id" ? "Teknik Mesin" : "Mechanical Engineering"}
                   </p>
-                  <p className="text-sm text-[#438BFF]">
+                  <p className="text-sm text-[var(--accent-blue)]">
                     SMK Katolik Santo Mikael Surakarta
                   </p>
                 </div>
-                <div className="rounded-xl border border-[#42D9E8]/35 bg-[#080D18]/80 p-4">
-                  <p className="font-mono text-[11px] text-[#42D9E8]">
-                    2024 — PRESENT // EVOLUTION
+                <div className="rounded-xl border border-[var(--border-glow)] bg-[var(--bg-card-inner)] p-4">
+                  <p className="font-mono text-[11px] text-[var(--accent-cyan)]">
+                    2024 — {lang === "id" ? "SEKARANG" : "PRESENT"} {"//"}{" "}
+                    EVOLUTION
                   </p>
-                  <p className="mt-1 font-sans text-base font-semibold text-[#F5F7FA]">
-                    Software Engineering
+                  <p className="mt-1 font-sans text-base font-semibold text-[var(--text-primary)]">
+                    {lang === "id"
+                      ? "Rekayasa Perangkat Lunak"
+                      : "Software Engineering"}
                   </p>
-                  <p className="text-sm text-[#42D9E8]">
+                  <p className="text-sm text-[var(--accent-cyan)]">
                     Universitas Pignatelli Triputra
                   </p>
                 </div>
               </div>
 
-              <p className="text-base leading-relaxed text-[#F5F7FA]/90">
-                {BIO_DATA.originStory}
+              <p className="text-base leading-relaxed text-[var(--text-primary)]">
+                {BIO_DATA.originStory[lang]}
               </p>
-              <p className="mt-3 text-base leading-relaxed text-[#94A3B8]">
-                {BIO_DATA.transitionStory}
+              <p className="mt-3 text-base leading-relaxed text-[var(--text-muted)]">
+                {BIO_DATA.transitionStory[lang]}
               </p>
             </div>
 
             {/* Interests & Strengths */}
             <div className="grid gap-6 sm:grid-cols-2">
               <div className="terminal-panel rounded-2xl p-6">
-                <div className="mb-4 flex items-center gap-2 font-mono text-xs text-[#42D9E8]">
+                <div className="mb-4 flex items-center gap-2 font-mono text-xs text-[var(--accent-cyan)]">
                   <Compass className="h-4 w-4" />
-                  <span>PROFESSIONAL_INTERESTS</span>
+                  <span>
+                    {lang === "id"
+                      ? "MINAT_PROFESIONAL"
+                      : "PROFESSIONAL_INTERESTS"}
+                  </span>
                 </div>
-                <ul className="space-y-2.5 text-sm text-[#94A3B8]">
-                  {BIO_DATA.interests.map((item) => (
+                <ul className="space-y-2.5 text-sm text-[var(--text-muted)]">
+                  {BIO_DATA.interests[lang].map((item) => (
                     <li key={item} className="flex items-start gap-2.5">
-                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#438BFF]" />
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent-blue)]" />
                       <span>{item}</span>
                     </li>
                   ))}
@@ -128,14 +148,16 @@ export function BioSection() {
               </div>
 
               <div className="terminal-panel rounded-2xl p-6">
-                <div className="mb-4 flex items-center gap-2 font-mono text-xs text-[#42D9E8]">
+                <div className="mb-4 flex items-center gap-2 font-mono text-xs text-[var(--accent-cyan)]">
                   <ShieldCheck className="h-4 w-4" />
-                  <span>CORE_STRENGTHS</span>
+                  <span>
+                    {lang === "id" ? "KEUNGGULAN_UTAMA" : "CORE_STRENGTHS"}
+                  </span>
                 </div>
-                <ul className="space-y-2.5 text-sm text-[#94A3B8]">
-                  {BIO_DATA.strengths.map((item) => (
+                <ul className="space-y-2.5 text-sm text-[var(--text-muted)]">
+                  {BIO_DATA.strengths[lang].map((item) => (
                     <li key={item} className="flex items-start gap-2.5">
-                      <UserCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#42D9E8]" />
+                      <UserCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-cyan)]" />
                       <span>{item}</span>
                     </li>
                   ))}

@@ -1,15 +1,36 @@
 @import "tailwindcss";
 
-:root {
+:root,
+html.dark {
   --bg-deep: #080D18;
   --bg-surface: #101827;
   --bg-surface-elevated: #152033;
+  --bg-card-inner: #080D18;
   --accent-blue: #438BFF;
   --accent-cyan: #42D9E8;
   --text-primary: #F5F7FA;
   --text-muted: #94A3B8;
-  --border-subtle: rgba(67, 139, 255, 0.18);
-  --border-glow: rgba(66, 217, 232, 0.4);
+  --border-subtle: rgba(67, 139, 255, 0.2);
+  --border-glow: rgba(66, 217, 232, 0.45);
+  --panel-bg: linear-gradient(180deg, rgba(16, 24, 39, 0.92) 0%, rgba(8, 13, 24, 0.95) 100%);
+  --grid-line: rgba(67, 139, 255, 0.055);
+  --nav-bg: rgba(8, 13, 24, 0.88);
+}
+
+html.light {
+  --bg-deep: #F1F5F9;
+  --bg-surface: #FFFFFF;
+  --bg-surface-elevated: #F8FAFC;
+  --bg-card-inner: #F8FAFC;
+  --accent-blue: #2563EB;
+  --accent-cyan: #0891B2;
+  --text-primary: #0F172A;
+  --text-muted: #475569;
+  --border-subtle: rgba(37, 99, 235, 0.18);
+  --border-glow: rgba(8, 145, 178, 0.45);
+  --panel-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(248, 250, 252, 0.98) 100%);
+  --grid-line: rgba(37, 99, 235, 0.06);
+  --nav-bg: rgba(255, 255, 255, 0.88);
 }
 
 @theme inline {
@@ -25,40 +46,41 @@
 
 html {
   scroll-behavior: smooth;
-  background-color: #080D18;
-  color: #F5F7FA;
+  background-color: var(--bg-deep);
+  color: var(--text-primary);
 }
 
 body {
-  background-color: #080D18;
-  color: #F5F7FA;
+  background-color: var(--bg-deep);
+  color: var(--text-primary);
   font-family: var(--font-space-grotesk), system-ui, sans-serif;
   overflow-x: hidden;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 /* Technical Grid Background */
 .bg-tech-grid {
   background-size: 48px 48px;
   background-image:
-    linear-gradient(to right, rgba(67, 139, 255, 0.055) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(67, 139, 255, 0.055) 1px, transparent 1px);
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
 }
 
 /* Subtle Radial Ambient Glow */
 .bg-core-radial {
   background: radial-gradient(
     ellipse 70% 50% at 50% 0%,
-    rgba(67, 139, 255, 0.14) 0%,
-    rgba(66, 217, 232, 0.05) 45%,
+    rgba(67, 139, 255, 0.12) 0%,
+    rgba(66, 217, 232, 0.04) 45%,
     transparent 80%
   );
 }
 
 /* Terminal Panel Surface */
 .terminal-panel {
-  background: linear-gradient(180deg, rgba(16, 24, 39, 0.92) 0%, rgba(8, 13, 24, 0.95) 100%);
-  border: 1px solid rgba(67, 139, 255, 0.2);
-  box-shadow: 0 0 0 1px rgba(66, 217, 232, 0.04), 0 18px 40px -18px rgba(0, 0, 0, 0.75);
+  background: var(--panel-bg);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 12px 32px -16px rgba(2, 6, 23, 0.35);
 }
 
 .terminal-panel-hover {
@@ -66,8 +88,8 @@ body {
 }
 
 .terminal-panel-hover:hover {
-  border-color: rgba(66, 217, 232, 0.48);
-  box-shadow: 0 0 28px -8px rgba(66, 217, 232, 0.22), 0 20px 44px -18px rgba(0, 0, 0, 0.85);
+  border-color: var(--border-glow);
+  box-shadow: 0 0 24px -8px rgba(66, 217, 232, 0.22), 0 18px 36px -16px rgba(2, 6, 23, 0.4);
 }
 
 /* Custom Scrollbar */
@@ -77,19 +99,19 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #080D18;
+  background: var(--bg-deep);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1E293B;
+  background: #64748B;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #438BFF;
+  background: var(--accent-blue);
 }
 
 ::selection {
   background: rgba(66, 217, 232, 0.25);
-  color: #F5F7FA;
+  color: var(--text-primary);
 }

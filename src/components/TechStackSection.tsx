@@ -28,6 +28,7 @@ import {
   Wrench,
 } from "lucide-react";
 import { TECH_STACK } from "@/data/portfolio";
+import { usePreferences } from "@/components/PreferencesProvider";
 
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   server: Server,
@@ -58,6 +59,7 @@ const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
 
 export function TechStackSection() {
   const [selectedGroupId, setSelectedGroupId] = useState<string>("all");
+  const { lang } = usePreferences();
 
   const visibleGroups =
     selectedGroupId === "all"
@@ -67,16 +69,18 @@ export function TechStackSection() {
   return (
     <section
       id="tech-stack"
-      className="border-b border-[#438BFF]/15 py-20 sm:py-24"
+      className="border-b border-[var(--border-subtle)] py-20 sm:py-24"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-10 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="font-mono text-xs tracking-[0.2em] text-[#42D9E8]">
+            <p className="font-mono text-xs tracking-[0.2em] text-[var(--accent-cyan)]">
               TECH_STACK {"//"} SYSTEM_MODULES
             </p>
-            <h2 className="mt-2 font-sans text-3xl font-bold tracking-tight text-[#F5F7FA] sm:text-4xl">
-              TECHNICAL CAPABILITIES
+            <h2 className="mt-2 font-sans text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
+              {lang === "id"
+                ? "KAPABILITAS TEKNIS"
+                : "TECHNICAL CAPABILITIES"}
             </h2>
           </div>
 
@@ -87,8 +91,8 @@ export function TechStackSection() {
               onClick={() => setSelectedGroupId("all")}
               className={`rounded-md border px-3 py-1.5 font-mono text-[11px] tracking-wider transition ${
                 selectedGroupId === "all"
-                  ? "border-[#42D9E8] bg-[#42D9E8]/15 text-[#42D9E8]"
-                  : "border-[#438BFF]/25 bg-[#101827] text-[#94A3B8] hover:text-[#F5F7FA]"
+                  ? "border-[var(--accent-cyan)] bg-[var(--accent-cyan)]/15 text-[var(--accent-cyan)]"
+                  : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
               }`}
             >
               ALL_MODULES
@@ -100,8 +104,8 @@ export function TechStackSection() {
                 onClick={() => setSelectedGroupId(group.id)}
                 className={`rounded-md border px-3 py-1.5 font-mono text-[11px] tracking-wider transition ${
                   selectedGroupId === group.id
-                    ? "border-[#42D9E8] bg-[#42D9E8]/15 text-[#42D9E8]"
-                    : "border-[#438BFF]/25 bg-[#101827] text-[#94A3B8] hover:text-[#F5F7FA]"
+                    ? "border-[var(--accent-cyan)] bg-[var(--accent-cyan)]/15 text-[var(--accent-cyan)]"
+                    : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 {group.label}
@@ -120,18 +124,18 @@ export function TechStackSection() {
               transition={{ duration: 0.35, delay: idx * 0.05 }}
               className="terminal-panel terminal-panel-hover flex flex-col rounded-2xl p-6"
             >
-              <div className="mb-3 flex items-center justify-between border-b border-[#438BFF]/15 pb-3">
-                <span className="font-mono text-[11px] text-[#42D9E8]">
+              <div className="mb-3 flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
+                <span className="font-mono text-[11px] text-[var(--accent-cyan)]">
                   {group.code}
                 </span>
-                <span className="h-2 w-2 rounded-full bg-[#438BFF]" />
+                <span className="h-2 w-2 rounded-full bg-[var(--accent-blue)]" />
               </div>
 
-              <h3 className="font-sans text-xl font-bold text-[#F5F7FA]">
+              <h3 className="font-sans text-xl font-bold text-[var(--text-primary)]">
                 {group.label}
               </h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-[#94A3B8]">
-                {group.description}
+              <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-muted)]">
+                {group.description[lang]}
               </p>
 
               <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
@@ -140,16 +144,16 @@ export function TechStackSection() {
                   return (
                     <div
                       key={tech.name}
-                      className="group flex items-center gap-3 rounded-xl border border-[#438BFF]/20 bg-[#080D18]/80 px-3 py-2.5 transition hover:border-[#42D9E8]/50"
+                      className="group flex items-center gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card-inner)] px-3 py-2.5 transition hover:border-[var(--accent-cyan)]"
                     >
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#438BFF]/25 bg-[#101827] text-[#42D9E8] transition group-hover:scale-105">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--accent-cyan)] transition group-hover:scale-105">
                         <IconComponent className="h-4 w-4" />
                       </span>
                       <div className="min-w-0">
-                        <p className="truncate font-sans text-xs font-semibold text-[#F5F7FA]">
+                        <p className="truncate font-sans text-xs font-semibold text-[var(--text-primary)]">
                           {tech.name}
                         </p>
-                        <p className="truncate font-mono text-[10px] text-[#94A3B8]">
+                        <p className="truncate font-mono text-[10px] text-[var(--text-muted)]">
                           {tech.tag}
                         </p>
                       </div>
