@@ -45,9 +45,9 @@ export function ProjectArchiveSection() {
               FEATURED ENGINEERING ARCHIVE
             </h2>
             <p className="mt-2 max-w-2xl text-sm text-[#94A3B8] sm:text-base">
-              Eight documented systems across web platforms, mobile utilities,
-              and Unity 2D game development. Select any record to inspect its
-              architecture.
+              {PROJECTS.length} documented systems across web platforms, mobile
+              utilities, and Unity 2D game development. Select any record to
+              inspect its architecture.
             </p>
           </div>
 
