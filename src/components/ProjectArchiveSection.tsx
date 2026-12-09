@@ -91,17 +91,11 @@ export function ProjectArchiveSection() {
               {/* Realistic Product UI Preview */}
               <Link
                 href={`/projects/${project.slug}`}
-                className="relative block aspect-[16/10] overflow-hidden border-b border-[var(--border-subtle)] bg-slate-950"
+                className="relative block aspect-[16/10] overflow-hidden border-b border-[var(--border-subtle)] bg-slate-100"
               >
                 <div className="h-full w-full transition duration-300 group-hover:scale-[1.02]">
                   <ProjectPreview slug={project.slug} compact />
                 </div>
-                <span className="absolute bottom-2.5 left-2.5 rounded-md border border-cyan-400/40 bg-slate-950/90 px-2 py-0.5 font-mono text-[10px] tracking-wider text-cyan-300 backdrop-blur-sm">
-                  {project.code}
-                </span>
-                <span className="absolute bottom-2.5 right-2.5 rounded-md border border-blue-400/35 bg-slate-950/90 px-2 py-0.5 font-mono text-[10px] text-slate-300 backdrop-blur-sm">
-                  {project.year}
-                </span>
               </Link>
 
               {/* Card Body */}

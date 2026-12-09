@@ -40,82 +40,86 @@ export function TinyPredatorsShowcase() {
           transition={{ duration: 0.45 }}
           className="relative overflow-hidden rounded-3xl border border-cyan-300/40 bg-gradient-to-br from-sky-700 via-cyan-800 to-indigo-950 p-6 shadow-[0_24px_60px_-15px_rgba(14,165,233,0.35)] sm:p-8 lg:p-10"
         >
-          {/* Clean Unity 2D Ocean Viewport (non-AI, crisp 2D game scene) */}
-          <div className="relative overflow-hidden rounded-2xl border border-white/25 bg-gradient-to-b from-sky-400 via-sky-600 to-cyan-950 p-5 sm:p-8 shadow-lg">
+          {/* Clean Unity 2D Ocean Viewport */}
+          <div className="relative overflow-hidden rounded-2xl border border-white/25 bg-gradient-to-b from-sky-400 via-sky-600 to-cyan-950 p-5 shadow-lg sm:p-8">
             {/* Top Game HUD */}
-            <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-xs">
-              <div className="flex items-center gap-2 rounded-lg bg-slate-950/75 px-3 py-1.5 text-white backdrop-blur-sm">
+            <div className="flex flex-wrap items-center justify-between gap-3 text-xs font-semibold">
+              <div className="flex items-center gap-2 rounded-lg bg-slate-950/70 px-3 py-1.5 text-white backdrop-blur-sm">
                 <Gamepad2 className="h-4 w-4 text-amber-300" />
-                <span>UNITY 2D // SCENE: CORAL_REEF_01</span>
+                <span>Tiny Predators · Coral Reef Arena</span>
               </div>
               <div className="flex items-center gap-2">
                 <span className="rounded-lg bg-amber-400 px-3 py-1.5 font-bold text-slate-950">
-                  SIZE: LVL 03
+                  Level 03
                 </span>
-                <span className="rounded-lg bg-slate-950/75 px-3 py-1.5 text-cyan-200">
-                  SCORE: 1,450
+                <span className="rounded-lg bg-slate-950/70 px-3 py-1.5 text-cyan-200">
+                  Skor: 1.450
                 </span>
               </div>
             </div>
 
-            {/* 2D Fish Arena */}
-            <div className="my-8 flex flex-wrap items-center justify-around gap-6 py-4">
-              {/* Hero Fish */}
-              <div className="flex flex-col items-center gap-2">
-                <div className="flex items-center">
-                  <div className="h-0 w-0 border-y-[16px] border-r-[22px] border-y-transparent border-r-orange-300" />
-                  <div className="flex h-20 w-28 items-center justify-end rounded-full border-4 border-orange-950 bg-gradient-to-r from-orange-500 to-amber-400 pr-4 shadow-xl">
-                    <div className="flex h-6 w-6 items-center justify-center rounded-full border-2 border-slate-900 bg-white">
-                      <div className="h-2.5 w-2.5 rounded-full bg-slate-950" />
-                    </div>
-                  </div>
-                </div>
-                <span className="rounded-full bg-slate-950/70 px-3 py-0.5 font-mono text-[10px] text-amber-200">
-                  PLAYER // HERO_FISH
-                </span>
-              </div>
+            {/* Clean Vector Underwater Scene */}
+            <div className="my-6 flex items-center justify-center">
+              <svg
+                viewBox="0 0 720 220"
+                className="h-auto w-full max-w-2xl"
+                aria-label="Tiny Predators 2D gameplay scene"
+              >
+                {/* Sunbeams */}
+                <polygon points="120,0 210,0 260,220 70,220" fill="#E0F2FE" fillOpacity="0.14" />
+                <polygon points="400,0 500,0 560,220 350,220" fill="#E0F2FE" fillOpacity="0.12" />
 
-              {/* Minnow School */}
-              <div className="flex flex-col items-center gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center">
-                    <div className="h-0 w-0 border-y-[6px] border-r-[9px] border-y-transparent border-r-yellow-200" />
-                    <div className="h-6 w-10 rounded-full border-2 border-amber-900 bg-yellow-300" />
-                  </div>
-                  <div className="flex items-center">
-                    <div className="h-0 w-0 border-y-[5px] border-r-[8px] border-y-transparent border-r-emerald-200" />
-                    <div className="h-5 w-9 rounded-full border-2 border-emerald-900 bg-emerald-400" />
-                  </div>
-                </div>
-                <span className="rounded-full bg-slate-950/70 px-3 py-0.5 font-mono text-[10px] text-emerald-200">
-                  PREY // +100 XP
-                </span>
-              </div>
+                {/* Reef Floor */}
+                <path
+                  d="M0 185 Q180 155 360 185 T720 175 L720 220 L0 220 Z"
+                  fill="#082F49"
+                  fillOpacity="0.65"
+                />
+                <path d="M70 205 C62 170 78 150 86 175 C94 152 108 165 102 205 Z" fill="#FB7185" />
+                <path d="M610 205 C602 170 618 150 626 175 C634 152 648 165 642 205 Z" fill="#34D399" />
 
-              {/* Apex Predator */}
-              <div className="flex flex-col items-center gap-2">
-                <div className="flex items-center">
-                  <div className="flex h-24 w-36 items-center justify-start rounded-full border-4 border-purple-950 bg-gradient-to-l from-purple-700 to-fuchsia-500 pl-4 shadow-2xl">
-                    <div className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-purple-950 bg-yellow-200">
-                      <div className="h-3 w-3 rounded-full bg-slate-950" />
-                    </div>
-                  </div>
-                  <div className="h-0 w-0 border-y-[20px] border-l-[26px] border-y-transparent border-l-purple-400" />
-                </div>
-                <span className="rounded-full bg-rose-950/80 px-3 py-0.5 font-mono text-[10px] text-rose-200">
-                  APEX_PREDATOR // DODGE!
-                </span>
-              </div>
+                {/* Hero Fish */}
+                <g transform="translate(185 110)">
+                  <path d="M-48 0 L-78 -24 L-78 24 Z" fill="#FDBA74" />
+                  <ellipse cx="0" cy="0" rx="52" ry="34" fill="#F97316" />
+                  <path d="M-12 -32 C-4 -10 -4 10 -12 32" stroke="#FFFFFF" strokeWidth="7" strokeLinecap="round" />
+                  <circle cx="24" cy="-8" r="9" fill="#FFFFFF" />
+                  <circle cx="27" cy="-8" r="4.5" fill="#0F172A" />
+                </g>
+
+                {/* Small Target Fish */}
+                <g transform="translate(360 85)">
+                  <path d="M-14 0 L-25 -9 L-25 9 Z" fill="#FEF08A" />
+                  <ellipse cx="0" cy="0" rx="16" ry="9" fill="#FACC15" />
+                </g>
+                <g transform="translate(395 125)">
+                  <path d="M-12 0 L-22 -8 L-22 8 Z" fill="#86EFAC" />
+                  <ellipse cx="0" cy="0" rx="14" ry="8" fill="#4ADE80" />
+                </g>
+
+                {/* Apex Predator */}
+                <g transform="translate(545 105)">
+                  <path d="M58 0 L92 -28 L92 28 Z" fill="#C084FC" />
+                  <ellipse cx="0" cy="0" rx="64" ry="42" fill="#9333EA" />
+                  <circle cx="-28" cy="-10" r="11" fill="#FEF08A" />
+                  <circle cx="-31" cy="-10" r="5" fill="#0F172A" />
+                </g>
+
+                {/* Bubbles */}
+                <circle cx="260" cy="65" r="6" fill="#E0F2FE" fillOpacity="0.45" />
+                <circle cx="278" cy="45" r="4" fill="#E0F2FE" fillOpacity="0.45" />
+                <circle cx="465" cy="60" r="5" fill="#E0F2FE" fillOpacity="0.45" />
+              </svg>
             </div>
 
             <div className="flex flex-wrap gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-500 px-3.5 py-1 font-mono text-xs font-bold text-white shadow">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-500 px-3.5 py-1 text-xs font-bold text-white shadow">
                 <Fish className="h-3.5 w-3.5" />
-                2D ARCADE SURVIVAL
+                2D Arcade Survival
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-950/85 px-3.5 py-1 font-mono text-xs font-semibold text-cyan-200 backdrop-blur-sm">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-950/85 px-3.5 py-1 text-xs font-semibold text-cyan-200 backdrop-blur-sm">
                 <Gamepad2 className="h-3.5 w-3.5" />
-                BUILT WITH UNITY + C#
+                Built with Unity &amp; C#
               </span>
             </div>
           </div>

@@ -9,9 +9,11 @@ import {
   Terminal,
   Radio,
   Cpu,
-  Code2,
-  FolderGit2,
+  Globe,
+  Smartphone,
+  Gamepad2,
   CheckCircle2,
+  MapPin,
 } from "lucide-react";
 import { COMMS_LINKS, OPERATOR_METADATA, PROJECTS } from "@/data/portfolio";
 import { usePreferences } from "@/components/PreferencesProvider";
@@ -114,107 +116,115 @@ export function HeroSection() {
           </div>
         </motion.div>
 
-        {/* Right Column: Authentic Developer Workbench & Profile Card */}
+        {/* Right Column: Clean Professional Profile & Expertise Card (No Code Snippets) */}
         <motion.div
           initial={{ opacity: 0, scale: 0.97 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.55, delay: 0.1 }}
           className="lg:col-span-5"
         >
-          <div className="terminal-panel overflow-hidden rounded-2xl">
-            {/* Window Chrome */}
-            <div className="flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-card-inner)] px-4 py-3">
-              <div className="flex items-center gap-2">
-                <span className="h-2.5 w-2.5 rounded-full bg-rose-500/80" />
-                <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
-                <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
-                <span className="ml-2 font-mono text-[11px] text-[var(--text-muted)]">
-                  operator.config.ts
-                </span>
+          <div className="terminal-panel overflow-hidden rounded-2xl p-6">
+            {/* Profile Photo + Identity */}
+            <div className="flex items-center gap-4 border-b border-[var(--border-subtle)] pb-5">
+              <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl border-2 border-[var(--accent-cyan)]/60 shadow-lg">
+                <Image
+                  src="/images/pieter-profile.jpg"
+                  alt="Pieter Alva Pradana"
+                  fill
+                  priority
+                  className="object-cover object-top"
+                />
               </div>
-              <span className="font-mono text-[10px] text-[var(--accent-cyan)]">
-                UPITRA // SE
-              </span>
+              <div className="min-w-0 flex-1">
+                <p className="font-sans text-lg font-bold text-[var(--text-primary)]">
+                  Pieter Alva Pradana
+                </p>
+                <p className="text-sm font-medium text-[var(--accent-cyan)]">
+                  {lang === "id"
+                    ? "S1 Rekayasa Perangkat Lunak"
+                    : "B.Sc. Software Engineering"}
+                </p>
+                <div className="mt-1.5 flex flex-wrap items-center gap-3 text-xs text-[var(--text-muted)]">
+                  <span className="inline-flex items-center gap-1">
+                    <MapPin className="h-3.5 w-3.5 text-[var(--accent-blue)]" />
+                    Surakarta, Indonesia
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-emerald-500">
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    {lang === "id" ? "Terbuka untuk Peluang" : "Open to Work"}
+                  </span>
+                </div>
+              </div>
             </div>
 
-            <div className="space-y-4 p-5">
-              {/* Real Profile Row */}
-              <div className="flex items-center gap-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card-inner)] p-3.5">
-                <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-[var(--accent-cyan)]/50">
-                  <Image
-                    src="/images/pieter-profile.jpg"
-                    alt="Pieter Alva Pradana"
-                    fill
-                    priority
-                    className="object-cover object-top"
-                  />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-sans text-base font-bold text-[var(--text-primary)]">
-                    Pieter Alva Pradana
-                  </p>
-                  <p className="truncate font-mono text-xs text-[var(--accent-cyan)]">
-                    Software Engineering · UPITRA
-                  </p>
-                  <p className="mt-1 inline-flex items-center gap-1.5 font-mono text-[10px] text-emerald-500">
-                    <CheckCircle2 className="h-3 w-3" />
+            {/* Three Core Disciplines */}
+            <div className="mt-5 space-y-3">
+              <div className="flex items-center gap-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card-inner)] p-3.5">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-500/15 text-[var(--accent-blue)]">
+                  <Globe className="h-5 w-5" />
+                </span>
+                <div>
+                  <p className="font-sans text-sm font-semibold text-[var(--text-primary)]">
                     {lang === "id"
-                      ? "Siap Berkolaborasi & Magang"
-                      : "Available for Projects & Internships"}
+                      ? "Pengembangan Web Full-Stack"
+                      : "Full-Stack Web Development"}
+                  </p>
+                  <p className="text-xs text-[var(--text-muted)]">
+                    Next.js, Laravel, TypeScript &amp; MySQL
                   </p>
                 </div>
               </div>
 
-              {/* Realistic Code Snapshot */}
-              <div className="rounded-xl border border-[var(--border-subtle)] bg-slate-950 p-4 font-mono text-xs leading-relaxed text-slate-200">
-                <p className="text-slate-500">
-                  {"//"} pieter-alva-pradana/architecture
-                </p>
-                <p className="mt-1">
-                  <span className="text-sky-400">const</span>{" "}
-                  <span className="text-cyan-300">architect</span> = &#123;
-                </p>
-                <p className="pl-4">
-                  <span className="text-slate-400">focus:</span>{" "}
-                  <span className="text-amber-300">
-                    [&quot;Web&quot;, &quot;Mobile&quot;, &quot;Unity 2D&quot;]
-                  </span>
-                  ,
-                </p>
-                <p className="pl-4">
-                  <span className="text-slate-400">stack:</span>{" "}
-                  <span className="text-emerald-300">
-                    [&quot;Next.js&quot;, &quot;Laravel&quot;, &quot;Flutter&quot;]
-                  </span>
-                  ,
-                </p>
-                <p className="pl-4">
-                  <span className="text-slate-400">shippedProjects:</span>{" "}
-                  <span className="text-purple-300">{PROJECTS.length}</span>,
-                </p>
-                <p>&#125;;</p>
+              <div className="flex items-center gap-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card-inner)] p-3.5">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cyan-500/15 text-[var(--accent-cyan)]">
+                  <Smartphone className="h-5 w-5" />
+                </span>
+                <div>
+                  <p className="font-sans text-sm font-semibold text-[var(--text-primary)]">
+                    {lang === "id"
+                      ? "Aplikasi Mobile Lintas Platform"
+                      : "Cross-Platform Mobile Apps"}
+                  </p>
+                  <p className="text-xs text-[var(--text-muted)]">
+                    Flutter, Dart &amp; Firebase Integration
+                  </p>
+                </div>
               </div>
 
-              {/* Quick Stats */}
-              <div className="grid grid-cols-2 gap-3 font-mono text-xs">
-                <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card-inner)] p-3">
-                  <div className="flex items-center gap-1.5 text-[10px] text-[var(--text-muted)]">
-                    <FolderGit2 className="h-3.5 w-3.5 text-[var(--accent-blue)]" />
-                    <span>{lang === "id" ? "ARSIP PROYEK" : "ARCHIVE"}</span>
-                  </div>
-                  <p className="mt-1 font-sans text-lg font-bold text-[var(--text-primary)]">
-                    {PROJECTS.length} {lang === "id" ? "Proyek" : "Projects"}
+              <div className="flex items-center gap-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card-inner)] p-3.5">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400">
+                  <Gamepad2 className="h-5 w-5" />
+                </span>
+                <div>
+                  <p className="font-sans text-sm font-semibold text-[var(--text-primary)]">
+                    {lang === "id"
+                      ? "Pengembangan Game 2D"
+                      : "2D Interactive Game Development"}
+                  </p>
+                  <p className="text-xs text-[var(--text-muted)]">
+                    Unity Engine, C# &amp; 2D Physics
                   </p>
                 </div>
-                <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card-inner)] p-3">
-                  <div className="flex items-center gap-1.5 text-[10px] text-[var(--text-muted)]">
-                    <Code2 className="h-3.5 w-3.5 text-[var(--accent-cyan)]" />
-                    <span>{lang === "id" ? "DOMAINS" : "DOMAINS"}</span>
-                  </div>
-                  <p className="mt-1 font-sans text-lg font-bold text-[var(--text-primary)]">
-                    Web · App · 2D
-                  </p>
-                </div>
+              </div>
+            </div>
+
+            {/* Bottom Summary Bar */}
+            <div className="mt-5 grid grid-cols-2 gap-3 border-t border-[var(--border-subtle)] pt-4 text-center">
+              <div className="rounded-xl bg-[var(--bg-card-inner)] p-3">
+                <p className="font-sans text-2xl font-bold text-[var(--text-primary)]">
+                  {PROJECTS.length}+
+                </p>
+                <p className="text-xs text-[var(--text-muted)]">
+                  {lang === "id" ? "Proyek Selesai" : "Shipped Projects"}
+                </p>
+              </div>
+              <div className="rounded-xl bg-[var(--bg-card-inner)] p-3">
+                <p className="font-sans text-2xl font-bold text-[var(--accent-cyan)]">
+                  UPITRA
+                </p>
+                <p className="text-xs text-[var(--text-muted)]">
+                  {lang === "id" ? "Mahasiswa RPL" : "Software Engineering"}
+                </p>
               </div>
             </div>
           </div>
