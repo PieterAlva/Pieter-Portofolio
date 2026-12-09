@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+:root {
+  --bg-deep: #080D18;
+  --bg-surface: #101827;
+  --bg-surface-elevated: #152033;
+  --accent-blue: #438BFF;
+  --accent-cyan: #42D9E8;
+  --text-primary: #F5F7FA;
+  --text-muted: #94A3B8;
+  --border-subtle: rgba(67, 139, 255, 0.18);
+  --border-glow: rgba(66, 217, 232, 0.4);
+}
+
+@theme inline {
+  --color-background: var(--bg-deep);
+  --color-foreground: var(--text-primary);
+  --color-surface: var(--bg-surface);
+  --color-electric: var(--accent-blue);
+  --color-cyan: var(--accent-cyan);
+  --color-muted: var(--text-muted);
+  --font-sans: var(--font-space-grotesk);
+  --font-mono: var(--font-jetbrains-mono);
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: #080D18;
+  color: #F5F7FA;
+}
+
+body {
+  background-color: #080D18;
+  color: #F5F7FA;
+  font-family: var(--font-space-grotesk), system-ui, sans-serif;
+  overflow-x: hidden;
+}
+
+/* Technical Grid Background */
+.bg-tech-grid {
+  background-size: 48px 48px;
+  background-image:
+    linear-gradient(to right, rgba(67, 139, 255, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(67, 139, 255, 0.055) 1px, transparent 1px);
+}
+
+/* Subtle Radial Ambient Glow */
+.bg-core-radial {
+  background: radial-gradient(
+    ellipse 70% 50% at 50% 0%,
+    rgba(67, 139, 255, 0.14) 0%,
+    rgba(66, 217, 232, 0.05) 45%,
+    transparent 80%
+  );
+}
+
+/* Terminal Panel Surface */
+.terminal-panel {
+  background: linear-gradient(180deg, rgba(16, 24, 39, 0.92) 0%, rgba(8, 13, 24, 0.95) 100%);
+  border: 1px solid rgba(67, 139, 255, 0.2);
+  box-shadow: 0 0 0 1px rgba(66, 217, 232, 0.04), 0 18px 40px -18px rgba(0, 0, 0, 0.75);
+}
+
+.terminal-panel-hover {
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.terminal-panel-hover:hover {
+  border-color: rgba(66, 217, 232, 0.48);
+  box-shadow: 0 0 28px -8px rgba(66, 217, 232, 0.22), 0 20px 44px -18px rgba(0, 0, 0, 0.85);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #080D18;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1E293B;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #438BFF;
+}
+
+::selection {
+  background: rgba(66, 217, 232, 0.25);
+  color: #F5F7FA;
+}

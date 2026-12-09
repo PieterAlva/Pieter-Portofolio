@@ -1,0 +1,135 @@
+"use client";
+
+import { useState } from "react";
+import { motion } from "motion/react";
+import { GraduationCap, Briefcase, Award, MapPin } from "lucide-react";
+import { TIMELINE_ENTRIES, type TimelineEntry } from "@/data/portfolio";
+
+type TrackFilter =
+  | "ALL"
+  | "EDUCATION_LOG"
+  | "CAREER_JOURNEY"
+  | "ACHIEVEMENT_DATABASE";
+
+const TRACKS: { id: TrackFilter; label: string }[] = [
+  { id: "ALL", label: "ALL_RECORDS" },
+  { id: "EDUCATION_LOG", label: "EDUCATION_LOG" },
+  { id: "CAREER_JOURNEY", label: "CAREER_JOURNEY" },
+  { id: "ACHIEVEMENT_DATABASE", label: "ACHIEVEMENT_DATABASE" },
+];
+
+function getTrackIcon(track: TimelineEntry["track"]) {
+  if (track === "EDUCATION_LOG") return GraduationCap;
+  if (track === "CAREER_JOURNEY") return Briefcase;
+  return Award;
+}
+
+export function EducationTimelineSection() {
+  const [activeTrack, setActiveTrack] = useState<TrackFilter>("ALL");
+
+  const visibleEntries =
+    activeTrack === "ALL"
+      ? TIMELINE_ENTRIES
+      : TIMELINE_ENTRIES.filter((entry) => entry.track === activeTrack);
+
+  return (
+    <section
+      id="education"
+      className="border-b border-[#438BFF]/15 py-20 sm:py-24"
+    >
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mb-10 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <p className="font-mono text-xs tracking-[0.2em] text-[#42D9E8]">
+              EDUCATION_LOG {"//"} CAREER_JOURNEY {"//"} ACHIEVEMENT_DATABASE
+            </p>
+            <h2 className="mt-2 font-sans text-3xl font-bold tracking-tight text-[#F5F7FA] sm:text-4xl">
+              EDUCATION &amp; EXPERIENCE
+            </h2>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {TRACKS.map((track) => (
+              <button
+                key={track.id}
+                type="button"
+                onClick={() => setActiveTrack(track.id)}
+                className={`rounded-lg border px-3 py-1.5 font-mono text-[11px] tracking-wider transition ${
+                  activeTrack === track.id
+                    ? "border-[#42D9E8] bg-[#42D9E8]/15 text-[#42D9E8]"
+                    : "border-[#438BFF]/25 bg-[#101827] text-[#94A3B8] hover:text-[#F5F7FA]"
+                }`}
+              >
+                {track.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Interactive Timeline */}
+        <div className="relative space-y-6 before:absolute before:top-2 before:bottom-2 before:left-4 before:w-px before:bg-gradient-to-b before:from-[#42D9E8] before:via-[#438BFF]/50 before:to-transparent sm:before:left-6">
+          {visibleEntries.map((entry, idx) => {
+            const Icon = getTrackIcon(entry.track);
+            return (
+              <motion.div
+                key={entry.id}
+                initial={{ opacity: 0, x: -12 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.35, delay: idx * 0.05 }}
+                className="relative pl-11 sm:pl-16"
+              >
+                {/* Timeline Node */}
+                <span className="absolute top-5 left-0 flex h-8 w-8 items-center justify-center rounded-full border border-[#42D9E8]/60 bg-[#080D18] text-[#42D9E8] shadow-[0_0_16px_rgba(66,217,232,0.3)] sm:left-2">
+                  <Icon className="h-4 w-4" />
+                </span>
+
+                <div className="terminal-panel terminal-panel-hover rounded-2xl p-5 sm:p-6">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#438BFF]/15 pb-3">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <span className="rounded bg-[#438BFF]/15 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#42D9E8]">
+                        {entry.track}
+                      </span>
+                      <span className="font-mono text-xs text-[#94A3B8]">
+                        {entry.period}
+                      </span>
+                    </div>
+                    <span className="rounded-md border border-[#42D9E8]/30 bg-[#080D18] px-2.5 py-0.5 font-mono text-[10px] text-[#42D9E8]">
+                      {entry.status}
+                    </span>
+                  </div>
+
+                  <h3 className="mt-3 font-sans text-xl font-bold text-[#F5F7FA]">
+                    {entry.title}
+                  </h3>
+                  <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-[#438BFF]">
+                    <span className="font-medium">{entry.organization}</span>
+                    <span className="inline-flex items-center gap-1 font-mono text-xs text-[#94A3B8]">
+                      <MapPin className="h-3.5 w-3.5" />
+                      {entry.location}
+                    </span>
+                  </div>
+
+                  <p className="mt-3 text-sm leading-relaxed text-[#94A3B8]">
+                    {entry.summary}
+                  </p>
+
+                  <div className="mt-4 flex flex-wrap gap-1.5">
+                    {entry.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="rounded-md border border-[#438BFF]/20 bg-[#080D18] px-2.5 py-1 font-mono text-[11px] text-[#F5F7FA]/80"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </motion.div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}

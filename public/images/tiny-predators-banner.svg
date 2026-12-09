@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 540" fill="none">
+  <defs>
+    <linearGradient id="oceanBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0EA5E9"/>
+      <stop offset="45%" stop-color="#0369A1"/>
+      <stop offset="100%" stop-color="#082F49"/>
+    </linearGradient>
+    <linearGradient id="sunRay" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#E0F2FE" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="heroFish" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FB923C"/>
+      <stop offset="100%" stop-color="#EA580C"/>
+    </linearGradient>
+    <linearGradient id="predatorFish" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#A855F7"/>
+      <stop offset="100%" stop-color="#6D28D9"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Ocean Water -->
+  <rect width="1200" height="540" rx="24" fill="url(#oceanBg)"/>
+
+  <!-- Sunbeams -->
+  <polygon points="160,0 320,0 440,540 80,540" fill="url(#sunRay)"/>
+  <polygon points="520,0 710,0 850,540 430,540" fill="url(#sunRay)"/>
+  <polygon points="880,0 1040,0 1160,540 780,540" fill="url(#sunRay)"/>
+
+  <!-- Distant Reef Silhouette -->
+  <path d="M0 440C140 390 250 450 380 410C510 370 640 450 780 415C920 380 1060 440 1200 400V540H0V440Z" fill="#0C4A6E" fill-opacity="0.7"/>
+
+  <!-- Seabed -->
+  <path d="M0 480C220 452 440 502 680 470C900 442 1060 486 1200 468V540H0V480Z" fill="#FDE68A" fill-opacity="0.22"/>
+
+  <!-- Kelp & Seaweed -->
+  <path d="M90 540C72 470 118 420 92 340C74 290 108 240 94 200" stroke="#10B981" stroke-width="16" stroke-linecap="round" stroke-opacity="0.85"/>
+  <path d="M132 540C152 470 112 410 138 345" stroke="#34D399" stroke-width="12" stroke-linecap="round" stroke-opacity="0.85"/>
+  <path d="M1085 540C1062 465 1110 405 1082 325" stroke="#10B981" stroke-width="16" stroke-linecap="round" stroke-opacity="0.85"/>
+  <path d="M1125 540C1145 480 1104 420 1128 360" stroke="#34D399" stroke-width="12" stroke-linecap="round" stroke-opacity="0.8"/>
+
+  <!-- Colorful Corals -->
+  <g>
+    <path d="M210 510C200 460 175 430 185 395C192 375 215 390 218 420C225 380 252 365 262 390C270 415 245 450 245 510Z" fill="#F43F5E"/>
+    <path d="M930 515C920 470 896 445 906 418C914 398 934 410 936 435C944 402 968 392 975 415C982 440 960 465 960 515Z" fill="#FB7185"/>
+    <ellipse cx="470" cy="510" rx="54" ry="28" fill="#F59E0B"/>
+    <ellipse cx="755" cy="512" rx="46" ry="24" fill="#EC4899"/>
+  </g>
+
+  <!-- Hero 2D Fish Character (Center-Left) -->
+  <g transform="translate(330 255)">
+    <!-- Tail -->
+    <path d="M-85 0L-136 -42C-145 -18 -145 18 -136 42L-85 0Z" fill="#FDBA74" stroke="#7C2D12" stroke-width="4"/>
+    <!-- Top Fin -->
+    <path d="M-24 -54C0 -88 38 -82 52 -46Z" fill="#22D3EE" stroke="#164E63" stroke-width="4"/>
+    <!-- Body -->
+    <ellipse cx="0" cy="0" rx="92" ry="62" fill="url(#heroFish)" stroke="#7C2D12" stroke-width="4"/>
+    <!-- Stripes -->
+    <path d="M-26 -58C-10 -20 -10 20 -26 58" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" stroke-opacity="0.9"/>
+    <path d="M18 -60C30 -20 30 20 18 60" stroke="#22D3EE" stroke-width="10" stroke-linecap="round" stroke-opacity="0.85"/>
+    <!-- Eye -->
+    <circle cx="48" cy="-14" r="18" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+    <circle cx="53" cy="-14" r="9" fill="#0F172A"/>
+    <circle cx="56" cy="-18" r="3" fill="#FFFFFF"/>
+    <!-- Smile -->
+    <path d="M46 22C58 28 70 24 76 16" stroke="#7C2D12" stroke-width="4" stroke-linecap="round"/>
+  </g>
+
+  <!-- Large Quirky Predator Fish (Right) -->
+  <g transform="translate(835 205)">
+    <path d="M115 0L185 -54C198 -22 198 22 185 54L115 0Z" fill="#C084FC" stroke="#3B0764" stroke-width="4"/>
+    <ellipse cx="0" cy="0" rx="124" ry="82" fill="url(#predatorFish)" stroke="#3B0764" stroke-width="4"/>
+    <!-- Dorsal Spikes -->
+    <path d="M-30 -78L-10 -108L18 -78L42 -102L62 -72" fill="#F472B6" stroke="#3B0764" stroke-width="4" stroke-linejoin="round"/>
+    <!-- Eye -->
+    <circle cx="-58" cy="-18" r="22" fill="#FEF08A" stroke="#3B0764" stroke-width="4"/>
+    <circle cx="-64" cy="-18" r="10" fill="#0F172A"/>
+    <!-- Teeth Grin -->
+    <path d="M-112 24C-88 38 -52 38 -34 22" stroke="#3B0764" stroke-width="4" stroke-linecap="round"/>
+    <polygon points="-96,26 -88,16 -80,28" fill="#FFFFFF"/>
+    <polygon points="-72,29 -64,18 -56,29" fill="#FFFFFF"/>
+  </g>
+
+  <!-- Small Minnow School -->
+  <g fill="#38BDF8" stroke="#0C4A6E" stroke-width="2">
+    <ellipse cx="560" cy="145" rx="22" ry="12"/>
+    <polygon points="580,145 596,136 596,154"/>
+    <ellipse cx="615" cy="172" rx="18" ry="10" fill="#FACC15"/>
+    <polygon points="631,172 644,164 644,180" fill="#FACC15"/>
+    <ellipse cx="535" cy="190" rx="16" ry="9" fill="#4ADE80"/>
+    <polygon points="549,190 562,183 562,197" fill="#4ADE80"/>
+  </g>
+
+  <!-- Bubbles -->
+  <g fill="#E0F2FE" fill-opacity="0.35" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="2">
+    <circle cx="220" cy="150" r="14"/>
+    <circle cx="248" cy="112" r="9"/>
+    <circle cx="465" cy="110" r="11"/>
+    <circle cx="670" cy="310" r="16"/>
+    <circle cx="696" cy="264" r="8"/>
+    <circle cx="995" cy="110" r="12"/>
+  </g>
+</svg>

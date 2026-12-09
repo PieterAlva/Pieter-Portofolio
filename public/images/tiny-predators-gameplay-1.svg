@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <linearGradient id="gp1Bg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0284C7"/>
+      <stop offset="100%" stop-color="#082F49"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" rx="16" fill="url(#gp1Bg)"/>
+  <!-- HUD Top -->
+  <rect x="24" y="20" width="210" height="42" rx="10" fill="#082F49" fill-opacity="0.85" stroke="#38BDF8"/>
+  <text x="40" y="46" fill="#F8FAFC" font-family="monospace" font-size="14" font-weight="bold">SCORE: 1,450</text>
+  <rect x="566" y="20" width="210" height="42" rx="10" fill="#082F49" fill-opacity="0.85" stroke="#FACC15"/>
+  <text x="582" y="46" fill="#FACC15" font-family="monospace" font-size="14" font-weight="bold">SIZE: LVL 03</text>
+
+  <!-- Reef Floor -->
+  <path d="M0 390C180 350 380 410 580 370C680 350 750 375 800 365V450H0V390Z" fill="#0C4A6E"/>
+  <path d="M90 420C75 360 105 320 120 355C135 320 155 345 145 420Z" fill="#FB7185"/>
+  <path d="M680 420C665 360 695 320 710 355C725 320 745 345 735 420Z" fill="#34D399"/>
+
+  <!-- Hero Fish Chasing Small Fish -->
+  <g transform="translate(260 225)">
+    <path d="M-70 0L-110 -32V32L-70 0Z" fill="#FDBA74" stroke="#7C2D12" stroke-width="3"/>
+    <ellipse cx="0" cy="0" rx="72" ry="48" fill="#F97316" stroke="#7C2D12" stroke-width="3"/>
+    <circle cx="34" cy="-10" r="13" fill="#FFFFFF"/>
+    <circle cx="38" cy="-10" r="6" fill="#0F172A"/>
+  </g>
+
+  <!-- Edible Small Fish -->
+  <g fill="#FACC15" stroke="#713F12" stroke-width="2">
+    <ellipse cx="470" cy="215" rx="22" ry="12"/>
+    <polygon points="490,215 506,205 506,225"/>
+    <ellipse cx="540" cy="260" rx="18" ry="10" fill="#4ADE80"/>
+    <polygon points="556,260 570,252 570,268" fill="#4ADE80"/>
+  </g>
+  <text x="415" y="185" fill="#FEF08A" font-family="monospace" font-size="13" font-weight="bold">+100 XP</text>
+</svg>

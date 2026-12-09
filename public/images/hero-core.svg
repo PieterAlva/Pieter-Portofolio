@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" fill="none">
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#438BFF" stop-opacity="0.28"/>
+      <stop offset="55%" stop-color="#42D9E8" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#080D18" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="coreGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#42D9E8"/>
+      <stop offset="50%" stop-color="#438BFF"/>
+      <stop offset="100%" stop-color="#1E3A8A"/>
+    </linearGradient>
+    <linearGradient id="panelGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#101827" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#080D18" stop-opacity="0.96"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Deep Space Backdrop -->
+  <rect width="640" height="640" rx="28" fill="#080D18"/>
+  <circle cx="320" cy="320" r="290" fill="url(#bgGlow)"/>
+
+  <!-- Subtle Technical Grid -->
+  <g stroke="#438BFF" stroke-opacity="0.09" stroke-width="1">
+    <path d="M80 0V640M160 0V640M240 0V640M320 0V640M400 0V640M480 0V640M560 0V640"/>
+    <path d="M0 80H640M0 160H640M0 240H640M0 320H640M0 400H640M0 480H640M0 560H640"/>
+  </g>
+
+  <!-- Outer Orbital Telemetry Rings -->
+  <circle cx="320" cy="320" r="235" stroke="#438BFF" stroke-opacity="0.22" stroke-width="1" stroke-dasharray="6 8"/>
+  <circle cx="320" cy="320" r="196" stroke="#42D9E8" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="48 16 12 16"/>
+  <circle cx="320" cy="320" r="152" stroke="#438BFF" stroke-opacity="0.4" stroke-width="1"/>
+
+  <!-- Isometric Architecture Plates -->
+  <g transform="translate(320 320)">
+    <!-- Bottom Layer -->
+    <polygon points="0,122 118,58 0,-6 -118,58" fill="#101827" fill-opacity="0.88" stroke="#438BFF" stroke-opacity="0.45" stroke-width="1.5"/>
+    <!-- Middle Layer -->
+    <polygon points="0,78 118,14 0,-50 -118,14" fill="#101827" fill-opacity="0.92" stroke="#42D9E8" stroke-opacity="0.6" stroke-width="1.5"/>
+    <!-- Top Layer -->
+    <polygon points="0,34 118,-30 0,-94 -118,-30" fill="url(#panelGrad)" stroke="#42D9E8" stroke-width="2"/>
+
+    <!-- Vertical Data Pillars -->
+    <line x1="-118" y1="-30" x2="-118" y2="58" stroke="#438BFF" stroke-opacity="0.4" stroke-dasharray="3 3"/>
+    <line x1="118" y1="-30" x2="118" y2="58" stroke="#438BFF" stroke-opacity="0.4" stroke-dasharray="3 3"/>
+    <line x1="0" y1="34" x2="0" y2="122" stroke="#42D9E8" stroke-opacity="0.55"/>
+
+    <!-- Glowing Central Core Octahedron -->
+    <g filter="url(#glow)">
+      <polygon points="0,-136 46,-64 0,-22 -46,-64" fill="url(#coreGrad)" fill-opacity="0.9"/>
+      <polygon points="0,-136 46,-64 0,-80" fill="#F5F7FA" fill-opacity="0.25"/>
+      <polygon points="0,-22 46,-64 0,-80" fill="#080D18" fill-opacity="0.3"/>
+    </g>
+  </g>
+
+  <!-- Floating HUD Module: Top Left -->
+  <g transform="translate(48 56)">
+    <rect width="174" height="64" rx="10" fill="#101827" fill-opacity="0.92" stroke="#438BFF" stroke-opacity="0.45"/>
+    <circle cx="18" cy="20" r="4" fill="#42D9E8"/>
+    <text x="30" y="24" fill="#42D9E8" font-family="monospace" font-size="11" letter-spacing="1.2">CORE_SYS // v2.6</text>
+    <rect x="16" y="36" width="140" height="6" rx="3" fill="#1E293B"/>
+    <rect x="16" y="36" width="106" height="6" rx="3" fill="#438BFF"/>
+    <text x="16" y="54" fill="#94A3B8" font-family="monospace" font-size="9">ARCH: NEXT.JS + TS</text>
+  </g>
+
+  <!-- Floating HUD Module: Bottom Right -->
+  <g transform="translate(410 492)">
+    <rect width="184" height="72" rx="10" fill="#101827" fill-opacity="0.92" stroke="#42D9E8" stroke-opacity="0.45"/>
+    <text x="16" y="23" fill="#F5F7FA" font-family="monospace" font-size="11">MODULES_LOADED: 08</text>
+    <text x="16" y="42" fill="#42D9E8" font-family="monospace" font-size="10">WEB · MOBILE · UNITY</text>
+    <circle cx="20" cy="56" r="3.5" fill="#22C55E"/>
+    <text x="30" y="59" fill="#94A3B8" font-family="monospace" font-size="9">STATUS: ONLINE</text>
+  </g>
+
+  <!-- Orbital Nodes -->
+  <g fill="#42D9E8" filter="url(#glow)">
+    <circle cx="124" cy="320" r="5"/>
+    <circle cx="516" cy="320" r="5"/>
+    <circle cx="320" cy="85" r="5"/>
+    <circle cx="486" cy="182" r="4" fill="#438BFF"/>
+    <circle cx="154" cy="458" r="4" fill="#438BFF"/>
+  </g>
+
+  <!-- Corner Framing Brackets -->
+  <g stroke="#42D9E8" stroke-width="2" stroke-opacity="0.7">
+    <path d="M24 52V24H52"/>
+    <path d="M588 24H616V52"/>
+    <path d="M24 588V616H52"/>
+    <path d="M588 616H616V588"/>
+  </g>
+</svg>
