@@ -1,82 +1,78 @@
 "use client";
-
 import {
   createContext,
   useContext,
+  useSyncExternalStore,
   useEffect,
-  useState,
-  type ReactNode,
 } from "react";
-
-export type ThemeMode = "dark" | "light";
-export type LanguageCode = "en" | "id";
-
-interface PreferencesContextValue {
-  theme: ThemeMode;
-  lang: LanguageCode;
-  toggleTheme: () => void;
-  setLang: (lang: LanguageCode) => void;
-  toggleLang: () => void;
-}
-
-const PreferencesContext = createContext<PreferencesContextValue>({
-  theme: "dark",
-  lang: "en",
-  toggleTheme: () => {},
-  setLang: () => {},
-  toggleLang: () => {},
+import { usePathname } from "next/navigation";
+type Preferences = {
+  en: boolean;
+  light: boolean;
+  toggle: (key: "lang" | "theme") => void;
+};
+const Context = createContext<Preferences>({
+  en: false,
+  light: false,
+  toggle: () => {},
 });
-
-export function PreferencesProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<ThemeMode>("dark");
-  const [lang, setLangState] = useState<LanguageCode>("en");
-
+const subscribe = (fn: () => void) => {
+  window.addEventListener("preferences", fn);
+  return () => window.removeEventListener("preferences", fn);
+};
+function toggle(key: "lang" | "theme") {
+  const root = document.documentElement;
+  const value =
+    key === "lang"
+      ? (root.lang = root.lang === "en" ? "id" : "en")
+      : (root.dataset.theme =
+          root.dataset.theme === "light" ? "dark" : "light");
+  try {
+    localStorage.setItem("pieter_" + key, value);
+  } catch {}
+  window.dispatchEvent(new Event("preferences"));
+  root.animate?.([{ opacity: 0.88 }, { opacity: 1 }], {
+    duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 200,
+  });
+}
+export function PreferencesProvider({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const en = useSyncExternalStore(
+    subscribe,
+    () => document.documentElement.lang === "en",
+    () => false,
+  );
+  const light = useSyncExternalStore(
+    subscribe,
+    () => document.documentElement.dataset.theme === "light",
+    () => false,
+  );
+  const path = usePathname();
   useEffect(() => {
-    const savedTheme = localStorage.getItem("pieter_theme") as ThemeMode | null;
-    const savedLang = localStorage.getItem("pieter_lang") as LanguageCode | null;
-
-    const timer = setTimeout(() => {
-      if (savedTheme === "light" || savedTheme === "dark") {
-        setTheme(savedTheme);
-        document.documentElement.classList.remove("dark", "light");
-        document.documentElement.classList.add(savedTheme);
-      }
-      if (savedLang === "en" || savedLang === "id") {
-        setLangState(savedLang);
-      }
-    }, 0);
-
-    return () => clearTimeout(timer);
-  }, []);
-
-  const toggleTheme = () => {
-    setTheme((prev) => {
-      const next: ThemeMode = prev === "dark" ? "light" : "dark";
-      localStorage.setItem("pieter_theme", next);
-      document.documentElement.classList.remove("dark", "light");
-      document.documentElement.classList.add(next);
-      return next;
+    if (
+      matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      !window.IntersectionObserver
+    )
+      return;
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries)
+        if (entry.isIntersecting) {
+          entry.target.classList.add("reveal");
+          observer.unobserve(entry.target);
+        }
     });
-  };
-
-  const setLang = (nextLang: LanguageCode) => {
-    setLangState(nextLang);
-    localStorage.setItem("pieter_lang", nextLang);
-  };
-
-  const toggleLang = () => {
-    setLang(lang === "en" ? "id" : "en");
-  };
-
+    document
+      .querySelectorAll("main>section:not(:first-child)")
+      .forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, [path]);
   return (
-    <PreferencesContext.Provider
-      value={{ theme, lang, toggleTheme, setLang, toggleLang }}
-    >
+    <Context.Provider value={{ en, light, toggle }}>
       {children}
-    </PreferencesContext.Provider>
+    </Context.Provider>
   );
 }
-
-export function usePreferences() {
-  return useContext(PreferencesContext);
-}
+export const usePreferences = () => useContext(Context);

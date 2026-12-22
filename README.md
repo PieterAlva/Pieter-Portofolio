@@ -1,36 +1,24 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Pieter Alva Pradana
 
-## Getting Started
+Portofolio dua bahasa di [pieter-portofolio.vercel.app](https://pieter-portofolio.vercel.app), menggunakan Next.js App Router, React, TypeScript, dan Manrope lokal.
 
-First, run the development server:
+## Pengembangan
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+Gunakan Node.js 26 sesuai konfigurasi production. Jalankan `npm ci`, kemudian `npm run dev`. Untuk verifikasi jalankan `npm run lint`, `npm test`, `npx tsc --noEmit`, dan `npm run build`. Jalankan `npm start` untuk memeriksa hasil build.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- Ubah informasi kontak di `src/data/portfolio.ts` dan isi studi kasus di `src/data/projects.ts`. Pertahankan slug yang sudah dibagikan atau tambahkan redirect di `next.config.ts`.
+- Foto dan CV asli berada di `public`. Gaya foto ada di `HeroSection.tsx`. Hapus filter studio bila mengganti potret berlatar biru dengan potret berlatar lain.
+- Sampul mengikuti nama berkas pada properti `file`. Hanya slug terdaftar yang dapat meminta sampul. Saat Drive mati, halaman menampilkan poster lokal. Aset yang dimasukkan ke folder sampul dan cocok dengan nama tersebut dapat dilihat pengunjung.
+- Kode formulir ada di `CommsSection.tsx`, validasi di `src/lib`, dan endpoint di `src/app/api`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Integrasi Google
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Gunakan Apps Script milik pemilik spreadsheet. Versi generik di `integrations` membaca Script Properties. Untuk instalasi ulang, isi `SHEET_ID`, `ATTACHMENTS_ID`, `COVERS_ID` serta `SECRET_SHA256` (Base64 dari digest SHA-256 kunci aplikasi acak) pada skrip privat. Jangan sertakan ID privat dalam repositori. Pastikan spreadsheet dan folder lampiran hanya diakses pemilik. Pertahankan header Pesan di B5:I5.
 
-## Learn More
+Jalankan `authorizePortfolio` sebagai pemilik. Gunakan deployment Web App yang berjalan sebagai pemilik dan menerima POST anonim dengan kunci aplikasi. Setel `PIETER_WEB_APP` ke URL /exec dan `PIETER_SECRET` ke kunci aplikasi di pengaturan sensitif Vercel atau .env.local. Gunakan `NEXT_PUBLIC_DRIVE_COVERS=1` untuk mengaktifkan sampul Drive saat build. Tanpa konfigurasi Google, server menolak pengiriman dan formulir mempertahankan isian.
 
-To learn more about Next.js, take a look at the following resources:
+Unggahan diperiksa oleh Sharp, dibatasi 2 MiB dan 16 megapiksel, lalu disimpan sebagai WebP tanpa metadata. Permintaan ulang memakai ID pesan yang sama. Apps Script menggunakan kunci skrip untuk memeriksa duplikat dan menyimpan pesan secara berurutan. Pembatasan percobaan lokal berlaku per instans, ditambah CacheService di Apps Script. Cache dapat dibersihkan lebih awal oleh penyedia.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Rilis
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Branch `main` terhubung dengan proyek Vercel yang sudah ada. Setelah push, periksa deployment Ready dan uji domain production. Unit test menggunakan simulasi Apps Script. Uji integrasi nyata perlu memeriksa satu baris berstatus Baru dengan tautan file privat yang cocok. Jangan masukkan hasil pesan atau berkas autentikasi ke Git.

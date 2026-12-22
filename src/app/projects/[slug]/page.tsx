@@ -1,70 +1,49 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { PROJECTS } from "@/data/portfolio";
-import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
+import { projects } from "@/data/projects";
 import { ProjectDetailClient } from "@/components/ProjectDetailClient";
-import { getAvailableProjectImages } from "@/lib/media";
-
-interface ProjectPageProps {
-  params: Promise<{ slug: string }>;
+type Props = { params: Promise<{ slug: string }> };
+export function generateStaticParams() {
+  return projects.map(({ slug }) => ({ slug }));
 }
-
-export async function generateStaticParams() {
-  return PROJECTS.map((project) => ({ slug: project.slug }));
-}
-
-export async function generateMetadata({
-  params,
-}: ProjectPageProps): Promise<Metadata> {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const project = PROJECTS.find((p) => p.slug === slug);
-
-  if (!project) {
-    return {
-      title: "Project Not Found — PIETER // DIGITAL ARCHITECT",
-    };
-  }
-
+  const project = projects.find((p) => p.slug === slug);
+  if (!project) notFound();
+  const title = project.title.id,
+    description = project.description.id,
+    url = "/projects/" + slug;
   return {
-    title: `${project.title} (${project.code}) — PIETER // DIGITAL ARCHITECT`,
-    description: project.description.en,
+    title,
+    description,
+    alternates: { canonical: url },
     openGraph: {
-      title: `${project.title} — Pieter Alva Pradana`,
-      description: project.description.en,
+      title,
+      description,
+      url,
+      images:
+        process.env.NEXT_PUBLIC_DRIVE_COVERS === "1"
+          ? ["/api/cover/" + slug]
+          : ["/images/pieter-profile.jpg"],
     },
+    twitter: { card: "summary", title, description },
   };
 }
-
-export default async function ProjectDetailPage({ params }: ProjectPageProps) {
+export default async function Detail({ params }: Props) {
   const { slug } = await params;
-  const index = PROJECTS.findIndex((p) => p.slug === slug);
-
-  if (index === -1) {
-    notFound();
-  }
-
-  const project = PROJECTS[index];
-  const prevProject = PROJECTS[(index - 1 + PROJECTS.length) % PROJECTS.length];
-  const nextProject = PROJECTS[(index + 1) % PROJECTS.length];
-  const hasCustomImage =
-    getAvailableProjectImages([project.thumbnail]).length > 0;
-
+  const i = projects.findIndex((p) => p.slug === slug);
+  if (i === -1) notFound();
+  const link = (n: number) => {
+    const { slug, title } = projects[(n + projects.length) % projects.length];
+    return { slug, title };
+  };
   return (
-    <div className="relative min-h-screen bg-[var(--bg-deep)] text-[var(--text-primary)]">
-      <div className="bg-tech-grid pointer-events-none fixed inset-0 z-0 opacity-70" />
-      <div className="bg-core-radial pointer-events-none fixed inset-0 z-0" />
-
-      <div className="relative z-10 flex min-h-screen flex-col">
-        <Navbar />
-        <ProjectDetailClient
-          project={project}
-          prevProject={prevProject}
-          nextProject={nextProject}
-          hasCustomImage={hasCustomImage}
-        />
-        <Footer />
-      </div>
-    </div>
+    <ProjectDetailClient
+      key={slug}
+      project={projects[i]}
+      index={i}
+      prev={link(i - 1)}
+      next={link(i + 1)}
+    />
   );
 }

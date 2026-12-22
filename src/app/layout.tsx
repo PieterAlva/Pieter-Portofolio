@@ -1,63 +1,57 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import { PreferencesProvider } from "@/components/PreferencesProvider";
+import { Navbar } from "@/components/Navbar";
+import { Footer } from "@/components/Footer";
 import "./globals.css";
-
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+const manrope = localFont({
+  src: "../../node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2",
+  weight: "200 800",
+  display: "swap",
 });
-
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-jetbrains-mono",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
-
+const title = "Pieter Alva Pradana | Frontend Developer & Web Designer";
+const description =
+  "Portofolio Pieter Alva Pradana, mahasiswa Rekayasa Perangkat Lunak di Surakarta. Jelajahi proyek web, aplikasi mobile, desain antarmuka, dan game 2D.";
 export const metadata: Metadata = {
-  title: "PIETER // DIGITAL ARCHITECT — Software Engineering Portfolio",
-  description:
-    "Portfolio of Pieter Alva Pradana — Software Engineering student in Surakarta, Indonesia building web systems, mobile applications, and Unity 2D games.",
-  keywords: [
-    "Pieter Alva Pradana",
-    "Software Engineering Portfolio",
-    "Web Development",
-    "Mobile Development",
-    "Unity Game Development",
-    "Tiny Predators",
-    "Universitas Pignatelli Triputra",
-    "Surakarta",
-  ],
-  authors: [{ name: "Pieter Alva Pradana" }],
+  metadataBase: new URL("https://pieter-portofolio.vercel.app"),
+  title: { default: title, template: "%s | Pieter Alva Pradana" },
+  description,
+  alternates: { canonical: "/" },
   openGraph: {
-    title: "PIETER // DIGITAL ARCHITECT",
-    description:
-      "DESIGN. DEVELOP. INNOVATE. Interactive developer-terminal portfolio of Pieter Alva Pradana.",
+    title,
+    description,
+    url: "/",
+    locale: "id_ID",
     type: "website",
-    locale: "en_US",
+    images: ["/images/pieter-profile.jpg"],
   },
   twitter: {
-    card: "summary_large_image",
-    title: "PIETER // DIGITAL ARCHITECT",
-    description:
-      "Software Engineering portfolio: Web Systems, Mobile Apps, and Interactive Games.",
+    card: "summary",
+    title,
+    description,
+    images: ["/images/pieter-profile.jpg"],
   },
 };
-
 export default function RootLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode;
-}>) {
+}) {
   return (
-    <html
-      lang="en"
-      className={`${spaceGrotesk.variable} ${jetbrainsMono.variable} dark h-full antialiased`}
-      suppressHydrationWarning
-    >
-      <body className="min-h-full flex flex-col bg-[var(--bg-deep)] text-[var(--text-primary)] selection:bg-[#42D9E8]/25">
-        <PreferencesProvider>{children}</PreferencesProvider>
+    <html lang="id" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{const d=document.documentElement;if(localStorage.pieter_theme==='light')d.dataset.theme='light';if(localStorage.pieter_lang==='en')d.lang='en'}catch{}`,
+          }}
+        />
+      </head>
+      <body className={manrope.className}>
+        <PreferencesProvider>
+          <Navbar />
+          {children}
+          <Footer />
+        </PreferencesProvider>
       </body>
     </html>
   );

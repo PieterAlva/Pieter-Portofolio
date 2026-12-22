@@ -1,17 +1,19 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  images: {
-    unoptimized: true,
-  },
-  turbopack: {
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
+  async redirects() {
+    return [
+      {
+        source: "/projects/rental-mobil",
+        destination: "/projects/red-car",
+        permanent: true,
       },
-    },
+      {
+        source: "/projects/capstone-sistem-informasi-apotek",
+        destination: "/projects/sistem-informasi-apotek",
+        permanent: true,
+      },
+    ];
   },
 };
-
 export default nextConfig;

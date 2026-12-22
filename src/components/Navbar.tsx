@@ -1,163 +1,143 @@
 "use client";
-
-import { useEffect, useState } from "react";
+import { useState, useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { Menu, X, Sun, Moon, Languages } from "lucide-react";
-import { usePreferences } from "@/components/PreferencesProvider";
-
-const NAV_LINKS = [
-  { id: "core-sys", en: "Home", idLabel: "Beranda", href: "/#core-sys" },
-  {
-    id: "project-archive",
-    en: "Projects",
-    idLabel: "Proyek",
-    href: "/#project-archive",
-  },
-  { id: "tech-stack", en: "Skills", idLabel: "Keahlian", href: "/#tech-stack" },
-  { id: "bio-data", en: "About", idLabel: "Tentang", href: "/#bio-data" },
-  {
-    id: "education",
-    en: "Journey",
-    idLabel: "Perjalanan",
-    href: "/#education",
-  },
-  { id: "comms", en: "Contact", idLabel: "Kontak", href: "/#comms" },
+import { Menu, X, Sun, Moon } from "lucide-react";
+import { usePreferences } from "./PreferencesProvider";
+const links = [
+  ["core-sys", "Beranda", "Home"],
+  ["bio-data", "Tentang Saya", "About"],
+  ["tech-stack", "Keahlian", "Skills"],
+  ["project-archive", "Proyek", "Projects"],
+  ["experience", "Pengalaman", "Experience"],
+  ["education", "Pendidikan", "Education"],
+  ["comms", "Kontak", "Contact"],
 ];
-
 export function Navbar() {
-  const [activeId, setActiveId] = useState("core-sys");
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const { theme, lang, toggleTheme, toggleLang } = usePreferences();
-
+  const { en, light, toggle } = usePreferences();
+  const path = usePathname();
+  const SectionLink = path === "/" ? "a" : Link;
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState("core-sys");
+  const button = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    const sections = NAV_LINKS.map((item) =>
-      document.getElementById(item.id)
-    ).filter(Boolean) as HTMLElement[];
-
-    if (sections.length === 0) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]?.target.id) {
-          setActiveId(visible[0].target.id);
-        }
-      },
-      { rootMargin: "-25% 0px -55% 0px", threshold: [0.1, 0.3, 0.6] }
-    );
-
-    sections.forEach((sec) => observer.observe(sec));
-    return () => observer.disconnect();
-  }, []);
-
+    const sections = links
+      .map(([id]) => document.getElementById(id))
+      .filter((s) => s !== null);
+    const update = () => {
+      const bottom =
+        window.scrollY + innerHeight >=
+        document.documentElement.scrollHeight - 3;
+      setActive(
+        bottom
+          ? "comms"
+          : (sections
+              .filter(
+                (s) => s.getBoundingClientRect().top <= innerHeight * 0.32,
+              )
+              .at(-1)?.id ?? "core-sys"),
+      );
+    };
+    const close = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        button.current?.focus();
+      }
+    };
+    if (path === "/") {
+      update();
+      window.addEventListener("scroll", update, { passive: true });
+    }
+    if (open) window.addEventListener("keydown", close);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("keydown", close);
+    };
+  }, [path, open]);
+  const current =
+    path === "/"
+      ? active
+      : path.startsWith("/projects/")
+        ? "project-archive"
+        : "";
   return (
     <header
-      className="sticky top-0 z-40 border-b border-[var(--border-subtle)] backdrop-blur-md"
-      style={{ backgroundColor: "var(--nav-bg)" }}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+      }}
     >
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
-        <Link
+      <a href="#main" className="skip">
+        {en ? "Skip to content" : "Langsung ke konten"}
+      </a>
+      <div className="wrap bar">
+        <SectionLink
+          className="monogram"
+          aria-label="Pieter Alva Pradana"
           href="/#core-sys"
-          className="group flex items-center gap-2.5 text-sm font-bold tracking-tight text-[var(--text-primary)]"
+          onClick={() => setOpen(false)}
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs font-bold text-[var(--accent-cyan)] transition group-hover:border-[var(--accent-cyan)]">
-            PA
-          </span>
-          <span>Pieter Alva</span>
-        </Link>
-
-        {/* Desktop Nav */}
+          <svg
+            viewBox="0 0 56 40"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="5"
+            strokeLinejoin="round"
+            aria-hidden
+          >
+            <path d="M4 36 14 5h11c14 0 9 18-3 18h-8" />
+            <path d="M22 36 42 5l7 31m-20-8h18" stroke="var(--accent)" />
+          </svg>
+        </SectionLink>
         <nav
-          aria-label="Primary navigation"
-          className="hidden items-center gap-1 lg:flex"
+          id="menu"
+          className={open ? "open" : ""}
+          aria-label={en ? "Main" : "Utama"}
         >
-          {NAV_LINKS.map((item) => {
-            const isActive = activeId === item.id;
-            return (
-              <Link
-                key={item.id}
-                href={item.href}
-                className={`rounded-lg px-3.5 py-1.5 text-sm font-medium transition ${
-                  isActive
-                    ? "bg-[var(--bg-surface)] text-[var(--accent-cyan)] border border-[var(--border-glow)]"
-                    : "text-[var(--text-muted)] hover:text-[var(--text-primary)] border border-transparent"
-                }`}
-              >
-                {lang === "id" ? item.idLabel : item.en}
-              </Link>
-            );
-          })}
+          {links.map(([id, label, english]) => (
+            <SectionLink
+              key={id}
+              href={"/#" + id}
+              aria-current={current === id ? "location" : undefined}
+              onClick={() => setOpen(false)}
+            >
+              {en ? english : label}
+            </SectionLink>
+          ))}
         </nav>
-
-        {/* Controls */}
-        <div className="flex items-center gap-2">
+        <div className="actions">
           <button
-            type="button"
-            onClick={toggleLang}
-            aria-label="Switch language"
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--accent-cyan)]"
+            onClick={() => toggle("lang")}
+            aria-label={en ? "ID / EN · Bahasa Indonesia" : "ID / EN · English"}
           >
-            <Languages className="h-3.5 w-3.5 text-[var(--accent-cyan)]" />
-            <span>{lang.toUpperCase()}</span>
+            <span className={!en ? "selected" : ""}>ID</span> /{" "}
+            <span className={en ? "selected" : ""}>EN</span>
           </button>
-
           <button
-            type="button"
-            onClick={toggleTheme}
             aria-label={
-              theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
+              en
+                ? light
+                  ? "Dark theme"
+                  : "Light theme"
+                : light
+                  ? "Tema gelap"
+                  : "Tema terang"
             }
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] transition hover:border-[var(--accent-cyan)]"
+            onClick={() => toggle("theme")}
           >
-            {theme === "dark" ? (
-              <Sun className="h-4 w-4 text-amber-400" />
-            ) : (
-              <Moon className="h-4 w-4 text-blue-600" />
-            )}
+            {light ? <Moon /> : <Sun />}
           </button>
-
           <button
-            type="button"
-            onClick={() => setMobileOpen((prev) => !prev)}
-            aria-label={
-              mobileOpen ? "Close navigation menu" : "Open navigation menu"
-            }
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] lg:hidden"
+            ref={button}
+            className="hamburger"
+            aria-label="Menu"
+            aria-expanded={open}
+            aria-controls="menu"
+            onClick={() => setOpen(!open)}
           >
-            {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            {open ? <X /> : <Menu />}
           </button>
         </div>
       </div>
-
-      {/* Mobile Drawer */}
-      {mobileOpen && (
-        <nav
-          aria-label="Mobile navigation"
-          className="border-t border-[var(--border-subtle)] bg-[var(--bg-deep)] px-4 py-3 lg:hidden"
-        >
-          <div className="grid grid-cols-2 gap-2">
-            {NAV_LINKS.map((item) => {
-              const isActive = activeId === item.id;
-              return (
-                <Link
-                  key={item.id}
-                  href={item.href}
-                  onClick={() => setMobileOpen(false)}
-                  className={`rounded-lg border px-3 py-2 text-xs font-medium transition ${
-                    isActive
-                      ? "border-[var(--border-glow)] bg-[var(--bg-surface)] text-[var(--accent-cyan)]"
-                      : "border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-                  }`}
-                >
-                  {lang === "id" ? item.idLabel : item.en}
-                </Link>
-              );
-            })}
-          </div>
-        </nav>
-      )}
     </header>
   );
 }

@@ -1,0 +1,14 @@
+.env*
+.vercel
+.git
+.next
+node_modules
+*.pem
+*.key
+*.tsbuildinfo
+*credentials*.json
+*service*account*.json
+.clasp*
+integrations
+tests
+qa-results

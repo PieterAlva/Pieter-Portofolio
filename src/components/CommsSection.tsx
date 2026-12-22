@@ -1,329 +1,198 @@
 "use client";
-
-import { useState, type FormEvent } from "react";
-import { motion } from "motion/react";
-import {
-  Mail,
-  Send,
-  CheckCircle2,
-  ArrowUpRight,
-  MessageCircle,
-} from "lucide-react";
-import {
-  GithubIcon,
-  LinkedinIcon,
-  InstagramIcon,
-} from "@/components/BrandIcons";
-import { COMMS_LINKS } from "@/data/portfolio";
-import { usePreferences } from "@/components/PreferencesProvider";
-
+import { useRef, useState, type FormEvent } from "react";
+import { ArrowUpRight, Paperclip, X } from "lucide-react";
+import { usePreferences } from "./PreferencesProvider";
+import { Socials } from "./BrandIcons";
+import { fields, limits, validate, maxBytes } from "@/lib/validation";
+const labels = {
+  name: ["Nama lengkap", "Full name"],
+  email: ["Alamat email", "Email address"],
+  subject: ["Subjek", "Subject"],
+  message: ["Pesan", "Message"],
+};
+const result = {
+  invalid: [
+    "Isi semua kolom. Gunakan nama minimal 2 karakter, email yang valid, dan pesan minimal 5 karakter.",
+    "Complete all fields with a name of at least 2 characters, a valid email and a message of at least 5 characters.",
+  ],
+  image: [
+    "Gunakan JPG, PNG, atau WebP hingga 2 MB, maksimal 6.000 piksel per sisi dan 16 megapiksel.",
+    "Choose a JPG, PNG or WebP up to 2 MB, 6,000 pixels per side and 16 megapixels.",
+  ],
+  limit: [
+    "Terlalu banyak percobaan. Coba lagi dalam 10 menit.",
+    "Too many attempts. Try again in 10 minutes.",
+  ],
+  error: [
+    "Pengiriman belum terkonfirmasi. Coba lagi atau hubungi saya melalui email.",
+    "Delivery hasn’t been confirmed. Try again or contact me by email.",
+  ],
+  success: [
+    "Terima kasih, pesan Anda berhasil dikirim.",
+    "Thanks, your message has been sent.",
+  ],
+};
 export function CommsSection() {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [subject, setSubject] = useState("");
-  const [message, setMessage] = useState("");
-  const [submitted, setSubmitted] = useState(false);
-  const { lang } = usePreferences();
-
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (!name.trim() || !email.trim() || !message.trim()) return;
-    setSubmitted(true);
-  };
-
-  const handleReset = () => {
-    setName("");
-    setEmail("");
-    setSubject("");
-    setMessage("");
-    setSubmitted(false);
-  };
-
+  const { en } = usePreferences(),
+    lang = en ? 1 : 0;
+  const [status, setStatus] = useState<keyof typeof result | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [file, setFile] = useState("");
+  const upload = useRef<HTMLInputElement>(null);
+  const id = useRef("");
+  const locked = useRef(false);
+  function changed() {
+    setStatus(null);
+    id.current = "";
+  }
+  async function send(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (locked.current) return;
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    if (!validate(data)) {
+      setStatus("invalid");
+      return;
+    }
+    const image = upload.current?.files?.[0];
+    if (
+      image &&
+      (image.size > maxBytes ||
+        !image.size ||
+        !["image/jpeg", "image/png", "image/webp"].includes(image.type))
+    ) {
+      setStatus("image");
+      return;
+    }
+    locked.current = true;
+    setBusy(true);
+    setStatus(null);
+    try {
+      id.current ||= crypto.randomUUID();
+      data.set("id", id.current);
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        body: data,
+        signal: AbortSignal.timeout(25000),
+      });
+      if (!response.ok) {
+        setStatus(
+          response.status === 429
+            ? "limit"
+            : [413, 422].includes(response.status)
+              ? "image"
+              : response.status === 400
+                ? "invalid"
+                : "error",
+        );
+        return;
+      }
+      const body = await response.json();
+      if (body.ok !== true || body.id !== id.current) throw Error();
+      form.reset();
+      id.current = "";
+      setFile("");
+      setStatus("success");
+    } catch {
+      setStatus("error");
+    } finally {
+      locked.current = false;
+      setBusy(false);
+    }
+  }
   return (
-    <section id="comms" className="py-20 sm:py-24">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-10">
-          <p className="text-xs font-semibold uppercase tracking-widest text-[var(--accent-cyan)]">
-            {lang === "id" ? "Kontak" : "Contact"}
-          </p>
-          <h2 className="mt-2 font-sans text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
-            {lang === "id" ? "Mari Terhubung" : "Let’s Work Together"}
+    <section className="band" id="comms">
+      <div className="wrap section contact">
+        <div>
+          <h2>
+            {en ? "Let’s connect" : "Mari terhubung"}
+            <span>.</span>
           </h2>
-          <p className="mt-3 max-w-2xl text-base text-[var(--text-muted)]">
-            {lang === "id"
-              ? "Punya proyek, peluang magang, atau ide menarik? Jangan ragu untuk menghubungi saya lewat kanal di bawah ini."
-              : "Have a project, internship opportunity, or interesting idea? Feel free to reach out through any of the channels below."}
+          <p>
+            {en
+              ? "I’m open to internships, project collaborations and conversations about app development and interface design."
+              : "Saya terbuka untuk kesempatan magang, kolaborasi proyek, maupun diskusi seputar pengembangan aplikasi dan desain antarmuka."}
           </p>
+          <Socials labels />
         </div>
-
-        <div className="grid gap-8 lg:grid-cols-12">
-          {/* Direct Channels */}
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.4 }}
-            className="space-y-3.5 lg:col-span-5"
-          >
-            <a
-              href={`mailto:${COMMS_LINKS.email}`}
-              className="terminal-panel terminal-panel-hover flex items-center justify-between rounded-2xl p-4"
-            >
-              <div className="flex items-center gap-4">
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card-inner)] text-[var(--accent-cyan)]">
-                  <Mail className="h-5 w-5" />
-                </span>
-                <div>
-                  <p className="text-xs text-[var(--text-muted)]">Email</p>
-                  <p className="font-sans text-sm font-semibold text-[var(--text-primary)] sm:text-base">
-                    {COMMS_LINKS.email}
-                  </p>
-                </div>
-              </div>
-              <ArrowUpRight className="h-4 w-4 text-[var(--accent-cyan)]" />
-            </a>
-
-            <a
-              href={COMMS_LINKS.whatsapp}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="terminal-panel terminal-panel-hover flex items-center justify-between rounded-2xl p-4"
-            >
-              <div className="flex items-center gap-4">
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card-inner)] text-[var(--accent-cyan)]">
-                  <MessageCircle className="h-5 w-5" />
-                </span>
-                <div>
-                  <p className="text-xs text-[var(--text-muted)]">WhatsApp</p>
-                  <p className="font-sans text-sm font-semibold text-[var(--text-primary)] sm:text-base">
-                    {COMMS_LINKS.whatsappDisplay}
-                  </p>
-                </div>
-              </div>
-              <ArrowUpRight className="h-4 w-4 text-[var(--accent-cyan)]" />
-            </a>
-
-            <a
-              href={COMMS_LINKS.instagram}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="terminal-panel terminal-panel-hover flex items-center justify-between rounded-2xl p-4"
-            >
-              <div className="flex items-center gap-4">
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card-inner)] text-[var(--accent-cyan)]">
-                  <InstagramIcon className="h-5 w-5" />
-                </span>
-                <div>
-                  <p className="text-xs text-[var(--text-muted)]">Instagram</p>
-                  <p className="font-sans text-sm font-semibold text-[var(--text-primary)] sm:text-base">
-                    {COMMS_LINKS.instagramHandle}
-                  </p>
-                </div>
-              </div>
-              <ArrowUpRight className="h-4 w-4 text-[var(--accent-cyan)]" />
-            </a>
-
-            <a
-              href={COMMS_LINKS.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="terminal-panel terminal-panel-hover flex items-center justify-between rounded-2xl p-4"
-            >
-              <div className="flex items-center gap-4">
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card-inner)] text-[var(--accent-cyan)]">
-                  <GithubIcon className="h-5 w-5" />
-                </span>
-                <div>
-                  <p className="text-xs text-[var(--text-muted)]">GitHub</p>
-                  <p className="font-sans text-sm font-semibold text-[var(--text-primary)] sm:text-base">
-                    github.com/PieterAlva
-                  </p>
-                </div>
-              </div>
-              <ArrowUpRight className="h-4 w-4 text-[var(--accent-cyan)]" />
-            </a>
-
-            <a
-              href={COMMS_LINKS.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="terminal-panel terminal-panel-hover flex items-center justify-between rounded-2xl p-4"
-            >
-              <div className="flex items-center gap-4">
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card-inner)] text-[var(--accent-cyan)]">
-                  <LinkedinIcon className="h-5 w-5" />
-                </span>
-                <div>
-                  <p className="text-xs text-[var(--text-muted)]">LinkedIn</p>
-                  <p className="font-sans text-sm font-semibold text-[var(--text-primary)] sm:text-base">
-                    Pieter Alva Pradana
-                  </p>
-                </div>
-              </div>
-              <ArrowUpRight className="h-4 w-4 text-[var(--accent-cyan)]" />
-            </a>
-          </motion.div>
-
-          {/* Terminal-Inspired Contact Form */}
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.4, delay: 0.08 }}
-            className="terminal-panel rounded-2xl p-6 sm:p-8 lg:col-span-7"
-          >
-            <div className="mb-6 flex items-center justify-between border-b border-[var(--border-subtle)] pb-3 text-sm font-semibold">
-              <span className="flex items-center gap-2 text-[var(--accent-cyan)]">
-                <Mail className="h-4 w-4" />
-                {lang === "id" ? "Kirim Pesan Langsung" : "Send a Message"}
-              </span>
-              <span className="text-xs font-normal text-[var(--text-muted)]">
-                {lang === "id" ? "Respon Cepat" : "Quick Reply"}
-              </span>
-            </div>
-
-            {submitted ? (
-              <div className="rounded-xl border border-emerald-400/35 bg-emerald-500/10 p-6 font-mono text-sm">
-                <div className="flex items-center gap-2.5 text-emerald-500">
-                  <CheckCircle2 className="h-5 w-5" />
-                  <span className="font-semibold">
-                    {lang === "id"
-                      ? "Pesan Siap Dikirim"
-                      : "Message Ready to Send"}
-                  </span>
-                </div>
-                <p className="mt-3 font-sans text-sm text-[var(--text-primary)]">
-                  {lang === "id" ? (
-                    <>
-                      Terima kasih,{" "}
-                      <span className="font-semibold">{name}</span>. Pesan Anda
-                      sudah disiapkan. Silakan lanjutkan pengiriman melalui
-                      aplikasi email Anda di bawah ini.
-                    </>
-                  ) : (
-                    <>
-                      Thank you, <span className="font-semibold">{name}</span>.
-                      Your message has been formatted for Pieter Alva Pradana.
-                      You can also send it directly via your email client below.
-                    </>
-                  )}
-                </p>
-                <div className="mt-5 flex flex-wrap gap-3">
-                  <a
-                    href={`mailto:${COMMS_LINKS.email}?subject=${encodeURIComponent(
-                      subject || `Portfolio Inquiry from ${name}`
-                    )}&body=${encodeURIComponent(
-                      `From: ${name} (${email})\n\n${message}`
-                    )}`}
-                    className="inline-flex items-center gap-2 rounded-lg bg-[#42D9E8] px-4 py-2 font-mono text-xs font-semibold text-slate-950"
-                  >
-                    {lang === "id"
-                      ? "BUKA APLIKASI EMAIL"
-                      : "OPEN IN EMAIL CLIENT"}
-                    <ArrowUpRight className="h-4 w-4" />
-                  </a>
-                  <button
-                    type="button"
-                    onClick={handleReset}
-                    className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card-inner)] px-4 py-2 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-                  >
-                    {lang === "id" ? "Tulis Pesan Lain" : "Write Another"}
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div>
-                    <label
-                      htmlFor="comms-name"
-                      className="mb-1.5 block text-xs font-medium text-[var(--text-muted)]"
-                    >
-                      {lang === "id" ? "Nama Lengkap *" : "Your Name *"}
-                    </label>
-                    <input
-                      id="comms-name"
-                      type="text"
-                      required
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      placeholder={lang === "id" ? "Nama Anda" : "Your name"}
-                      className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card-inner)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]/50 focus:border-[var(--accent-cyan)] focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label
-                      htmlFor="comms-email"
-                      className="mb-1.5 block text-xs font-medium text-[var(--text-muted)]"
-                    >
-                      {lang === "id" ? "Alamat Email *" : "Email Address *"}
-                    </label>
-                    <input
-                      id="comms-email"
-                      type="email"
-                      required
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="nama@email.com"
-                      className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card-inner)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]/50 focus:border-[var(--accent-cyan)] focus:outline-none"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="comms-subject"
-                    className="mb-1.5 block text-xs font-medium text-[var(--text-muted)]"
-                  >
-                    {lang === "id" ? "Subjek" : "Subject"}
-                  </label>
-                  <input
-                    id="comms-subject"
-                    type="text"
-                    value={subject}
-                    onChange={(e) => setSubject(e.target.value)}
-                    placeholder={
-                      lang === "id"
-                        ? "Kolaborasi Web / Mobile / Game"
-                        : "Web / Mobile / Game Collaboration"
-                    }
-                    className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card-inner)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]/50 focus:border-[var(--accent-cyan)] focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="comms-message"
-                    className="mb-1.5 block text-xs font-medium text-[var(--text-muted)]"
-                  >
-                    {lang === "id" ? "Pesan *" : "Message *"}
-                  </label>
+        <form onSubmit={send} onChange={changed} noValidate>
+          <fieldset disabled={busy}>
+            <input
+              type="text"
+              className="trap"
+              aria-hidden
+              name="website"
+              tabIndex={-1}
+              autoComplete="off"
+            />
+            {fields.map((key) => (
+              <label key={key}>
+                {labels[key][lang]}
+                {key === "message" ? (
                   <textarea
-                    id="comms-message"
-                    rows={4}
+                    name={key}
+                    maxLength={limits[key]}
+                    rows={5}
                     required
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    placeholder={
-                      lang === "id"
-                        ? "Ceritakan proyek, jadwal, atau ide kolaborasi Anda..."
-                        : "Tell me about your project, timeline, or idea..."
-                    }
-                    className="w-full resize-none rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card-inner)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]/50 focus:border-[var(--accent-cyan)] focus:outline-none"
                   />
-                </div>
-
+                ) : (
+                  <input
+                    name={key}
+                    autoComplete={key === "subject" ? "off" : key}
+                    type={key === "email" ? "email" : "text"}
+                    required
+                    maxLength={limits[key]}
+                  />
+                )}
+              </label>
+            ))}
+            <div className="attachment">
+              <label>
+                <Paperclip size={17} />
+                {file ||
+                  (en
+                    ? "Attach image (optional)"
+                    : "Lampirkan gambar (opsional)")}
+                <input
+                  ref={upload}
+                  name="image"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={(event) =>
+                    setFile(event.target.files?.[0]?.name || "")
+                  }
+                />
+              </label>
+              {file && (
                 <button
-                  type="submit"
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#438BFF] to-[#42D9E8] px-5 py-3 text-sm font-semibold text-slate-950 shadow-[0_0_24px_-6px_rgba(66,217,232,0.55)] transition hover:brightness-110 sm:w-auto"
+                  type="button"
+                  aria-label={en ? "Remove" : "Hapus"}
+                  onClick={() => {
+                    if (upload.current) upload.current.value = "";
+                    setFile("");
+                    changed();
+                  }}
                 >
-                  <Send className="h-4 w-4" />
-                  {lang === "id" ? "Kirim Pesan" : "Send Message"}
+                  <X />
                 </button>
-              </form>
-            )}
-          </motion.div>
-        </div>
+              )}
+            </div>
+            <small>JPG, PNG, WebP · 2 MB</small>
+            <button className="btn">
+              {busy
+                ? en
+                  ? "Sending…"
+                  : "Mengirim…"
+                : en
+                  ? "Send message"
+                  : "Kirim Pesan"}
+              <ArrowUpRight />
+            </button>
+          </fieldset>
+          <p role="status" aria-live="polite">
+            {status && result[status][lang]}
+          </p>
+        </form>
       </div>
     </section>
   );
