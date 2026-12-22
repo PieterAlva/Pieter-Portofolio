@@ -22,6 +22,12 @@ export async function GET(
       },
     });
   } catch {
-    return new Response(null, { status: 503 });
+    return new Response(null, {
+      status: 307,
+      headers: {
+        Location: "/images/projects/" + project.file,
+        "Cache-Control": "public, max-age=300",
+      },
+    });
   }
 }

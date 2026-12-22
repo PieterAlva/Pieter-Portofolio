@@ -8,7 +8,7 @@ Gunakan Node.js 26 sesuai konfigurasi production. Jalankan `npm ci`, kemudian `n
 
 - Ubah informasi kontak di `src/data/portfolio.ts` dan isi studi kasus di `src/data/projects.ts`. Pertahankan slug yang sudah dibagikan atau tambahkan redirect di `next.config.ts`.
 - Foto dan CV asli berada di `public`. Gaya foto ada di `HeroSection.tsx`. Hapus filter studio bila mengganti potret berlatar biru dengan potret berlatar lain.
-- Sampul mengikuti nama berkas pada properti `file`. Hanya slug terdaftar yang dapat meminta sampul. Saat Drive mati, halaman menampilkan poster lokal. Aset yang dimasukkan ke folder sampul dan cocok dengan nama tersebut dapat dilihat pengunjung.
+- Sampul mengikuti nama berkas pada properti `file`. Hanya slug terdaftar yang dapat meminta sampul. Saat Drive mati, halaman menampilkan salinan WebP lokal di `public/images/projects`. Aset yang dimasukkan ke folder sampul dan cocok dengan nama tersebut dapat dilihat pengunjung.
 - Kode formulir ada di `CommsSection.tsx`, validasi di `src/lib`, dan endpoint di `src/app/api`.
 
 ## Integrasi Google

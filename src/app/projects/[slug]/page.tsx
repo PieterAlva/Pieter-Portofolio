@@ -21,10 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title,
       description,
       url,
-      images:
-        process.env.NEXT_PUBLIC_DRIVE_COVERS === "1"
-          ? ["/api/cover/" + slug]
-          : ["/images/pieter-profile.jpg"],
+      images: ["/images/projects/" + project.file],
     },
     twitter: { card: "summary", title, description },
   };
@@ -41,7 +38,6 @@ export default async function Detail({ params }: Props) {
     <ProjectDetailClient
       key={slug}
       project={projects[i]}
-      index={i}
       prev={link(i - 1)}
       next={link(i + 1)}
     />

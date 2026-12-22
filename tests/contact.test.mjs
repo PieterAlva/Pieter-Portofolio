@@ -96,6 +96,11 @@ test("Apps Script simulation guards formulas and recognizes retries", () => {
 test("nine unique projects include both languages", () => {
   assert.equal(new Set(projects.map((p) => p.slug)).size, 9);
   for (const p of projects)
+    assert.equal(
+      readFileSync("public/images/projects/" + p.file).toString("ascii", 8, 12),
+      "WEBP",
+    );
+  for (const p of projects)
     for (const field of [
       "title",
       "description",

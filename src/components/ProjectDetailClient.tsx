@@ -7,12 +7,10 @@ import { ProjectPreview } from "./ProjectPreview";
 type Adjacent = Pick<Project, "title" | "slug">;
 export function ProjectDetailClient({
   project: p,
-  index,
   prev,
   next,
 }: {
   project: Project;
-  index: number;
   prev: Adjacent;
   next: Adjacent;
 }) {
@@ -49,7 +47,7 @@ export function ProjectDetailClient({
         <h1>{p.title[lang]}</h1>
         <p>{p.description[lang]}</p>
       </div>
-      <ProjectPreview project={p} index={index} priority />
+      <ProjectPreview project={p} priority />
       {sections.map(([heading, content]) => (
         <section className="split" key={heading}>
           <h2>{heading}</h2>

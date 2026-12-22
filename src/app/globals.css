@@ -475,56 +475,18 @@ figcaption svg {
 .cover {
   position: relative;
   overflow: hidden;
-  aspect-ratio: 16/10;
+  aspect-ratio: 1108/612;
   border-radius: 12px;
-  isolation: isolate;
-  container-type: inline-size;
+  background: var(--surface);
 }
-.cover img,
-.poster {
-  transition: transform 0.25s;
+.cover img {
+  transition:
+    transform 0.25s,
+    opacity 0.2s;
   object-fit: cover;
 }
-.gallery a:hover :is(.cover img, .poster) {
+.gallery a:hover .cover img {
   transform: scale(1.035);
-}
-.poster {
-  position: absolute;
-  inset: 0;
-  padding: 7%;
-  display: flex;
-  justify-content: space-between;
-  flex-direction: column;
-}
-.poster i {
-  font-size: 3.2cqw;
-  font-weight: 700;
-  font-style: normal;
-}
-.poster strong {
-  font-size: 8cqw;
-  letter-spacing: -0.06em;
-  line-height: 1.05;
-}
-.poster svg {
-  width: 35%;
-  height: auto;
-  position: absolute;
-  right: 9%;
-  top: 12%;
-  transform: rotate(-14deg);
-}
-.poster:after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: -40% -15% 15% 25%;
-  border: 1px solid currentColor;
-  opacity: 0.3;
-  border-radius: 50%;
-  box-shadow:
-    0 0 0 4cqw color-mix(in srgb, currentColor 35%, transparent),
-    0 0 0 8cqw color-mix(in srgb, currentColor 25%, transparent);
 }
 small {
   font-size: 0.86rem;
@@ -766,7 +728,6 @@ footer a,
   .filters button {
     font-size: 0.79rem;
   }
-
 }
 @media (min-width: 660px) {
   .skills,

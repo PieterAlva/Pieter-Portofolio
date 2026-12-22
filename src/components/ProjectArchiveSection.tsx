@@ -34,11 +34,11 @@ export function ProjectArchiveSection() {
           </div>
         </div>
         <div className="gallery" key={filter}>
-          {projects.map((p, i) =>
+          {projects.map((p) =>
             filter === "All" || filter === p.category ? (
               <article key={p.slug}>
                 <Link href={"/projects/" + p.slug} prefetch={false}>
-                  <ProjectPreview project={p} index={i} />
+                  <ProjectPreview project={p} />
                   <small>
                     {p.category} · {p.year}
                   </small>
