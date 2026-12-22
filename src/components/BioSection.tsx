@@ -6,7 +6,11 @@ import { UserCheck, ArrowRightLeft, Compass, ShieldCheck } from "lucide-react";
 import { BIO_DATA } from "@/data/portfolio";
 import { usePreferences } from "@/components/PreferencesProvider";
 
-export function BioSection() {
+export function BioSection({
+  aboutImage = "/images/pieter-profile.jpg",
+}: {
+  aboutImage?: string;
+}) {
   const { lang } = usePreferences();
 
   return (
@@ -46,7 +50,7 @@ export function BioSection() {
             <div className="terminal-panel h-full rounded-2xl p-4">
               <div className="relative aspect-[4/5] overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card-inner)]">
                 <Image
-                  src="/images/pieter-profile.jpg"
+                  src={aboutImage}
                   alt="Pieter Alva Pradana"
                   fill
                   className="object-cover object-top"

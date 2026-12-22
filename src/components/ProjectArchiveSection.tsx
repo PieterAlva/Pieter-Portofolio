@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { motion } from "motion/react";
 import {
   ArrowUpRight,
@@ -20,7 +21,11 @@ const CATEGORIES: { id: "ALL" | ProjectCategory; en: string; idLabel: string }[]
   { id: "GAME DEVELOPMENT", en: "Game", idLabel: "Game" },
 ];
 
-export function ProjectArchiveSection() {
+export function ProjectArchiveSection({
+  availableImages = [],
+}: {
+  availableImages?: string[];
+}) {
   const [activeCategory, setActiveCategory] = useState<
     "ALL" | ProjectCategory
   >("ALL");
@@ -88,14 +93,23 @@ export function ProjectArchiveSection() {
               transition={{ duration: 0.35, delay: idx * 0.04 }}
               className="terminal-panel terminal-panel-hover group flex flex-col overflow-hidden rounded-2xl"
             >
-              {/* Realistic Product UI Preview */}
+              {/* Project Thumbnail / Product UI Preview */}
               <Link
                 href={`/projects/${project.slug}`}
                 className="relative block aspect-[16/10] overflow-hidden border-b border-[var(--border-subtle)] bg-slate-100"
               >
-                <div className="h-full w-full transition duration-300 group-hover:scale-[1.02]">
-                  <ProjectPreview slug={project.slug} compact />
-                </div>
+                {availableImages.includes(project.thumbnail) ? (
+                  <Image
+                    src={project.thumbnail}
+                    alt={project.title}
+                    fill
+                    className="object-cover transition duration-300 group-hover:scale-[1.03]"
+                  />
+                ) : (
+                  <div className="h-full w-full transition duration-300 group-hover:scale-[1.02]">
+                    <ProjectPreview slug={project.slug} compact />
+                  </div>
+                )}
               </Link>
 
               {/* Card Body */}

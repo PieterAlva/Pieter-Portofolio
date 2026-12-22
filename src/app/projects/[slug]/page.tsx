@@ -4,6 +4,7 @@ import { PROJECTS } from "@/data/portfolio";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { ProjectDetailClient } from "@/components/ProjectDetailClient";
+import { getAvailableProjectImages } from "@/lib/media";
 
 interface ProjectPageProps {
   params: Promise<{ slug: string }>;
@@ -46,6 +47,8 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
   const project = PROJECTS[index];
   const prevProject = PROJECTS[(index - 1 + PROJECTS.length) % PROJECTS.length];
   const nextProject = PROJECTS[(index + 1) % PROJECTS.length];
+  const hasCustomImage =
+    getAvailableProjectImages([project.thumbnail]).length > 0;
 
   return (
     <div className="relative min-h-screen bg-[var(--bg-deep)] text-[var(--text-primary)]">
@@ -58,6 +61,7 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
           project={project}
           prevProject={prevProject}
           nextProject={nextProject}
+          hasCustomImage={hasCustomImage}
         />
         <Footer />
       </div>

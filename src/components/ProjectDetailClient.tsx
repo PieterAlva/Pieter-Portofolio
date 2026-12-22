@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import {
   ArrowLeft,
   ArrowRight,
@@ -19,12 +20,14 @@ interface ProjectDetailClientProps {
   project: ProjectItem;
   prevProject: ProjectItem;
   nextProject: ProjectItem;
+  hasCustomImage?: boolean;
 }
 
 export function ProjectDetailClient({
   project,
   prevProject,
   nextProject,
+  hasCustomImage = false,
 }: ProjectDetailClientProps) {
   const { lang } = usePreferences();
 
@@ -59,10 +62,20 @@ export function ProjectDetailClient({
         </p>
       </div>
 
-      {/* Main Realistic Preview */}
+      {/* Main Project Image / Preview */}
       <div className="terminal-panel mb-10 overflow-hidden rounded-2xl p-3">
-        <div className="aspect-[16/9] overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-slate-950">
-          <ProjectPreview slug={project.slug} />
+        <div className="relative aspect-[16/9] overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-slate-950">
+          {hasCustomImage ? (
+            <Image
+              src={project.thumbnail}
+              alt={project.title}
+              fill
+              priority
+              className="object-cover"
+            />
+          ) : (
+            <ProjectPreview slug={project.slug} />
+          )}
         </div>
       </div>
 

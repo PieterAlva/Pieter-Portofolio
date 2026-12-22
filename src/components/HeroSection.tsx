@@ -17,7 +17,11 @@ import {
 import { COMMS_LINKS, PROJECTS } from "@/data/portfolio";
 import { usePreferences } from "@/components/PreferencesProvider";
 
-export function HeroSection() {
+export function HeroSection({
+  profileImage = "/images/pieter-profile.jpg",
+}: {
+  profileImage?: string;
+}) {
   const { lang } = usePreferences();
 
   return (
@@ -134,7 +138,7 @@ export function HeroSection() {
             <div className="flex items-center gap-4 border-b border-[var(--border-subtle)] pb-5">
               <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl border-2 border-[var(--accent-cyan)]/60 shadow-lg">
                 <Image
-                  src="/images/pieter-profile.jpg"
+                  src={profileImage}
                   alt="Pieter Alva Pradana"
                   fill
                   priority
