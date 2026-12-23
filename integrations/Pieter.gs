@@ -56,7 +56,7 @@ function doPost(e) {
       if (file.getSize() > 2000000 || file.getMimeType() !== 'image/webp') return json_({ok:false});
       return json_({ok:true, image:Utilities.base64Encode(file.getBlob().getBytes())});
     }
-    if (input.action === 'health') return json_({ok:authorizePortfolio() === 'Pesan',revision:6});
+    if (input.action === 'health') return json_({ok:authorizePortfolio() === 'Pesan',revision:7});
     if (!/^[a-f0-9-]{36}$/.test(input.id) || !/^[a-f0-9]{64}$/.test(input.sender)) return json_({ok:false});
     if (input.action === 'stage' || input.action === 'take') return part_(input);
     if (input.action !== 'message') return json_({ok:false});
@@ -136,22 +136,25 @@ function save_(config, input) {
   while (target <= last && !sheet.getRange(target,2,1,idCol-1).isBlank()) target++;
   if (target > sheet.getMaxRows()) sheet.insertRowAfter(sheet.getMaxRows());
   const receivedAt = new Date();
-  let url = '';
-  if (input.image) {
-    const ext = input.extension || 'webp';
-    const types = {pdf:'application/pdf',jpg:'image/jpeg',png:'image/png',webp:'image/webp'};
+  // Older deployments send one image at the top level.
+  const uploads = input.attachments || (input.image ? [input] : []);
+  if (!Array.isArray(uploads) || uploads.length > 3 || (input.attachments && !uploads.length)) throw Error('count');
+  const types = {pdf:'application/pdf',jpg:'image/jpeg',png:'image/png',webp:'image/webp'};
+  const folder = uploads.length ? attachmentFolder_(DriveApp.getFolderById(config.attachments),receivedAt) : null;
+  const url = uploads.map((upload,index) => {
+    const ext = upload.extension || 'webp';
     if (!Object.prototype.hasOwnProperty.call(types,ext)) throw Error('file type');
-    const name = 'pesan-' + input.id + '.' + ext;
-    const bytes = Utilities.base64Decode(input.image);
-    if (bytes.length > 15728640) return json_({ok:false});
-    const folder = attachmentFolder_(DriveApp.getFolderById(config.attachments),receivedAt);
+    const suffix = index ? '-' + (index + 1) : '';
+    const name = 'pesan-' + input.id + suffix + '.' + ext;
+    const bytes = Utilities.base64Decode(upload.image);
+    if (!bytes.length || bytes.length > 15728640) throw Error('size');
     const matches = folder.getFilesByName(name);
     const file = matches.hasNext() ? matches.next() : folder.createFile(Utilities.newBlob(bytes,types[ext],name));
     if (file.getSharingAccess() !== DriveApp.Access.PRIVATE || file.getEditors().length || file.getViewers().length) throw Error('privacy');
-    url = file.getUrl();
-  }
+    return file.getUrl();
+  }).join('\n');
   if (idCol === 10) sheet.getRange(target,5).setNumberFormat('@');
-  sheet.getRange(target,idCol-3).setWrap(true);
+  sheet.getRange(target,idCol-3,1,2).setWrap(true);
   sheet.getRange(target,2,1,idCol-1).setValues([[receivedAt,...fields,url,'Baru',input.id]]);
   SpreadsheetApp.flush();
   sheet.autoResizeRows(target,1);

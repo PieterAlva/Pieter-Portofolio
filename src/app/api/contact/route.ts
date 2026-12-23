@@ -2,8 +2,8 @@ import { createHmac } from "node:crypto";
 import { after } from "next/server";
 import { notifyOwner } from "@/lib/whatsapp";
 import { google } from "@/lib/google";
-import { prepare } from "@/lib/attachment";
-import { validate, requiredAttachment, maxBytes, chunkBytes } from "@/lib/validation";
+import { prepare, splitBatch } from "@/lib/attachment";
+import { validate, requiredAttachments, maxFiles, maxBytes, chunkBytes } from "@/lib/validation";
 export const maxDuration = 120;
 const attempts = new Map<string, { until: number; count: number }>();
 function allow(key: string) {
@@ -52,10 +52,15 @@ export async function POST(request: Request) {
     )
   )
     return fail(400);
-  const file = requiredAttachment(form);
-  if (!file) return fail(422);
+  const files = requiredAttachments(form);
+  if (!files) return fail(422);
+  const [file] = files;
   const part = form.get("part");
   const parts = form.get("parts");
+  const manifest = form.get("manifest");
+  if ((part !== null || parts !== null) && files.length !== 1) return fail(422);
+  if (manifest !== null && (typeof manifest !== "string" || parts === null ||
+      form.getAll("manifest").length !== 1 || manifest.length > 512)) return fail(422);
   const key = { id, sender };
   if (part !== null) {
     if (parts !== null || typeof part !== "string" || !/^[0-3]$/.test(part) ||
@@ -73,7 +78,7 @@ export async function POST(request: Request) {
     }
   }
   if (!allow(sender)) return fail(429);
-  let attachment = file;
+  let attachments = files;
   if (parts !== null) {
     if (typeof parts !== "string" || !/^[2-5]$/.test(parts) ||
         file.size > chunkBytes) return fail(400);
@@ -84,14 +89,15 @@ export async function POST(request: Request) {
           throw Error("missing part");
         return Buffer.from(res.image, "base64");
       }));
-      attachment = new File([...prefix, file], file.name, {type: file.type});
+      attachments = [new File([...prefix, file], file.name, {type: file.type})];
     } catch {
       return fail(503);
     }
   }
-  let upload;
+  const uploads = [];
   try {
-    upload = await prepare(attachment, maxBytes);
+    if (manifest !== null) attachments = splitBatch(attachments[0], manifest, maxFiles);
+    for (const attachment of attachments) uploads.push(await prepare(attachment, maxBytes));
   } catch {
     return fail(422);
   }
@@ -100,7 +106,7 @@ export async function POST(request: Request) {
       ...values,
       id,
       sender,
-      ...upload,
+      attachments: uploads,
       action: "message",
     }, 65000);
     if (result.limited) return fail(429);

@@ -985,6 +985,18 @@ textarea {
   font-weight: 450;
   font-size: 1rem;
 }
+.uploads {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.uploads .attachment button {
+  flex-shrink: 0;
+  margin-left: auto;
+}
+.uploads [role="alert"] {
+  margin-top: 8px;
+  color: var(--accent);
+}
 .attachment label {
   gap: 9px;
   min-height: 44px;
@@ -1009,7 +1021,6 @@ textarea {
 }
 fieldset small {
   color: var(--muted);
-  margin-top: -22px;
   font-weight: 500;
 }
 fieldset[disabled] {

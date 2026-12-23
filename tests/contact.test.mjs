@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import sharp from "sharp";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
-import { validate, requiredAttachment, maxBytes, chunkBytes } from "../src/lib/validation.ts";
-import { prepare } from "../src/lib/attachment.ts";
+import { validate, requiredAttachments, maxBytes, chunkBytes } from "../src/lib/validation.ts";
+import { prepare, splitBatch } from "../src/lib/attachment.ts";
 import { projects } from "../src/data/projects.ts";
 test("validates, trims and rejects ambiguous inputs", () => {
   const data = new FormData();
@@ -31,18 +31,39 @@ test("validates, trims and rejects ambiguous inputs", () => {
   data.append("subject", "another");
   assert.equal(validate(data), null);
 });
-test("exactly one nonempty attachment is required", () => {
+test("one to three nonempty attachments are required", () => {
   const data = new FormData();
-  assert.equal(requiredAttachment(data), null);
+  assert.equal(requiredAttachments(data), null);
   data.set("image", "fake.png");
-  assert.equal(requiredAttachment(data), null);
+  assert.equal(requiredAttachments(data), null);
   data.set("image", new File([], "empty.png"));
-  assert.equal(requiredAttachment(data), null);
+  assert.equal(requiredAttachments(data), null);
   const file = new File(["data"], "sample.png");
   data.set("image", file);
-  assert.equal(requiredAttachment(data), file);
+  assert.deepEqual(requiredAttachments(data), [file]);
   data.append("image", file);
-  assert.equal(requiredAttachment(data), null);
+  data.append("image", file);
+  assert.equal(requiredAttachments(data).length, 3);
+  data.append("image", file);
+  assert.equal(requiredAttachments(data), null);
+});
+test("mixed files share one 15 MiB budget across chunk boundaries", async () => {
+  const data = new FormData();
+  const pdf = new File([Buffer.alloc(maxBytes - 2)], "a.pdf", {type:"application/pdf"});
+  const png = new File(["x"], "b.png", {type:"image/png"});
+  for (const f of [pdf, png, png]) data.append("image", f);
+  const files = requiredAttachments(data);
+  assert.equal(files.length, 3);
+  const manifest = files.map(({size,type}) => ({size,type}));
+  const blob = new Blob(files);
+  const result = splitBatch(blob, JSON.stringify(manifest), 3);
+  assert.equal(result[0].size, maxBytes - 2);
+  assert.equal(await result[2].text(), "x");
+  assert.throws(() => splitBatch(blob, JSON.stringify(manifest.slice(0,2)), 3));
+  assert.throws(() => splitBatch(blob, JSON.stringify([...manifest,manifest[1]]), 3));
+  data.set("image", pdf);
+  data.append("image", new File(["xxx"],"big.png"));
+  assert.equal(requiredAttachments(data), null);
 });
 test("WhatsApp number is required and kept separate from the message", () => {
   const data = new FormData();
@@ -186,6 +207,27 @@ test("Apps Script simulation guards formulas and recognizes retries", () => {
   context.save_({}, { ...input, id: crypto.randomUUID(), message: "HP/WhatsApp: 081234567890\n\nActual message" });
   assert.equal(rows[2][3], "081234567890");
   assert.equal(rows[2][5], "Actual message");
+  const savedFiles = [];
+  context.DriveApp = { Access: { PRIVATE: 0 }, getFolderById: () => ({}) };
+  context.Utilities.base64Decode = () => [1];
+  context.Utilities.newBlob = (_, type, name) => ({ type, name });
+  context.attachmentFolder_ = () => ({
+    getFilesByName: () => ({ hasNext: () => false }),
+    createFile(blob) {
+      savedFiles.push(blob);
+      return {
+        getSharingAccess: () => 0, getEditors: () => [], getViewers: () => [],
+        getUrl: () => "https://example.com/" + blob.name,
+      };
+    },
+  });
+  const batch = { ...next, id: crypto.randomUUID(),
+    attachments: ["pdf", "png", "png"].map(extension => ({extension, image:"AQ=="})) };
+  assert.equal(context.save_({}, batch).created, true);
+  assert.equal(context.save_({}, batch).created, false);
+  assert.equal(rows.length, 4);
+  assert.equal(savedFiles.length, 3);
+  assert.equal(new Set(rows[3][6].split("\n")).size, 3);
 });
 test("attachments use private Indonesian month folders at the WIB year boundary", () => {
   const folders = [];

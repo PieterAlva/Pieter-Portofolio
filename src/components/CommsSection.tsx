@@ -3,7 +3,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { ArrowUpRight, Paperclip, X } from "lucide-react";
 import { usePreferences } from "./PreferencesProvider";
 import { Socials } from "./BrandIcons";
-import { fields, limits, validate, validPhone, requiredAttachment, chunkBytes } from "@/lib/validation";
+import { fields, limits, validate, validPhone, requiredAttachments, maxFiles, maxBytes, chunkBytes } from "@/lib/validation";
 const labels = {
   name: ["Nama lengkap", "Full name"],
   email: ["Alamat email", "Email address"],
@@ -20,6 +20,8 @@ const result = {
     "Masukkan nomor HP atau WhatsApp dengan 8–15 digit.",
     "Enter a phone or WhatsApp number with 8–15 digits.",
   ],
+  count: ["Maksimal 3 berkas. Hapus satu sebelum menambah berkas lain.", "Up to 3 files. Remove one before adding another."],
+  size: ["Ukuran total berkas melebihi 15 MB.", "Files exceed the 15 MB combined limit."],
   image: [
     "Gunakan PDF, JPG, PNG, atau WebP yang valid hingga 15 MB. Gambar maksimal 6.000 piksel per sisi dan 16 megapiksel.",
     "Choose a valid PDF, JPG, PNG or WebP up to 15 MB. Images are limited to 6,000 pixels per side and 16 megapixels.",
@@ -43,13 +45,25 @@ export function CommsSection() {
   const [status, setStatus] = useState<keyof typeof result | null>(null);
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState("");
-  const [file, setFile] = useState("");
+  const [files, setFiles] = useState<File[]>([]);
   const upload = useRef<HTMLInputElement>(null);
   const id = useRef("");
   const locked = useRef(false);
   function changed() {
     setStatus(null);
     id.current = "";
+  }
+  function selectFiles(next: File[]) {
+    changed();
+    const error = next.length > maxFiles ? "count"
+      : next.reduce((total, f) => total + f.size, 0) > maxBytes ? "size"
+      : next.some(f => !f.size || (f.type && !["application/pdf", "image/jpeg", "image/png", "image/webp"].includes(f.type))) ? "image"
+      : null;
+    const transfer = new DataTransfer();
+    for (const item of error ? files : next) transfer.items.add(item);
+    if (upload.current) upload.current.files = transfer.files;
+    if (error) setStatus(error);
+    else setFiles(next);
   }
   async function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -65,11 +79,8 @@ export function CommsSection() {
       setStatus("invalid");
       return;
     }
-    const image = requiredAttachment(data);
-    if (
-      !image ||
-      (image.type && !["application/pdf", "image/jpeg", "image/png", "image/webp"].includes(image.type))
-    ) {
+    const selected = requiredAttachments(data);
+    if (!selected) {
       setStatus("image");
       upload.current?.focus();
       return;
@@ -80,15 +91,19 @@ export function CommsSection() {
     try {
       id.current ||= crypto.randomUUID();
       data.set("id", id.current);
+      const image = new Blob(selected);
       if (image.size > chunkBytes) {
         const parts = Math.ceil(image.size / chunkBytes);
         for (let index = 0; index < parts; index++) {
           setProgress((en ? "Uploading " : "Mengunggah ") + (index + 1) + "/" + parts);
           const offset = index * chunkBytes;
-          data.set("image", image.slice(offset, offset + chunkBytes, image.type), image.name);
+          data.set("image", image.slice(offset, offset + chunkBytes), "chunk");
           if (index === parts - 1) {
             data.delete("part");
             data.set("parts", String(parts));
+            data.set("manifest", JSON.stringify(selected.map(f => ({
+              size: f.size, type: f.type || (/\.pdf$/i.test(f.name) ? "application/pdf" : /\.jpe?g$/i.test(f.name) ? "image/jpeg" : /\.png$/i.test(f.name) ? "image/png" : "image/webp"),
+            }))));
             break;
           }
           data.set("part", String(index));
@@ -122,7 +137,7 @@ export function CommsSection() {
       if (body.ok !== true || body.id !== id.current) throw Error();
       form.reset();
       id.current = "";
-      setFile("");
+      setFiles([]);
       setStatus("success");
     } catch {
       setStatus("error");
@@ -144,7 +159,7 @@ export function CommsSection() {
         </div>
         <form onSubmit={send} onChange={changed}>
           <fieldset disabled={busy}>
-            <small>{en ? "All fields and one attachment are required." : "Semua kolom wajib diisi. Sertakan satu berkas."}</small>
+            <small>{en ? "Complete all fields and attach 1 to 3 files." : "Semua kolom wajib diisi. Lampirkan 1 sampai 3 berkas."}</small>
             <input
               type="text"
               className="trap"
@@ -185,36 +200,41 @@ export function CommsSection() {
                 )}
               </label>
             ))}
-            <div className="attachment">
-              <label>
-                <Paperclip size={17} />
-                {file || (en ? "Attach file" : "Lampirkan berkas")}
-                <input
-                  ref={upload}
-                  name="image"
-                  type="file"
-                  required
-                  accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"
-                  onChange={(event) =>
-                    setFile(event.target.files?.[0]?.name || "")
-                  }
-                />
-              </label>
-              {file && (
-                <button
-                  type="button"
-                  aria-label={en ? "Remove" : "Hapus"}
-                  onClick={() => {
-                    if (upload.current) upload.current.value = "";
-                    setFile("");
-                    changed();
-                  }}
-                >
-                  <X />
-                </button>
-              )}
+            <div className="uploads">
+              <div className="attachment">
+                <label>
+                  <Paperclip size={17} />
+                  {en ? "Attach files" : "Lampirkan berkas"} ({files.length}/{maxFiles})
+                  <input
+                    ref={upload}
+                    name="image"
+                    type="file"
+                    required
+                    multiple
+                    aria-describedby="upload-info"
+                    accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"
+                    onChange={event => {
+                      event.stopPropagation();
+                      selectFiles([...files, ...Array.from(event.target.files || [])]);
+                    }}
+                  />
+                </label>
+              </div>
+              <span id="upload-info" className="contact-notice">
+                PDF, JPG, PNG, WebP &middot; {en ? "15 MB total maximum" : "Total maksimal 15 MB"}
+              </span>
+              {files.map((item, i) => (
+                <div className="attachment" key={i}>
+                  <span>{item.name}</span>
+                  <button type="button" aria-label={(en ? "Remove " : "Hapus ") + item.name}
+                    onClick={() => selectFiles(files.filter((_, index) => index !== i))}>
+                    <X />
+                  </button>
+                </div>
+              ))}
+              {(status === "count" || status === "size" || status === "image") &&
+                <div role="alert">{result[status][lang]}</div>}
             </div>
-            <small>PDF, JPG, PNG, WebP · 15 MB</small>
             <span className="contact-notice">
               {en
                 ? "Pingwa sends your name and email to Pieter in a WhatsApp notification."
@@ -230,7 +250,7 @@ export function CommsSection() {
             </button>
           </fieldset>
           <p id="contact-status" role="status" aria-live="polite">
-            {status && result[status][lang]}
+            {status && !["count", "size", "image"].includes(status) && result[status][lang]}
           </p>
         </form>
       </div>

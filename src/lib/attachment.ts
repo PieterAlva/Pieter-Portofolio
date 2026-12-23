@@ -40,3 +40,21 @@ export async function prepare(file: File, limit = 15 * 1024 * 1024) {
     image: output.toString("base64"),
   };
 }
+
+// Large batches travel as one sequence of chunks. Verify all file boundaries.
+export function splitBatch(blob: Blob, manifest: string, countLimit: number) {
+  const entries = JSON.parse(manifest);
+  if (!Array.isArray(entries) || !entries.length || entries.length > countLimit)
+    throw Error("count");
+  let start = 0;
+  const files = entries.map(({size, type}) => {
+    if (!Number.isSafeInteger(size) || size < 1 || start + size > blob.size ||
+        !["application/pdf","image/jpeg","image/png","image/webp"].includes(type))
+      throw Error("entry");
+    const file = new File([blob.slice(start, start + size)], "attachment", {type});
+    start += size;
+    return file;
+  });
+  if (start !== blob.size) throw Error("size");
+  return files;
+}

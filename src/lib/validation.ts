@@ -10,12 +10,12 @@ export function validPhone(value: string) {
     /^\+?\d{8,15}$/.test(number.replace(/[ ()-]/g, ""))
   );
 }
-export function requiredAttachment(form: FormData) {
+export const maxFiles = 3;
+export function requiredAttachments(form: FormData) {
   const files = form.getAll("image");
-  const file = files[0];
-  return files.length === 1 && file instanceof File && file.size > 0 && file.size <= maxBytes
-    ? file
-    : null;
+  if (!files.length || files.length > maxFiles ||
+      !files.every((file): file is File => file instanceof File && file.size > 0)) return null;
+  return files.reduce((sum, file) => sum + file.size, 0) <= maxBytes ? files : null;
 }
 export function validate(form: FormData) {
   const values = { name: "", email: "", phone: "", subject: "", message: "" };

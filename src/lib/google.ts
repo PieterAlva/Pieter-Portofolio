@@ -1,6 +1,6 @@
 type Result = { ok: boolean; id?: string; image?: string; limited?: boolean; created?: boolean };
 export async function google(
-  data: Record<string, string>,
+  data: Record<string, string | { extension: string; image: string }[]>,
   timeout = 18000,
 ): Promise<Result> {
   const url = process.env.PIETER_WEB_APP;
