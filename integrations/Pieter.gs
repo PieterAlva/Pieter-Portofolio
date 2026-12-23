@@ -56,7 +56,7 @@ function doPost(e) {
       if (file.getSize() > 2000000 || file.getMimeType() !== 'image/webp') return json_({ok:false});
       return json_({ok:true, image:Utilities.base64Encode(file.getBlob().getBytes())});
     }
-    if (input.action === 'health') return json_({ok:authorizePortfolio() === 'Pesan',revision:5});
+    if (input.action === 'health') return json_({ok:authorizePortfolio() === 'Pesan',revision:6});
     if (!/^[a-f0-9-]{36}$/.test(input.id) || !/^[a-f0-9]{64}$/.test(input.sender)) return json_({ok:false});
     if (input.action === 'stage' || input.action === 'take') return part_(input);
     if (input.action !== 'message') return json_({ok:false});
@@ -96,6 +96,18 @@ function part_(input) {
   return json_({ok:true,image:keys.map(k => data[k]).join('')});
 }
 
+// Called under the same script lock as the inbox write.
+function attachmentFolder_(root, receivedAt) {
+  const months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  const [year, month] = Utilities.formatDate(receivedAt,'Asia/Jakarta','yyyy-MM').split('-');
+  const title = months[Number(month)-1] + ' ' + year;
+  const matches = root.getFoldersByName(title);
+  const folder = matches.hasNext() ? matches.next() : root.createFolder(title);
+  if (matches.hasNext()) throw Error('duplicate monthly folders');
+  if (folder.getSharingAccess() !== DriveApp.Access.PRIVATE || folder.getEditors().length || folder.getViewers().length) throw Error('privacy');
+  return folder;
+}
+
 function save_(config, input) {
   const sheet = openInbox_(config);
   const idCol = inboxLayout_(sheet);
@@ -123,24 +135,24 @@ function save_(config, input) {
   let target = row;
   while (target <= last && !sheet.getRange(target,2,1,idCol-1).isBlank()) target++;
   if (target > sheet.getMaxRows()) sheet.insertRowAfter(sheet.getMaxRows());
+  const receivedAt = new Date();
   let url = '';
   if (input.image) {
-    const folder = DriveApp.getFolderById(config.attachments);
     const ext = input.extension || 'webp';
     const types = {pdf:'application/pdf',jpg:'image/jpeg',png:'image/png',webp:'image/webp'};
     if (!Object.prototype.hasOwnProperty.call(types,ext)) throw Error('file type');
     const name = 'pesan-' + input.id + '.' + ext;
-    const matches = folder.getFilesByName(name);
     const bytes = Utilities.base64Decode(input.image);
     if (bytes.length > 15728640) return json_({ok:false});
+    const folder = attachmentFolder_(DriveApp.getFolderById(config.attachments),receivedAt);
+    const matches = folder.getFilesByName(name);
     const file = matches.hasNext() ? matches.next() : folder.createFile(Utilities.newBlob(bytes,types[ext],name));
-    if (file.getSharingAccess() !== DriveApp.Access.PRIVATE) throw Error('privacy');
+    if (file.getSharingAccess() !== DriveApp.Access.PRIVATE || file.getEditors().length || file.getViewers().length) throw Error('privacy');
     url = file.getUrl();
   }
-  const stamp = Utilities.formatDate(new Date(),'Asia/Jakarta','dd/MM/yyyy HH:mm:ss');
   if (idCol === 10) sheet.getRange(target,5).setNumberFormat('@');
   sheet.getRange(target,idCol-3).setWrap(true);
-  sheet.getRange(target,2,1,idCol-1).setValues([[stamp,...fields,url,'Baru',input.id]]);
+  sheet.getRange(target,2,1,idCol-1).setValues([[receivedAt,...fields,url,'Baru',input.id]]);
   SpreadsheetApp.flush();
   sheet.autoResizeRows(target,1);
   const stored = sheet.getRange(target,idCol-2,1,3).getValues()[0];

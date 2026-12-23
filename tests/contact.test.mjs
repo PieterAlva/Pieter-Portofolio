@@ -171,6 +171,39 @@ test("Apps Script simulation guards formulas and recognizes retries", () => {
   assert.equal(rows[2][3], "081234567890");
   assert.equal(rows[2][5], "Actual message");
 });
+test("attachments use private Indonesian month folders at the WIB year boundary", () => {
+  const folders = [];
+  const root = {
+    getFoldersByName(title) {
+      const found = folders.filter(f => f.title === title);
+      return { hasNext: () => found.length > 0, next: () => found.shift() };
+    },
+    createFolder(title) {
+      const folder = { title, getSharingAccess: () => "private", getEditors: () => [], getViewers: () => [] };
+      folders.push(folder);
+      return folder;
+    },
+  };
+  const context = {
+    DriveApp: { Access: { PRIVATE: "private" } },
+    Utilities: { formatDate(date, zone, format) {
+      assert.equal(zone, "Asia/Jakarta");
+      assert.equal(format, "yyyy-MM");
+      return new Date(date.getTime() + 7 * 3600000).toISOString().slice(0, 7);
+    } },
+  };
+  vm.runInNewContext(readFileSync("integrations/Pieter.gs", "utf8"), context);
+  const before = new Date("2026-12-31T16:59:59Z");
+  const after = new Date("2026-12-31T17:00:00Z");
+  const dec = root.createFolder("Desember 2026");
+  assert.equal(context.attachmentFolder_(root, before), dec);
+  assert.equal(context.attachmentFolder_(root, after).title, "Januari 2027");
+  assert.equal(folders.length, 2);
+  dec.getViewers = () => ["viewer"];
+  assert.throws(() => context.attachmentFolder_(root, before), /privacy/);
+  root.createFolder("Januari 2027");
+  assert.throws(() => context.attachmentFolder_(root, after), /duplicate/);
+});
 test("nine unique projects include both languages", () => {
   assert.equal(new Set(projects.map((p) => p.slug)).size, 9);
   for (const p of projects)
