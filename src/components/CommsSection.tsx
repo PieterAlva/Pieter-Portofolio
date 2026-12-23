@@ -21,8 +21,8 @@ const result = {
     "Enter a phone or WhatsApp number with 8–15 digits, or leave this field blank.",
   ],
   image: [
-    "Gunakan JPG, PNG, atau WebP hingga 2 MB, maksimal 6.000 piksel per sisi dan 16 megapiksel.",
-    "Choose a JPG, PNG or WebP up to 2 MB, 6,000 pixels per side and 16 megapixels.",
+    "Gunakan PDF, JPG, PNG, atau WebP yang valid hingga 2 MB. Gambar maksimal 6.000 piksel per sisi dan 16 megapiksel.",
+    "Choose a valid PDF, JPG, PNG or WebP up to 2 MB. Images are limited to 6,000 pixels per side and 16 megapixels.",
   ],
   limit: [
     "Terlalu banyak percobaan. Coba lagi dalam 10 menit.",
@@ -69,7 +69,7 @@ export function CommsSection() {
       image &&
       (image.size > maxBytes ||
         !image.size ||
-        !["image/jpeg", "image/png", "image/webp"].includes(image.type))
+        (image.type && !["application/pdf", "image/jpeg", "image/png", "image/webp"].includes(image.type)))
     ) {
       setStatus("image");
       return;
@@ -166,13 +166,13 @@ export function CommsSection() {
                 <Paperclip size={17} />
                 {file ||
                   (en
-                    ? "Attach image (optional)"
-                    : "Lampirkan gambar (opsional)")}
+                    ? "Attach file (optional)"
+                    : "Lampirkan berkas (opsional)")}
                 <input
                   ref={upload}
                   name="image"
                   type="file"
-                  accept="image/jpeg,image/png,image/webp"
+                  accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"
                   onChange={(event) =>
                     setFile(event.target.files?.[0]?.name || "")
                   }
@@ -192,7 +192,7 @@ export function CommsSection() {
                 </button>
               )}
             </div>
-            <small>JPG, PNG, WebP · 2 MB</small>
+            <small>PDF, JPG, PNG, WebP · 2 MB</small>
             <button className="btn">
               {busy
                 ? en

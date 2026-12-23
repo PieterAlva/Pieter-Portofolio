@@ -13,11 +13,11 @@ Gunakan Node.js 26 sesuai konfigurasi production. Jalankan `npm ci`, kemudian `n
 
 ## Integrasi Google
 
-Gunakan Apps Script milik pemilik spreadsheet. Versi generik di `integrations` membaca Script Properties. Untuk instalasi ulang, isi `SHEET_ID`, `ATTACHMENTS_ID`, `COVERS_ID` serta `SECRET_SHA256` (Base64 dari digest SHA-256 kunci aplikasi acak) pada skrip privat. Jangan sertakan ID privat dalam repositori. Pastikan spreadsheet dan folder lampiran hanya diakses pemilik. Pertahankan header Pesan di B5:I5.
+Gunakan Apps Script milik pemilik spreadsheet. Versi generik di `integrations` membaca Script Properties. Untuk instalasi ulang, isi `SHEET_ID`, `ATTACHMENTS_ID`, `COVERS_ID` serta `SECRET_SHA256` (Base64 dari digest SHA-256 kunci aplikasi acak) pada skrip privat. Jangan sertakan ID privat dalam repositori. Pastikan spreadsheet dan folder lampiran hanya diakses pemilik. Pertahankan header Pesan di B5:J5 dengan HP/WhatsApp di E, Subjek di F, Isi pesan di G, dan ID pesan di J.
 
 Jalankan `authorizePortfolio` sebagai pemilik. Gunakan deployment Web App yang berjalan sebagai pemilik dan menerima POST anonim dengan kunci aplikasi. Setel `PIETER_WEB_APP` ke URL /exec dan `PIETER_SECRET` ke kunci aplikasi di pengaturan sensitif Vercel atau .env.local. Gunakan `NEXT_PUBLIC_DRIVE_COVERS=1` untuk mengaktifkan sampul Drive saat build. Tanpa konfigurasi Google, server menolak pengiriman dan formulir mempertahankan isian.
 
-Unggahan diperiksa oleh Sharp, dibatasi 2 MiB dan 16 megapiksel, lalu disimpan sebagai WebP tanpa metadata. Permintaan ulang memakai ID pesan yang sama. Apps Script menggunakan kunci skrip untuk memeriksa duplikat dan menyimpan pesan secara berurutan. Pembatasan percobaan lokal berlaku per instans, ditambah CacheService di Apps Script. Cache dapat dibersihkan lebih awal oleh penyedia.
+Batas lampiran 2 MiB. Sharp memproses JPG, PNG dan WebP hingga 16 megapiksel serta menghapus metadata. PDF diperiksa struktur dasarnya dan disimpan tanpa konversi. Pemeriksaan ini bukan pemindaian antivirus. Permintaan ulang memakai ID pesan yang sama. Apps Script menggunakan kunci skrip untuk memeriksa duplikat dan menyimpan pesan secara berurutan. Pembatasan percobaan lokal berlaku per instans, ditambah CacheService di Apps Script. Cache dapat dibersihkan lebih awal oleh penyedia.
 
 ## Rilis
 

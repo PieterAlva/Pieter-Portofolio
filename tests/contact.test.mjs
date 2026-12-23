@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import sharp from "sharp";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
-import { validate, inboxFields } from "../src/lib/validation.ts";
+import { validate } from "../src/lib/validation.ts";
 import { prepare } from "../src/lib/attachment.ts";
 import { projects } from "../src/data/projects.ts";
 test("validates, trims and rejects ambiguous inputs", () => {
@@ -30,16 +30,16 @@ test("validates, trims and rejects ambiguous inputs", () => {
   data.append("subject", "another");
   assert.equal(validate(data), null);
 });
-test("optional WhatsApp number is validated and included in the inbox message", () => {
+test("optional WhatsApp number is kept separate from the message", () => {
   const data = new FormData();
   const base = {name: "Test", email: "a@example.com", subject: "Hi", message: "Hello"};
   for (const [key, value] of Object.entries(base)) data.set(key, value);
-  assert.deepEqual(inboxFields(validate(data)), base);
+  assert.deepEqual(validate(data), { ...base, phone: "" });
   data.set("phone", "");
-  assert.deepEqual(inboxFields(validate(data)), base);
+  assert.deepEqual(validate(data), { ...base, phone: "" });
   for (const phone of ["081234567890", "+62 812-3456-7890", "+1 (202) 555-0123"]) {
     data.set("phone", phone);
-    assert.equal(inboxFields(validate(data)).message, "HP/WhatsApp: " + phone + "\n\nHello");
+    assert.deepEqual(validate(data), { ...base, phone });
   }
   for (const phone of ["123", "0812abc3456", "1".repeat(16), "0812\n3456", "--------"]) {
     data.set("phone", phone);
@@ -64,25 +64,40 @@ test("rejects disguised, oversized and wide files", async () => {
     );
   }
 });
-test("accepts JPG, PNG and WebP, converts and removes metadata", async () => {
+test("accepts JPG, PNG and WebP, preserves formats and removes metadata", async () => {
   for (const format of ["jpeg", "png", "webp"]) {
     const bytes = await sharp("public/images/pieter-profile.jpg")
       .withExif({ IFD0: { Artist: "TEST" } })
       .toFormat(format)
       .toBuffer();
     const processed = await prepare(new File([bytes], "img." + format));
-    const metadata = await sharp(Buffer.from(processed, "base64")).metadata();
-    assert.equal(metadata.format, "webp");
+    const metadata = await sharp(Buffer.from(processed.image, "base64")).metadata();
+    assert.equal(metadata.format, format);
+    assert.equal(processed.extension, format === "jpeg" ? "jpg" : format);
     assert.equal(metadata.exif, undefined);
   }
+});
+test("preserves PDF bytes and rejects forged or truncated documents", async () => {
+  const bytes = readFileSync("public/Pieter Alva Pradana-CV Revisi.pdf");
+  const pdf = (b) => new File([b], "doc.pdf", {type:"application/pdf"});
+  const output = await prepare(pdf(bytes));
+  assert.equal(output.extension, "pdf");
+  assert.deepEqual(Buffer.from(output.image, "base64"), bytes);
+  for (const invalid of [bytes.subarray(0,200), "%PDF-1.7\nstartxref\n12\n%%EOF", "text", Buffer.alloc(2097153)])
+    await assert.rejects(prepare(pdf(invalid)));
 });
 test("Apps Script simulation guards formulas and recognizes retries", () => {
   const rows = [];
   const sheet = {
     getLastRow: () => 5 + rows.length,
+    autoResizeRows() {},
     getMaxRows: () => 1000,
     getRange: (_row, col) => ({
-      getDisplayValues: () => rows.map((r) => [r[7]]),
+      setWrap() {},
+      setNumberFormat() {},
+      getDisplayValues: () => _row === "B5:J5"
+        ? [["Diterima (WIB)", "Nama", "Email", "HP/WhatsApp", "Subjek", "Isi pesan", "Lampiran Drive", "Status", "ID pesan"]]
+        : rows.map((r) => [r[8]]),
     getValues: () => [rows[_row - 6].slice(col - 2)],
       setValues: ([row]) => rows.push(row),
     }),
@@ -108,12 +123,16 @@ test("Apps Script simulation guards formulas and recognizes retries", () => {
     assert.equal(context.save_({}, input).id, input.id);
   assert.equal(rows.length, 1);
   assert.equal(rows[0][1], "'=2+2");
-  assert.equal(rows[0][3], "'@test");
-  assert.equal(rows[0][4], "' -1+1");
-  assert.equal(rows[0][6], "Baru");
+  assert.equal(rows[0][4], "'@test");
+  assert.equal(rows[0][5], "' -1+1");
+  assert.equal(rows[0][7], "Baru");
   const next = { ...input, id: crypto.randomUUID(), phone: "+62 812-3456-7890" };
-  assert.equal(context.save_({}, inboxFields(next)).id, next.id);
-  assert.equal(rows[1][4], "HP/WhatsApp: +62 812-3456-7890\n\n -1+1");
+  assert.equal(context.save_({}, next).id, next.id);
+  assert.equal(rows[1][3], "'+62 812-3456-7890");
+  assert.equal(rows[1][5], "' -1+1");
+  context.save_({}, { ...input, id: crypto.randomUUID(), message: "HP/WhatsApp: 081234567890\n\nActual message" });
+  assert.equal(rows[2][3], "081234567890");
+  assert.equal(rows[2][5], "Actual message");
 });
 test("nine unique projects include both languages", () => {
   assert.equal(new Set(projects.map((p) => p.slug)).size, 9);

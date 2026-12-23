@@ -35,8 +35,3 @@ export function validate(form: FormData) {
     return null;
   return values;
 }
-
-// The Apps Script inbox has a fixed set of columns.
-export function inboxFields({ phone, message, ...rest }: NonNullable<ReturnType<typeof validate>>) {
-  return { ...rest, message: phone ? `HP/WhatsApp: ${phone}\n\n${message}` : message };
-}

@@ -1,7 +1,7 @@
 import { createHmac } from "node:crypto";
 import { google } from "@/lib/google";
 import { prepare } from "@/lib/attachment";
-import { inboxFields, validate, maxBytes } from "@/lib/validation";
+import { validate, maxBytes } from "@/lib/validation";
 export const maxDuration = 30;
 const attempts = new Map<string, { until: number; count: number }>();
 function allow(key: string) {
@@ -54,20 +54,20 @@ export async function POST(request: Request) {
   const file = form.get("image");
   if (form.getAll("image").length > 1 || typeof file === "string")
     return fail(422);
-  let image = "";
+  let upload = {};
   if (file && (file.size || file.name)) {
     try {
-      image = await prepare(file);
+      upload = await prepare(file);
     } catch {
       return fail(422);
     }
   }
   try {
     const result = await google({
-      ...inboxFields(values),
+      ...values,
       id,
       sender,
-      image,
+      ...upload,
       action: "message",
     });
     if (result.limited) return fail(429);

@@ -22,8 +22,18 @@ function openInbox_(config) {
   const folder = DriveApp.getFolderById(config.attachments);
   if ([spreadsheet, folder].some(item => item.getSharingAccess() !== DriveApp.Access.PRIVATE || item.getEditors().length || item.getViewers().length)) throw Error('privacy');
   const sheet = SpreadsheetApp.openById(config.sheet).getSheetByName('Pesan');
-  if (sheet.getRange('B5:I5').getDisplayValues()[0].join('|') !== 'Diterima (WIB)|Nama|Email|Subjek|Isi pesan|Lampiran Drive|Status|ID pesan') throw Error('layout');
+  inboxLayout_(sheet);
   return sheet;
+}
+
+function inboxLayout_(sheet) {
+  const header = sheet.getRange('B5:J5').getDisplayValues()[0];
+  const original = ['Diterima (WIB)','Nama','Email','Subjek','Isi pesan','Lampiran Drive','Status','ID pesan'];
+  const current = original.slice();
+  current.splice(3,0,'HP/WhatsApp');
+  if (header.join('|') === current.join('|')) return 10;
+  if (header.slice(0,8).join('|') === original.join('|')) return 9;
+  throw Error('layout');
 }
 
 function json_(data) {
@@ -46,7 +56,7 @@ function doPost(e) {
       if (file.getSize() > 2000000 || file.getMimeType() !== 'image/webp') return json_({ok:false});
       return json_({ok:true, image:Utilities.base64Encode(file.getBlob().getBytes())});
     }
-    if (input.action === 'health') return json_({ok:authorizePortfolio() === 'Pesan'});
+    if (input.action === 'health') return json_({ok:authorizePortfolio() === 'Pesan',revision:3});
     if (input.action !== 'message' || !/^[a-f0-9-]{36}$/.test(input.id) || !/^[a-f0-9]{64}$/.test(input.sender)) return json_({ok:false});
     const lock = LockService.getScriptLock();
     lock.waitLock(10000);
@@ -62,32 +72,52 @@ function doPost(e) {
 
 function save_(config, input) {
   const sheet = openInbox_(config);
+  const idCol = inboxLayout_(sheet);
   const last = Math.max(5,sheet.getLastRow());
-  const ids = last > 5 ? sheet.getRange(6,9,last-5,1).getDisplayValues().flat() : [];
+  const ids = last > 5 ? sheet.getRange(6,idCol,last-5,1).getDisplayValues().flat() : [];
   if (ids.includes(input.id)) return json_({ok:true,id:input.id});
   const cache = CacheService.getScriptCache();
   const count = Number(cache.get(input.sender) || 0);
   if (count >= 5) return json_({ok:false,limited:true});
-  const fields = [input.name,input.email,input.subject,input.message].map(value => /^[\s\u200b]*[=+@-]/.test(value) ? "'" + value : value);
+  let phone = input.phone || '';
+  let message = input.message;
+  // Requests from the previous website put the number on the first line.
+  if (input.phone === undefined) {
+    const old = /^HP\/WhatsApp: (\+?[0-9 ()-]{8,25})\r?\n\r?\n/.exec(message);
+    if (old) {
+      phone = old[1];
+      message = message.slice(old[0].length);
+    }
+  }
+  const values = [input.name,input.email,input.subject,message];
+  if (idCol === 10) values.splice(2,0,phone);
+  else if (phone) values[3] = message + '\n\nHP/WhatsApp: ' + phone;
+  const fields = values.map(value => /^[\s\u200b]*[=+@-]/.test(value) ? "'" + value : value);
   const row = 6 + ids.filter(Boolean).length;
   let target = row;
-  while (target <= last && !sheet.getRange(target,2,1,8).isBlank()) target++;
+  while (target <= last && !sheet.getRange(target,2,1,idCol-1).isBlank()) target++;
   if (target > sheet.getMaxRows()) sheet.insertRowAfter(sheet.getMaxRows());
   let url = '';
   if (input.image) {
     const folder = DriveApp.getFolderById(config.attachments);
-    const name = 'pesan-' + input.id + '.webp';
+    const ext = input.extension || 'webp';
+    const types = {pdf:'application/pdf',jpg:'image/jpeg',png:'image/png',webp:'image/webp'};
+    if (!Object.prototype.hasOwnProperty.call(types,ext)) throw Error('file type');
+    const name = 'pesan-' + input.id + '.' + ext;
     const matches = folder.getFilesByName(name);
     const bytes = Utilities.base64Decode(input.image);
     if (bytes.length > 2097152) return json_({ok:false});
-    const file = matches.hasNext() ? matches.next() : folder.createFile(Utilities.newBlob(bytes,'image/webp',name));
+    const file = matches.hasNext() ? matches.next() : folder.createFile(Utilities.newBlob(bytes,types[ext],name));
     if (file.getSharingAccess() !== DriveApp.Access.PRIVATE) throw Error('privacy');
     url = file.getUrl();
   }
   const stamp = Utilities.formatDate(new Date(),'Asia/Jakarta','dd/MM/yyyy HH:mm:ss');
-  sheet.getRange(target,2,1,8).setValues([[stamp,...fields,url,'Baru',input.id]]);
+  if (idCol === 10) sheet.getRange(target,5).setNumberFormat('@');
+  sheet.getRange(target,idCol-3).setWrap(true);
+  sheet.getRange(target,2,1,idCol-1).setValues([[stamp,...fields,url,'Baru',input.id]]);
   SpreadsheetApp.flush();
-  const stored = sheet.getRange(target,7,1,3).getValues()[0];
+  sheet.autoResizeRows(target,1);
+  const stored = sheet.getRange(target,idCol-2,1,3).getValues()[0];
   if(stored[0]!==url || stored[1]!=='Baru' || stored[2]!==input.id) throw Error('verify');
   cache.put(input.sender,String(count+1),600);
   return json_({ok:true,id:input.id});
