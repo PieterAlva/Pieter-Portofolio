@@ -11,6 +11,7 @@ const links = [
   ["project-archive", "Proyek", "Projects"],
   ["experience", "Pengalaman", "Experience"],
   ["education", "Pendidikan", "Education"],
+  ["certificates", "Sertifikat", "Certificates"],
   ["comms", "Kontak", "Contact"],
 ];
 export function Navbar() {

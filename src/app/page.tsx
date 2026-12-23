@@ -1,3 +1,4 @@
+import { CertificatesSection } from "@/components/CertificatesSection";
 import { HeroSection } from "@/components/HeroSection";
 import { BioSection } from "@/components/BioSection";
 import { TechStackSection } from "@/components/TechStackSection";
@@ -12,6 +13,7 @@ export default function Home() {
       <TechStackSection />
       <ProjectArchiveSection />
       <EducationTimelineSection />
+      <CertificatesSection />
       <CommsSection />
     </main>
   );

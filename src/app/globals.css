@@ -861,6 +861,87 @@ small {
 .detail li {
   margin-top: 8px;
 }
+#certificates {
+  border-top: 1px solid var(--line);
+}
+.certificates {
+  list-style: none;
+  padding: 0;
+  margin: 36px 0 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(10px, 1.6vw, 22px);
+}
+.certificates li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 24px 8px 20px;
+  background: radial-gradient(ellipse at 50% 0%,
+    color-mix(in srgb, var(--tint) 9%, transparent), transparent 75%);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  text-align: center;
+  text-wrap: balance;
+  font-size: clamp(0.88rem, 1.3vw, 1.05rem);
+  line-height: 1.4;
+  font-weight: 700;
+  transition: border-color 0.35s;
+}
+.medal {
+  position: relative;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  width: 68px;
+  height: 68px;
+  color: color-mix(in srgb, var(--tint) 78%, var(--text));
+  transition: transform 0.4s;
+}
+.medal::before,
+.medal::after {
+  content: "";
+  position: absolute;
+}
+.medal::before {
+  inset: 60% 19% -14%;
+  background: linear-gradient(105deg, currentColor, var(--tint));
+  clip-path: polygon(16% 0,84% 0,100% 100%,73% 83%,56% 100%,50% 58%,44% 100%,27% 83%,0 100%);
+  z-index: -2;
+}
+.medal::after {
+  inset: 0;
+  z-index: -1;
+  border-radius: 50%;
+  background: conic-gradient(from 30deg, var(--tint), var(--bg) 30%, currentColor 50%, var(--bg) 80%, var(--tint));
+  animation: orbit 9s linear var(--phase) infinite;
+}
+.medal svg {
+  box-sizing: border-box;
+  width: 62px;
+  height: 62px;
+  padding: 12px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--tint) 9%, var(--bg));
+  border: 3px solid var(--bg);
+  animation: polish 6s ease-in-out var(--phase) infinite;
+}
+@keyframes polish {
+  0%, 32%, 100% { filter: none; }
+  16% { filter: drop-shadow(0 0 6px var(--tint)); }
+}
+.certificates li:hover {
+  border-color: var(--tint);
+}
+.certificates li:hover .medal {
+  transform: translateY(-4px) rotate(-6deg);
+}
+@media (min-width: 760px) {
+  .certificates {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
 .contact p {
   max-width: 40ch;
   margin-block: 18px 24px;
@@ -1158,7 +1239,7 @@ footer a,
   nav {
     position: static;
     display: flex;
-    gap: clamp(17px, 2.1vw, 34px);
+    gap: clamp(12px, calc(5vw - 38px), 30px);
     transform: none;
     opacity: 1;
     visibility: visible;
@@ -1195,6 +1276,7 @@ footer a,
 }
 @supports (animation-timeline: view()) {
   .organizations li,
+  .certificates li,
   .skills > div,
   .gallery .cover,
   .contact .full a {
