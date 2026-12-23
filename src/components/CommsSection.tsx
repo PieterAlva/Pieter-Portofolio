@@ -3,11 +3,11 @@ import { useRef, useState, type FormEvent } from "react";
 import { ArrowUpRight, Paperclip, X } from "lucide-react";
 import { usePreferences } from "./PreferencesProvider";
 import { Socials } from "./BrandIcons";
-import { fields, limits, validate, validPhone, maxBytes, chunkBytes } from "@/lib/validation";
+import { fields, limits, validate, validPhone, requiredAttachment, chunkBytes } from "@/lib/validation";
 const labels = {
   name: ["Nama lengkap", "Full name"],
   email: ["Alamat email", "Email address"],
-  phone: ["Nomor HP / WhatsApp (opsional)", "Phone / WhatsApp (optional)"],
+  phone: ["Nomor HP / WhatsApp", "Phone / WhatsApp"],
   subject: ["Subjek", "Subject"],
   message: ["Pesan", "Message"],
 };
@@ -17,8 +17,8 @@ const result = {
     "Enter a name of at least 2 characters, a valid email address, a subject and a message of at least 5 characters.",
   ],
   phone: [
-    "Masukkan 8–15 digit untuk nomor HP atau WhatsApp, atau kosongkan kolom ini.",
-    "Enter a phone or WhatsApp number with 8–15 digits, or leave this field blank.",
+    "Masukkan nomor HP atau WhatsApp dengan 8–15 digit.",
+    "Enter a phone or WhatsApp number with 8–15 digits.",
   ],
   image: [
     "Gunakan PDF, JPG, PNG, atau WebP yang valid hingga 15 MB. Gambar maksimal 6.000 piksel per sisi dan 16 megapiksel.",
@@ -65,14 +65,13 @@ export function CommsSection() {
       setStatus("invalid");
       return;
     }
-    const image = upload.current?.files?.[0];
+    const image = requiredAttachment(data);
     if (
-      image &&
-      (image.size > maxBytes ||
-        !image.size ||
-        (image.type && !["application/pdf", "image/jpeg", "image/png", "image/webp"].includes(image.type)))
+      !image ||
+      (image.type && !["application/pdf", "image/jpeg", "image/png", "image/webp"].includes(image.type))
     ) {
       setStatus("image");
+      upload.current?.focus();
       return;
     }
     locked.current = true;
@@ -81,7 +80,7 @@ export function CommsSection() {
     try {
       id.current ||= crypto.randomUUID();
       data.set("id", id.current);
-      if (image && image.size > chunkBytes) {
+      if (image.size > chunkBytes) {
         const parts = Math.ceil(image.size / chunkBytes);
         for (let index = 0; index < parts; index++) {
           setProgress((en ? "Uploading " : "Mengunggah ") + (index + 1) + "/" + parts);
@@ -143,8 +142,9 @@ export function CommsSection() {
           </h2>
           <Socials labels />
         </div>
-        <form onSubmit={send} onChange={changed} noValidate>
+        <form onSubmit={send} onChange={changed}>
           <fieldset disabled={busy}>
+            <small>{en ? "All fields and one attachment are required." : "Semua kolom wajib diisi. Sertakan satu berkas."}</small>
             <input
               type="text"
               className="trap"
@@ -168,6 +168,7 @@ export function CommsSection() {
                     name={key}
                     autoComplete="tel"
                     type="tel"
+                    required
                     placeholder="+62 812 3456 7890"
                     maxLength={limits[key]}
                     aria-invalid={status === "phone"}
@@ -187,14 +188,12 @@ export function CommsSection() {
             <div className="attachment">
               <label>
                 <Paperclip size={17} />
-                {file ||
-                  (en
-                    ? "Attach file (optional)"
-                    : "Lampirkan berkas (opsional)")}
+                {file || (en ? "Attach file" : "Lampirkan berkas")}
                 <input
                   ref={upload}
                   name="image"
                   type="file"
+                  required
                   accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"
                   onChange={(event) =>
                     setFile(event.target.files?.[0]?.name || "")

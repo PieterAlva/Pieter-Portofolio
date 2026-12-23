@@ -3,7 +3,7 @@ import { after } from "next/server";
 import { notifyOwner } from "@/lib/whatsapp";
 import { google } from "@/lib/google";
 import { prepare } from "@/lib/attachment";
-import { validate, maxBytes, chunkBytes } from "@/lib/validation";
+import { validate, requiredAttachment, maxBytes, chunkBytes } from "@/lib/validation";
 export const maxDuration = 120;
 const attempts = new Map<string, { until: number; count: number }>();
 function allow(key: string) {
@@ -52,15 +52,14 @@ export async function POST(request: Request) {
     )
   )
     return fail(400);
-  const file = form.get("image");
-  if (form.getAll("image").length > 1 || typeof file === "string")
-    return fail(422);
+  const file = requiredAttachment(form);
+  if (!file) return fail(422);
   const part = form.get("part");
   const parts = form.get("parts");
   const key = { id, sender };
   if (part !== null) {
     if (parts !== null || typeof part !== "string" || !/^[0-3]$/.test(part) ||
-        !file || file.size !== chunkBytes) return fail(400);
+        file.size !== chunkBytes) return fail(400);
     if (!allow(sender + ":part:" + part)) return fail(429);
     try {
       const staged = await google({
@@ -77,7 +76,7 @@ export async function POST(request: Request) {
   let attachment = file;
   if (parts !== null) {
     if (typeof parts !== "string" || !/^[2-5]$/.test(parts) ||
-        !file || !file.size || file.size > chunkBytes) return fail(400);
+        file.size > chunkBytes) return fail(400);
     try {
       const prefix = await Promise.all(Array.from({length: Number(parts) - 1}, async (_, i) => {
         const res = await google({...key, action: "take", part: String(i)}, 45000);
@@ -90,13 +89,11 @@ export async function POST(request: Request) {
       return fail(503);
     }
   }
-  let upload = {};
-  if (attachment && (attachment.size || attachment.name)) {
-    try {
-      upload = await prepare(attachment, maxBytes);
-    } catch {
-      return fail(422);
-    }
+  let upload;
+  try {
+    upload = await prepare(attachment, maxBytes);
+  } catch {
+    return fail(422);
   }
   try {
     const result = await google({

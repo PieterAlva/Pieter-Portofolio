@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import sharp from "sharp";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
-import { validate, maxBytes, chunkBytes } from "../src/lib/validation.ts";
+import { validate, requiredAttachment, maxBytes, chunkBytes } from "../src/lib/validation.ts";
 import { prepare } from "../src/lib/attachment.ts";
 import { projects } from "../src/data/projects.ts";
 test("validates, trims and rejects ambiguous inputs", () => {
@@ -11,6 +11,7 @@ test("validates, trims and rejects ambiguous inputs", () => {
   for (const [key, value] of Object.entries({
     name: "  Test ",
     email: "test@example.com",
+    phone: "081234567890",
     subject: "Hello",
     message: "A message\nfor you",
   }))
@@ -30,13 +31,28 @@ test("validates, trims and rejects ambiguous inputs", () => {
   data.append("subject", "another");
   assert.equal(validate(data), null);
 });
-test("optional WhatsApp number is kept separate from the message", () => {
+test("exactly one nonempty attachment is required", () => {
+  const data = new FormData();
+  assert.equal(requiredAttachment(data), null);
+  data.set("image", "fake.png");
+  assert.equal(requiredAttachment(data), null);
+  data.set("image", new File([], "empty.png"));
+  assert.equal(requiredAttachment(data), null);
+  const file = new File(["data"], "sample.png");
+  data.set("image", file);
+  assert.equal(requiredAttachment(data), file);
+  data.append("image", file);
+  assert.equal(requiredAttachment(data), null);
+});
+test("WhatsApp number is required and kept separate from the message", () => {
   const data = new FormData();
   const base = {name: "Test", email: "a@example.com", subject: "Hi", message: "Hello"};
   for (const [key, value] of Object.entries(base)) data.set(key, value);
-  assert.deepEqual(validate(data), { ...base, phone: "" });
+  assert.equal(validate(data), null);
   data.set("phone", "");
-  assert.deepEqual(validate(data), { ...base, phone: "" });
+  assert.equal(validate(data), null);
+  data.set("phone", "   ");
+  assert.equal(validate(data), null);
   for (const phone of ["081234567890", "+62 812-3456-7890", "+1 (202) 555-0123"]) {
     data.set("phone", phone);
     assert.deepEqual(validate(data), { ...base, phone });
