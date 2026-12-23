@@ -1,4 +1,5 @@
 import {
+  siAutocad,
   siHtml5,
   siCss,
   siJavascript,
@@ -23,6 +24,9 @@ import {
   siSqlite,
 } from "simple-icons";
 import { Cloud, Network, PenTool, CodeXml, Brush } from "lucide-react";
+import {
+  Lathe, Mill, Cnc, SolidModel, Toolpath, FirstAngle, ThirdAngle,
+} from "./EngineeringIcons";
 import { Localized } from "./Localized";
 
 import type { CSSProperties } from "react";
@@ -73,6 +77,32 @@ const groups = [
       siUnity,
     ],
   ],
+  [
+    "Pemesinan",
+    "Machining",
+    [
+      { title: "Mesin bubut", en: "Lathe", Icon: Lathe, hex: "26C9AC" },
+      { title: "Mesin frais (milling)", en: "Milling machine", Icon: Mill, hex: "56AEFF" },
+      { title: "Simulasi CNC", en: "CNC simulation", Icon: Cnc, hex: "FFB332" },
+    ],
+  ],
+  [
+    "CAD/CAM",
+    "CAD/CAM",
+    [
+      siAutocad,
+      { title: "SOLIDWORKS", Icon: SolidModel, hex: "F74640" },
+      { title: "Mastercam", Icon: Toolpath, hex: "FF9824" },
+    ],
+  ],
+  [
+    "Gambar teknik",
+    "Technical drawing",
+    [
+      { title: "Proyeksi Eropa", en: "First-angle projection", Icon: FirstAngle, hex: "54B6FF" },
+      { title: "Proyeksi Amerika", en: "Third-angle projection", Icon: ThirdAngle, hex: "AC89FF" },
+    ],
+  ],
 ] as const;
 
 export function TechStackSection() {
@@ -109,7 +139,11 @@ export function TechStackSection() {
                       <path d={item.path} />
                     </svg>
                   )}
-                  {item.title}
+                  {"en" in item ? (
+                    <Localized id={item.title} en={item.en} />
+                  ) : (
+                    item.title
+                  )}
                 </li>
               ))}
             </ul>

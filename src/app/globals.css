@@ -616,6 +616,34 @@ figcaption svg {
   color: color-mix(in srgb, var(--brand) 82%, var(--text));
   animation: logo-lift 6s ease-in-out calc(var(--phase) + var(--delay)) infinite;
 }
+.skills svg.diagram {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  animation: none;
+}
+.diagram .spindle {
+  animation: turning 1.4s ease-in-out infinite alternate;
+}
+.diagram .cutter {
+  animation: milling 2.6s ease-in-out infinite alternate;
+}
+.diagram .trace {
+  stroke-dasharray: 1;
+  animation: drafting 5s ease-in-out calc(var(--phase) + var(--delay)) infinite;
+}
+@keyframes turning {
+  from { transform: translateY(-1px); }
+  to { transform: translateY(2px); }
+}
+@keyframes milling {
+  0%, 20% { transform: translateY(-2px); }
+  75%, 100% { transform: translateY(2px); }
+}
+@keyframes drafting {
+  0%, 65%, 100% { stroke-dashoffset: 0; }
+  80% { stroke-dashoffset: 0.8; }
+}
 .skills li:hover svg {
   scale: 1.14;
   transition: scale 0.2s;
