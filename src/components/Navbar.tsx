@@ -76,13 +76,11 @@ export function Navbar() {
           href="/#core-sys"
           onClick={() => setOpen(false)}
         >
-          <svg viewBox="0 0 48 48" width="40" height="40" aria-hidden>
-            <path fill="#c76806" d="M14 23 15 41 26 30 44 4Z" />
-            <path fill="#ffb023" d="M2 18 46 3 14 25Z" />
-            <path fill="#ffda82" d="M15 41 20 28 46 3 14 25Z" />
-            <path fill="currentColor" d="M20 28 46 3 33 45Z" />
+          <svg viewBox="0 0 98 40" width="82" height="34" fill="currentColor" aria-hidden>
+            <path d="M1 38 10 5H29C45 5 39 27 24 27H14L19 20H25C31 20 33 12 27 12H15L8 38Z" />
+            <path fill="var(--accent)" fillRule="evenodd" d="M16 38 46 2H52L57 38H49L48 31H31L25 38ZM36 25H47L46 13Z" />
+            <path d="M58 38 67 5H86C102 5 96 27 81 27H71L76 20H82C88 20 90 12 84 12H72L65 38Z" />
           </svg>
-          <span>Pieter<b>.</b></span>
         </SectionLink>
         <nav
           id="menu"

@@ -165,37 +165,34 @@ footer a,
   align-items: center;
   flex: none;
   height: 48px;
-  gap: 9px;
-  font-size: 1.55rem;
-  font-weight: 850;
-  letter-spacing: -0.055em;
   color: var(--text);
 }
-.brand b {
-  color: var(--accent);
-}
 .brand svg {
-  width: 38px;
-  height: 38px;
-  animation: takeoff 0.85s cubic-bezier(0.2, 0.8, 0.25, 1) both;
-  transition: translate 0.4s, rotate 0.4s;
+  width: clamp(68px, 7vw, 86px);
+  height: auto;
+  overflow: visible;
 }
-.brand:is(:hover, :focus-visible, :active) svg {
-  translate: 3px -4px;
-  rotate: -8deg;
+.brand path {
+  animation: ink-in 0.65s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  transition: translate 0.35s;
 }
-@keyframes takeoff {
+.brand path:nth-child(2) {
+  animation-delay: 90ms;
+}
+.brand path:last-child {
+  animation-delay: 180ms;
+}
+.brand:is(:hover, :focus-visible, :active) path:nth-child(2) {
+  translate: 0 -3px;
+}
+@keyframes ink-in {
   from {
     opacity: 0;
-    transform: translate(-12px, 10px) rotate(12deg) scale(0.75);
+    clip-path: inset(0 100% 0 0);
   }
-}
-@media (max-width: 369px) {
-  .brand span {
-    display: none;
-  }
-  .brand {
-    width: 44px;
+  to {
+    opacity: 1;
+    clip-path: inset(0);
   }
 }
 .actions {
