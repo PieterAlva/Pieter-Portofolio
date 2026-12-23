@@ -153,8 +153,11 @@ test("Apps Script simulation guards formulas and recognizes retries", () => {
     email: "a@example.com",
     message: " -1+1",
   };
-  for (let i = 0; i < 2; i++)
-    assert.equal(context.save_({}, input).id, input.id);
+  for (let i = 0; i < 2; i++) {
+    const saved = context.save_({}, input);
+    assert.equal(saved.id, input.id);
+    assert.equal(saved.created, i === 0);
+  }
   assert.equal(rows.length, 1);
   assert.equal(rows[0][1], "'=2+2");
   assert.equal(rows[0][4], "'@test");

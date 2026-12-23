@@ -1,4 +1,7 @@
 import { createHmac } from "node:crypto";
+import { after } from "next/server";
+import { contact } from "@/data/portfolio";
+import { notifyOwner } from "@/lib/whatsapp";
 import { google } from "@/lib/google";
 import { prepare } from "@/lib/attachment";
 import { validate, maxBytes, chunkBytes } from "@/lib/validation";
@@ -106,6 +109,12 @@ export async function POST(request: Request) {
     }, 65000);
     if (result.limited) return fail(429);
     if (result.ok !== true || result.id !== id) return fail(502);
+    if (result.created === true) {
+      after(async () => {
+        const status = await notifyOwner(contact.whatsapp);
+        if (status === "failed") console.error("WhatsApp notification failed");
+      });
+    }
     return Response.json({ ok: true, id });
   } catch {
     return fail(503);

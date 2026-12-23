@@ -1,4 +1,4 @@
-type Result = { ok: boolean; id?: string; image?: string; limited?: boolean };
+type Result = { ok: boolean; id?: string; image?: string; limited?: boolean; created?: boolean };
 export async function google(
   data: Record<string, string>,
   timeout = 18000,

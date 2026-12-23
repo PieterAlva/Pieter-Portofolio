@@ -56,7 +56,7 @@ function doPost(e) {
       if (file.getSize() > 2000000 || file.getMimeType() !== 'image/webp') return json_({ok:false});
       return json_({ok:true, image:Utilities.base64Encode(file.getBlob().getBytes())});
     }
-    if (input.action === 'health') return json_({ok:authorizePortfolio() === 'Pesan',revision:4});
+    if (input.action === 'health') return json_({ok:authorizePortfolio() === 'Pesan',revision:5});
     if (!/^[a-f0-9-]{36}$/.test(input.id) || !/^[a-f0-9]{64}$/.test(input.sender)) return json_({ok:false});
     if (input.action === 'stage' || input.action === 'take') return part_(input);
     if (input.action !== 'message') return json_({ok:false});
@@ -101,7 +101,7 @@ function save_(config, input) {
   const idCol = inboxLayout_(sheet);
   const last = Math.max(5,sheet.getLastRow());
   const ids = last > 5 ? sheet.getRange(6,idCol,last-5,1).getDisplayValues().flat() : [];
-  if (ids.includes(input.id)) return json_({ok:true,id:input.id});
+  if (ids.includes(input.id)) return json_({ok:true,id:input.id,created:false});
   const cache = CacheService.getScriptCache();
   const count = Number(cache.get(input.sender) || 0);
   if (count >= 5) return json_({ok:false,limited:true});
@@ -146,5 +146,5 @@ function save_(config, input) {
   const stored = sheet.getRange(target,idCol-2,1,3).getValues()[0];
   if(stored[0]!==url || stored[1]!=='Baru' || stored[2]!==input.id) throw Error('verify');
   cache.put(input.sender,String(count+1),600);
-  return json_({ok:true,id:input.id});
+  return json_({ok:true,id:input.id,created:true});
 }

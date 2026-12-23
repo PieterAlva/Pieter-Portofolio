@@ -22,3 +22,15 @@ Batas lampiran 15 MiB. Berkas di atas 3 MiB dikirim bertahap. Bagian awal disimp
 ## Rilis
 
 Branch `main` terhubung dengan proyek Vercel yang sudah ada. Setelah push, periksa deployment Ready dan uji domain production. Unit test menggunakan simulasi Apps Script. Uji integrasi nyata perlu memeriksa satu baris berstatus Baru dengan tautan file privat yang cocok. Jangan masukkan hasil pesan atau berkas autentikasi ke Git.
+
+## Notifikasi WhatsApp untuk pemilik
+
+Setelah Sheets mengonfirmasi baris baru, Vercel mengirim templat ke nomor pemilik dari `contact.whatsapp`. Pengiriman ulang ID yang sama tidak memicu notifikasi lagi. Perubahan manual di Sheets dan klik tautan WhatsApp tidak memicu notifikasi. Nomor pengunjung, isi pesan, dan lampiran tidak diteruskan ke Meta.
+
+1. Siapkan nomor pengirim di [WhatsApp Cloud API](https://developers.facebook.com/documentation/business-messaging/whatsapp/overview) dan gunakan nomor portofolio sebagai penerima.
+2. Di [WhatsApp Manager](https://business.facebook.com/wa/manage/message-templates/), ajukan templat bahasa Indonesia (`id`) bernama `portofolio_pieter_pesan_baru`. Gunakan teks tetap tanpa variabel berikut.
+
+   > Ada Info Dari Database Google Sheets Portofolio WEB Pieter
+
+3. Setelah disetujui, isi `WHATSAPP_PHONE_NUMBER_ID` dengan ID nomor pengirim dan `WHATSAPP_ACCESS_TOKEN` dengan token pengiriman sebagai variabel sensitif Production di Vercel. Jangan menyimpan token dalam Git atau menggunakan awalan NEXT_PUBLIC. Deploy ulang.
+4. Kirim satu formulir baru. Periksa baris di tab Pesan dan pesan masuk WhatsApp pemilik. Respons sukses situs menandakan data tersimpan di Sheets. Pengiriman WhatsApp berjalan terpisah tanpa percobaan ulang otomatis. Jika gagal, periksa log Vercel untuk `WhatsApp notification failed`.
