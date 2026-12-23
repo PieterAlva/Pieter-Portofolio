@@ -108,11 +108,6 @@ export function CommsSection() {
             {en ? "Contact Me" : "Hubungi Saya"}
             <span>.</span>
           </h2>
-          <p>
-            {en
-              ? "I’m open to internships, project collaborations and conversations about app development and interface design."
-              : "Saya terbuka untuk kesempatan magang, kolaborasi proyek, maupun diskusi seputar pengembangan aplikasi dan desain antarmuka."}
-          </p>
           <Socials labels />
         </div>
         <form onSubmit={send} onChange={changed} noValidate>

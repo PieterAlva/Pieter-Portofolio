@@ -84,7 +84,7 @@ export function TechStackSection() {
       </h2>
       <div className="skills" id="technology-groups">
         {groups.map(([id, en, items], groupIndex) => (
-          <div key={id}>
+          <div key={id} style={{ "--phase": (groupIndex * 0.85 - 6) + "s" } as CSSProperties}>
             <h3>
               <Localized id={id} en={en} />
             </h3>
@@ -94,7 +94,7 @@ export function TechStackSection() {
                   key={item.title}
                   style={
                     {
-                      "--delay": -(groupIndex * 1.3 + index * 0.36) + "s",
+                      "--delay": index * 0.24 + "s",
                       "--brand":
                         "hex" in item && item.hex !== "000000"
                           ? "#" + item.hex

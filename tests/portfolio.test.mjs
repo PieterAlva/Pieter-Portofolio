@@ -22,6 +22,10 @@ test("the portfolio uses current project names, dates and original widescreen co
 });
 test("eight campus and school roles and both study periods are dated", () => {
   assert.equal(organizations.length, 8);
+  assert.deepEqual(
+    organizations.filter(([, role]) => role === "Sie Perkap").map((row) => row[3]),
+    ["UKM Badminton", "ISKS"],
+  );
   for (const [period, id, en, organization] of organizations) {
     assert.match(period, /^20\d\d( – 20\d\d)?$/);
     assert.ok(id && en && organization);
