@@ -216,6 +216,11 @@ export function CommsSection() {
               )}
             </div>
             <small>PDF, JPG, PNG, WebP · 15 MB</small>
+            <span className="contact-notice">
+              {en
+                ? "Pingwa sends your name and email to Pieter in a WhatsApp notification."
+                : "Pingwa mengirim nama dan email Anda ke Pieter melalui notifikasi WhatsApp."}
+            </span>
             <button className="btn">
               {busy
                 ? progress || (en ? "Sending…" : "Mengirim…")

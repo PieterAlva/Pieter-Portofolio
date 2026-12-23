@@ -1002,6 +1002,11 @@ textarea {
 .attachment button {
   min-width: 44px;
 }
+.contact-notice {
+  color: var(--muted);
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
 fieldset small {
   color: var(--muted);
   margin-top: -22px;

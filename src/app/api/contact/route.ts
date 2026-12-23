@@ -110,7 +110,7 @@ export async function POST(request: Request) {
     if (result.ok !== true || result.id !== id) return fail(502);
     if (result.created === true) {
       after(async () => {
-        const status = await notifyOwner(id);
+        const status = await notifyOwner(id, { name: values.name, email: values.email });
         console.info("WhatsApp notification", status);
       });
     }

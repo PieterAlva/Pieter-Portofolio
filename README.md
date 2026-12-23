@@ -25,9 +25,12 @@ Branch `main` terhubung dengan proyek Vercel yang sudah ada. Setelah push, perik
 
 ## Notifikasi WhatsApp untuk pemilik
 
-Setelah Sheets mengonfirmasi baris baru, Vercel mengirim pemberitahuan ke pemilik akun [Pingwa](https://pingwa.dev/). Isi pesan tetap sebagai berikut.
+Setelah Sheets mengonfirmasi baris baru, Vercel mengirim satu pemberitahuan ke pemilik akun [Pingwa](https://pingwa.dev/). Dua baris di bawah judul memuat nama lengkap dan email yang diisikan pengunjung.
 
 > Ada Info Dari Database Google Sheets Portofolio WEB Pieter
+>
+> Nama: Contoh Pengirim
+> Email: contoh@example.com
 
 Gunakan paket Free. Simpan PINGWA_KEY sebagai Secret Production di Vercel dan deploy ulang setelah mengganti kunci. Jangan menyimpan kunci di Git. Nomor pengunjung, isi pesan, dan lampiran tidak dikirim ke Pingwa.
 
