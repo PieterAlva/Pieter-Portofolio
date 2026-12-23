@@ -7,7 +7,7 @@ import {
   UsersRound,
 } from "lucide-react";
 import { siSap } from "simple-icons";
-import { Lathe, Toolpath } from "./EngineeringIcons";
+import { Mill, Toolpath } from "./EngineeringIcons";
 import { Localized } from "./Localized";
 
 function Sap() {
@@ -19,7 +19,7 @@ function Sap() {
 }
 
 const certificates = [
-  ["Mesin Bubut", "Lathe Operation", Lathe, "#38d5b6"],
+  ["Mesin Frais (Milling)", "Milling Machine Operation", Mill, "#56AEFF"],
   ["Mastercam", "Mastercam", Toolpath, "#ffab32"],
   ["UI/UX", "UI/UX", PanelsTopLeft, "#ed89bb"],
   ["Kecerdasan Buatan (AI)", "Artificial Intelligence (AI)", BrainCircuit, "#b796ff"],
