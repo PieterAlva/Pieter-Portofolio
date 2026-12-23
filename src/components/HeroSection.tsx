@@ -5,42 +5,14 @@ import { contact } from "@/data/portfolio";
 import { usePreferences } from "./PreferencesProvider";
 import { Socials } from "./BrandIcons";
 
-export function HeroSection() {
-  const { en } = usePreferences();
+function Portrait() {
   return (
-    <section id="core-sys" className="hero wrap">
-      <div className="introduction">
-        <p className="eyebrow">{en ? "Hi, I’m" : "Halo, saya"}</p>
-        <h1>
-          Pieter Alva
-          <br />
-          Pradana<span>.</span>
-        </h1>
-        <p className="profession">
-          Frontend Developer <span>&amp;</span> Web Designer
-        </p>
-        <p className="summary">
-          {en
-            ? "I study Software Engineering at Universitas Pignatelli Triputra Surakarta. I enjoy designing interfaces and building web and mobile apps that make everyday tasks easier."
-            : "Saya mahasiswa Rekayasa Perangkat Lunak di Universitas Pignatelli Triputra Surakarta. Saya senang merancang antarmuka dan mengembangkan aplikasi web maupun mobile yang mudah digunakan dan membantu menyelesaikan kebutuhan sehari-hari."}
-        </p>
-        <div className="buttons">
-          <a className="btn" href="#project-archive">
-            {en ? "View projects" : "Lihat Proyek"}
-            <ArrowDownRight />
-          </a>
-          <a className="btn outline" href={contact.cvUrl} download>
-            {en ? "Download CV" : "Unduh CV"}
-            <Download />
-          </a>
-        </div>
-        <Socials />
-      </div>
-      <figure>
+    <figure className="profile">
+      <div className="frame">
         <div className="portrait">
           <svg width="0" height="0" aria-hidden>
             <defs>
-              {/* Key only the solid blue studio backdrop. Keep the source photo intact. */}
+              {/* Remove just the blue studio background, keeping the original portrait. */}
               <filter id="studio" colorInterpolationFilters="sRGB">
                 <feColorMatrix
                   type="matrix"
@@ -62,26 +34,110 @@ export function HeroSection() {
           />
         </div>
         <svg
-          className="spark"
-          viewBox="0 0 84 84"
+          className="frame-marks"
+          aria-hidden
+          viewBox="0 0 460 460"
+          fill="none"
+        >
+          <circle
+            cx="230"
+            cy="230"
+            r="222"
+            stroke="currentColor"
+            opacity=".25"
+          />
+          <g
+            className="sweep"
+            stroke="var(--accent)"
+            strokeWidth="3"
+            strokeLinecap="round"
+          >
+            <circle
+              cx="230"
+              cy="230"
+              r="222"
+              pathLength="360"
+              strokeDasharray="66 114"
+              strokeDashoffset="54"
+            />
+            <circle
+              cx="452"
+              cy="230"
+              r="6"
+              fill="var(--accent)"
+              stroke="var(--bg)"
+            />
+            <circle
+              cx="8"
+              cy="230"
+              r="6"
+              fill="var(--accent)"
+              stroke="var(--bg)"
+            />
+          </g>
+        </svg>
+        <svg
+          className="code-mark"
+          viewBox="0 0 100 72"
+          aria-hidden
           fill="none"
           stroke="currentColor"
-          strokeWidth="3"
-          aria-hidden
+          strokeWidth="9"
+          strokeLinecap="round"
+          strokeLinejoin="round"
         >
-          {Array.from({ length: 8 }, (_, i) => (
-            <path
-              key={i}
-              transform={"rotate(" + i * 22.5 + " 42 42)"}
-              d="M42 1v82"
-            />
-          ))}
+          <path d="m27 18-20 18 20 18M73 18l20 18-20 18M58 7 42 65" />
         </svg>
-        <figcaption>
-          <MapPin size={17} />
-          Surakarta, Indonesia
-        </figcaption>
-      </figure>
+        <svg
+          className="signature-mark"
+          aria-hidden
+          viewBox="0 0 64 64"
+          fill="currentColor"
+        >
+          <path d="M32 0C35 24 40 29 64 32 40 35 35 40 32 64 29 40 24 35 0 32 24 29 29 24 32 0" />
+        </svg>
+      </div>
+      <figcaption>
+        <MapPin size={17} />
+        Surakarta, Indonesia
+      </figcaption>
+    </figure>
+  );
+}
+export function HeroSection() {
+  const { en } = usePreferences();
+  return (
+    <section id="core-sys" className="hero wrap">
+      <div className="introduction">
+        <p className="eyebrow">{en ? "Hi, I’m" : "Halo, saya"}</p>
+        <h1>
+          Pieter Alva
+          <br />
+          Pradana<span>.</span>
+        </h1>
+        <p className="profession">
+          Frontend Developer <span>&amp;</span> Web Designer
+        </p>
+      </div>
+      <Portrait />
+      <div className="hero-info">
+        <p className="summary">
+          {en
+            ? "I study Software Engineering at Universitas Pignatelli Triputra Surakarta. I enjoy designing interfaces and building web and mobile apps that make everyday tasks easier."
+            : "Saya mahasiswa Rekayasa Perangkat Lunak di Universitas Pignatelli Triputra Surakarta. Saya senang merancang antarmuka dan mengembangkan aplikasi web maupun mobile yang mudah digunakan dan membantu menyelesaikan kebutuhan sehari-hari."}
+        </p>
+        <div className="buttons">
+          <a className="btn" href="#project-archive">
+            {en ? "View projects" : "Lihat Proyek"}
+            <ArrowDownRight />
+          </a>
+          <a className="btn outline" href={contact.cvUrl} download>
+            {en ? "Download CV" : "Unduh CV"}
+            <Download />
+          </a>
+        </div>
+        <Socials />
+      </div>
     </section>
   );
 }

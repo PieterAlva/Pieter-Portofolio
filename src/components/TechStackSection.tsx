@@ -25,6 +25,9 @@ import {
 import { Cloud, Network, PenTool, CodeXml, Brush } from "lucide-react";
 import { Localized } from "./Localized";
 
+import { SkillMotion } from "./SkillMotion";
+import type { CSSProperties } from "react";
+
 const groups = [
   [
     "Frontend",
@@ -75,20 +78,27 @@ const groups = [
 
 export function TechStackSection() {
   return (
-    <section className="wrap section" id="tech-stack">
-      <h2>
-        <Localized id="Keahlian" en="Skills" />
-        <span>.</span>
-      </h2>
-      <div className="skills">
-        {groups.map(([id, en, items]) => (
+    <SkillMotion>
+      <div className="skills" id="technology-groups">
+        {groups.map(([id, en, items], groupIndex) => (
           <div key={id}>
             <h3>
               <Localized id={id} en={en} />
             </h3>
             <ul>
-              {items.map((item) => (
-                <li key={item.title}>
+              {items.map((item, index) => (
+                <li
+                  key={item.title}
+                  style={
+                    {
+                      "--delay": -(groupIndex * 1.3 + index * 0.36) + "s",
+                      "--brand":
+                        "hex" in item && item.hex !== "000000"
+                          ? "#" + item.hex
+                          : "currentColor",
+                    } as CSSProperties
+                  }
+                >
                   {"Icon" in item ? (
                     <item.Icon />
                   ) : (
@@ -103,6 +113,6 @@ export function TechStackSection() {
           </div>
         ))}
       </div>
-    </section>
+    </SkillMotion>
   );
 }

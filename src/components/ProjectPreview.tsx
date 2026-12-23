@@ -29,7 +29,7 @@ export function ProjectPreview({
           unoptimized
           loading="lazy"
           fetchPriority="low"
-          src={"/api/cover/" + project.slug}
+          src={"/api/cover/" + project.slug + "?v=2"}
           alt=""
           style={{ opacity: ready ? 1 : 0 }}
           onLoad={() => setReady(true)}

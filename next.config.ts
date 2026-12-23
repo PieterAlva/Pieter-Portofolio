@@ -5,7 +5,12 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/projects/rental-mobil",
-        destination: "/projects/red-car",
+        destination: "/projects/pieter-rentcar",
+        permanent: true,
+      },
+      {
+        source: "/projects/red-car",
+        destination: "/projects/pieter-rentcar",
         permanent: true,
       },
       {
