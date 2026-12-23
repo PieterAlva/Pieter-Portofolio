@@ -5,5 +5,5 @@
   instagram: "https://www.instagram.com/ptrlvaprdna_/",
   instagramHandle: "@ptrlvaprdna_",
   linkedin: "https://www.linkedin.com/in/pieter-alva-pradana-7135a7324/",
-  cvUrl: "/CV-Pieter-Alva-Pradana.pdf",
+  cvUrl: "/Pieter%20Alva%20Pradana-CV%20Revisi.pdf",
 };
