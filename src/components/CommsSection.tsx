@@ -3,17 +3,22 @@ import { useRef, useState, type FormEvent } from "react";
 import { ArrowUpRight, Paperclip, X } from "lucide-react";
 import { usePreferences } from "./PreferencesProvider";
 import { Socials } from "./BrandIcons";
-import { fields, limits, validate, maxBytes } from "@/lib/validation";
+import { fields, limits, validate, validPhone, maxBytes } from "@/lib/validation";
 const labels = {
   name: ["Nama lengkap", "Full name"],
   email: ["Alamat email", "Email address"],
+  phone: ["Nomor HP / WhatsApp (opsional)", "Phone / WhatsApp (optional)"],
   subject: ["Subjek", "Subject"],
   message: ["Pesan", "Message"],
 };
 const result = {
   invalid: [
-    "Isi semua kolom. Gunakan nama minimal 2 karakter, email yang valid, dan pesan minimal 5 karakter.",
-    "Complete all fields with a name of at least 2 characters, a valid email and a message of at least 5 characters.",
+    "Isi nama minimal 2 karakter, alamat email yang valid, subjek, dan pesan minimal 5 karakter.",
+    "Enter a name of at least 2 characters, a valid email address, a subject and a message of at least 5 characters.",
+  ],
+  phone: [
+    "Masukkan 8–15 digit untuk nomor HP atau WhatsApp, atau kosongkan kolom ini.",
+    "Enter a phone or WhatsApp number with 8–15 digits, or leave this field blank.",
   ],
   image: [
     "Gunakan JPG, PNG, atau WebP hingga 2 MB, maksimal 6.000 piksel per sisi dan 16 megapiksel.",
@@ -50,6 +55,11 @@ export function CommsSection() {
     if (locked.current) return;
     const form = event.currentTarget;
     const data = new FormData(form);
+    if (!validPhone(String(data.get("phone") ?? ""))) {
+      setStatus("phone");
+      form.querySelector<HTMLInputElement>('[name="phone"]')?.focus();
+      return;
+    }
     if (!validate(data)) {
       setStatus("invalid");
       return;
@@ -130,6 +140,16 @@ export function CommsSection() {
                     rows={5}
                     required
                   />
+                ) : key === "phone" ? (
+                  <input
+                    name={key}
+                    autoComplete="tel"
+                    type="tel"
+                    placeholder="+62 812 3456 7890"
+                    maxLength={limits[key]}
+                    aria-invalid={status === "phone"}
+                    aria-describedby={status === "phone" ? "contact-status" : undefined}
+                  />
                 ) : (
                   <input
                     name={key}
@@ -184,7 +204,7 @@ export function CommsSection() {
               <ArrowUpRight />
             </button>
           </fieldset>
-          <p role="status" aria-live="polite">
+          <p id="contact-status" role="status" aria-live="polite">
             {status && result[status][lang]}
           </p>
         </form>

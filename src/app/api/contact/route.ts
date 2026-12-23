@@ -1,7 +1,7 @@
 import { createHmac } from "node:crypto";
 import { google } from "@/lib/google";
 import { prepare } from "@/lib/attachment";
-import { validate, maxBytes } from "@/lib/validation";
+import { inboxFields, validate, maxBytes } from "@/lib/validation";
 export const maxDuration = 30;
 const attempts = new Map<string, { until: number; count: number }>();
 function allow(key: string) {
@@ -64,7 +64,7 @@ export async function POST(request: Request) {
   }
   try {
     const result = await google({
-      ...values,
+      ...inboxFields(values),
       id,
       sender,
       image,

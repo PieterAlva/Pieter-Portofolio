@@ -1154,7 +1154,11 @@ footer a,
     grid-template-columns: 1fr 1fr;
     column-gap: 16px;
   }
-  fieldset > :not(label:nth-of-type(-n + 2)) {
+  fieldset > label {
+    align-self: end;
+    min-width: 0;
+  }
+  fieldset > :not(label:nth-of-type(-n + 4)) {
     grid-column: 1/-1;
   }
 }

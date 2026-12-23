@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import sharp from "sharp";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
-import { validate } from "../src/lib/validation.ts";
+import { validate, inboxFields } from "../src/lib/validation.ts";
 import { prepare } from "../src/lib/attachment.ts";
 import { projects } from "../src/data/projects.ts";
 test("validates, trims and rejects ambiguous inputs", () => {
@@ -28,6 +28,25 @@ test("validates, trims and rejects ambiguous inputs", () => {
     data.set(key, before);
   }
   data.append("subject", "another");
+  assert.equal(validate(data), null);
+});
+test("optional WhatsApp number is validated and included in the inbox message", () => {
+  const data = new FormData();
+  const base = {name: "Test", email: "a@example.com", subject: "Hi", message: "Hello"};
+  for (const [key, value] of Object.entries(base)) data.set(key, value);
+  assert.deepEqual(inboxFields(validate(data)), base);
+  data.set("phone", "");
+  assert.deepEqual(inboxFields(validate(data)), base);
+  for (const phone of ["081234567890", "+62 812-3456-7890", "+1 (202) 555-0123"]) {
+    data.set("phone", phone);
+    assert.equal(inboxFields(validate(data)).message, "HP/WhatsApp: " + phone + "\n\nHello");
+  }
+  for (const phone of ["123", "0812abc3456", "1".repeat(16), "0812\n3456", "--------"]) {
+    data.set("phone", phone);
+    assert.equal(validate(data), null);
+  }
+  data.set("phone", "08123456789");
+  data.append("phone", "08123456789");
   assert.equal(validate(data), null);
 });
 test("rejects disguised, oversized and wide files", async () => {
@@ -64,7 +83,7 @@ test("Apps Script simulation guards formulas and recognizes retries", () => {
     getMaxRows: () => 1000,
     getRange: (_row, col) => ({
       getDisplayValues: () => rows.map((r) => [r[7]]),
-      getValues: () => [rows[0].slice(col - 2)],
+    getValues: () => [rows[_row - 6].slice(col - 2)],
       setValues: ([row]) => rows.push(row),
     }),
   };
@@ -92,6 +111,9 @@ test("Apps Script simulation guards formulas and recognizes retries", () => {
   assert.equal(rows[0][3], "'@test");
   assert.equal(rows[0][4], "' -1+1");
   assert.equal(rows[0][6], "Baru");
+  const next = { ...input, id: crypto.randomUUID(), phone: "+62 812-3456-7890" };
+  assert.equal(context.save_({}, inboxFields(next)).id, next.id);
+  assert.equal(rows[1][4], "HP/WhatsApp: +62 812-3456-7890\n\n -1+1");
 });
 test("nine unique projects include both languages", () => {
   assert.equal(new Set(projects.map((p) => p.slug)).size, 9);
