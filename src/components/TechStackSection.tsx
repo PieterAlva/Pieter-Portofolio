@@ -25,7 +25,6 @@ import {
 import { Cloud, Network, PenTool, CodeXml, Brush } from "lucide-react";
 import { Localized } from "./Localized";
 
-import { SkillMotion } from "./SkillMotion";
 import type { CSSProperties } from "react";
 
 const groups = [
@@ -78,7 +77,11 @@ const groups = [
 
 export function TechStackSection() {
   return (
-    <SkillMotion>
+    <section className="wrap section" id="tech-stack">
+      <h2>
+        <Localized id="Keahlian" en="Skills" />
+        <span>.</span>
+      </h2>
       <div className="skills" id="technology-groups">
         {groups.map(([id, en, items], groupIndex) => (
           <div key={id}>
@@ -113,6 +116,6 @@ export function TechStackSection() {
           </div>
         ))}
       </div>
-    </SkillMotion>
+    </section>
   );
 }

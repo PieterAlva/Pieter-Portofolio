@@ -417,6 +417,7 @@ h1 {
   width: 100%;
   height: 100%;
   color: var(--muted);
+  animation: orbit 28s linear infinite;
 }
 .sweep {
   transform-origin: center;
@@ -443,13 +444,13 @@ h1 {
   right: 1%;
   width: 17%;
   transform: rotate(12deg);
-  animation: code-float 2.3s ease-in-out 2;
+  animation: code-float 3.6s ease-in-out infinite;
 }
 .signature-mark {
   bottom: 8%;
   left: 1%;
   width: 10%;
-  animation: twinkle 2.25s ease-in-out 2;
+  animation: twinkle 4.5s ease-in-out infinite;
 }
 @keyframes code-float {
   50% {
@@ -529,25 +530,6 @@ figcaption svg {
   font-weight: 550;
   transition: color 0.18s;
 }
-.skills-title {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.skills-title button {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--muted);
-  font-size: 0.84rem;
-  font-weight: 650;
-}
-.skills-title button:hover,
-.skills-title button svg {
-  color: var(--accent);
-}
 .skills li:hover {
   color: var(--text);
 }
@@ -555,32 +537,23 @@ figcaption svg {
   width: 27px;
   height: 27px;
   color: color-mix(in srgb, var(--brand) 82%, var(--text));
-  animation: logo-lift 4.8s ease-in-out var(--delay) infinite;
+  animation: logo-lift 3.2s ease-in-out var(--delay) infinite;
 }
 .skills li:hover svg {
-  animation-play-state: paused;
   scale: 1.14;
   transition: scale 0.2s;
 }
-[data-paused="true"] .skills svg {
-  animation-play-state: paused;
-}
 @keyframes logo-lift {
-  0%,
-  50%,
-  100% {
-    transform: translateY(0) rotate(0);
+  0%, 100% {
+    transform: translateY(2px) rotate(3deg);
   }
-  18% {
-    transform: translateY(-5px) rotate(-6deg);
-  }
-  34% {
-    transform: translateY(-2px) rotate(4deg);
+  50% {
+    transform: translateY(-5px) rotate(-5deg);
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .skills-title button {
-    display: none;
+@keyframes orbit {
+  to {
+    transform: rotate(360deg);
   }
 }
 .organizations {
@@ -592,7 +565,8 @@ figcaption svg {
 }
 .organizations ul {
   list-style: none;
-  padding: 0;
+  position: relative;
+  padding: 0 0 0 24px;
 }
 .organizations li {
   display: flex;
@@ -600,6 +574,41 @@ figcaption svg {
   flex-wrap: wrap-reverse;
   gap: 6px 20px;
   justify-content: space-between;
+}
+.organizations ul::before {
+  content: "";
+  position: absolute;
+  inset: 1em auto 0 4px;
+  width: 1px;
+  background: linear-gradient(var(--accent), var(--line) 90%, transparent);
+}
+.organizations h3 {
+  position: relative;
+}
+.organizations h3::before {
+  content: "";
+  position: absolute;
+  left: -24px;
+  top: calc(0.5lh - 4px);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: pulse 3s ease-out infinite;
+}
+.organizations li:nth-child(3n + 2) h3::before {
+  animation-delay: -2s;
+}
+.organizations li:nth-child(3n) h3::before {
+  animation-delay: -1s;
+}
+@keyframes pulse {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 50%, transparent);
+  }
+  60%, 100% {
+    box-shadow: 0 0 0 7px transparent;
+  }
 }
 .organizations li + li {
   margin-top: 20px;

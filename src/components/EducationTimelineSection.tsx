@@ -35,7 +35,7 @@ export function EducationTimelineSection() {
           </h2>
           <ul>
             {organizations.map(([date, id, english, place]) => (
-              <li key={id}>
+              <li key={`${place}-${id}`}>
                 <div>
                   <h3>{en ? english : id}</h3>
                   <p>{place}</p>

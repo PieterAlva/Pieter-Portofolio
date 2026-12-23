@@ -56,7 +56,7 @@ export const organizations = [
     "Public Relations Member",
     "KMK St. Pignatelli",
   ],
-  ["2025 – 2026", "Sie Perlengkapan", "Equipment Committee", "UKM Badminton"],
+  ["2025 – 2026", "Sie Perkap", "Equipment Committee", "UMN Badminton"],
   ["2025 – 2026", "Panitia OVISKA", "OVISKA Committee", "UPITRA"],
   [
     "2023 – 2024",
@@ -64,5 +64,5 @@ export const organizations = [
     "Campus Ministry Chair",
     "SMK Katolik Santo Mikael Surakarta",
   ],
-  ["2023", "Sie Perjap", "Perjap Committee", "ISKS Surakarta"],
+  ["2023", "Sie Perkap", "Equipment Committee", "ISKS Surakarta"],
 ];

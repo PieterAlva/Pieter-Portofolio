@@ -105,7 +105,7 @@ export function CommsSection() {
       <div className="wrap section contact">
         <div>
           <h2>
-            {en ? "Let’s connect" : "Mari terhubung"}
+            {en ? "Contact Me" : "Hubungi Saya"}
             <span>.</span>
           </h2>
           <p>
