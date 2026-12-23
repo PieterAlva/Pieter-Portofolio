@@ -376,6 +376,9 @@ h1 {
   position: relative;
   aspect-ratio: 1;
   isolation: isolate;
+  /* Keep the rotating layers' invisible corners inside the page. */
+  overflow: clip;
+  overflow-clip-margin: 16px;
 }
 .frame::before,
 .frame::after {
