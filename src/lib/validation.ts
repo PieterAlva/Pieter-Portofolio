@@ -1,4 +1,5 @@
-export const maxBytes = 2 * 1024 * 1024;
+export const maxBytes = 15 * 1024 * 1024;
+export const chunkBytes = 3 * 1024 * 1024;
 export const limits = { name: 100, email: 254, phone: 25, subject: 160, message: 4000 };
 export const fields = Object.keys(limits) as (keyof typeof limits)[];
 export function validPhone(value: string) {

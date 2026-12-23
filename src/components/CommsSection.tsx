@@ -3,7 +3,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { ArrowUpRight, Paperclip, X } from "lucide-react";
 import { usePreferences } from "./PreferencesProvider";
 import { Socials } from "./BrandIcons";
-import { fields, limits, validate, validPhone, maxBytes } from "@/lib/validation";
+import { fields, limits, validate, validPhone, maxBytes, chunkBytes } from "@/lib/validation";
 const labels = {
   name: ["Nama lengkap", "Full name"],
   email: ["Alamat email", "Email address"],
@@ -21,8 +21,8 @@ const result = {
     "Enter a phone or WhatsApp number with 8–15 digits, or leave this field blank.",
   ],
   image: [
-    "Gunakan PDF, JPG, PNG, atau WebP yang valid hingga 2 MB. Gambar maksimal 6.000 piksel per sisi dan 16 megapiksel.",
-    "Choose a valid PDF, JPG, PNG or WebP up to 2 MB. Images are limited to 6,000 pixels per side and 16 megapixels.",
+    "Gunakan PDF, JPG, PNG, atau WebP yang valid hingga 15 MB. Gambar maksimal 6.000 piksel per sisi dan 16 megapiksel.",
+    "Choose a valid PDF, JPG, PNG or WebP up to 15 MB. Images are limited to 6,000 pixels per side and 16 megapixels.",
   ],
   limit: [
     "Terlalu banyak percobaan. Coba lagi dalam 10 menit.",
@@ -42,6 +42,7 @@ export function CommsSection() {
     lang = en ? 1 : 0;
   const [status, setStatus] = useState<keyof typeof result | null>(null);
   const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState("");
   const [file, setFile] = useState("");
   const upload = useRef<HTMLInputElement>(null);
   const id = useRef("");
@@ -80,10 +81,31 @@ export function CommsSection() {
     try {
       id.current ||= crypto.randomUUID();
       data.set("id", id.current);
+      if (image && image.size > chunkBytes) {
+        const parts = Math.ceil(image.size / chunkBytes);
+        for (let index = 0; index < parts; index++) {
+          setProgress((en ? "Uploading " : "Mengunggah ") + (index + 1) + "/" + parts);
+          const offset = index * chunkBytes;
+          data.set("image", image.slice(offset, offset + chunkBytes, image.type), image.name);
+          if (index === parts - 1) {
+            data.delete("part");
+            data.set("parts", String(parts));
+            break;
+          }
+          data.set("part", String(index));
+          const staged = await fetch("/api/contact", {
+            method: "POST", body: data, signal: AbortSignal.timeout(60000),
+          });
+          if (staged.status !== 204) {
+            setStatus(staged.status === 429 ? "limit" : "error");
+            return;
+          }
+        }
+      }
       const response = await fetch("/api/contact", {
         method: "POST",
         body: data,
-        signal: AbortSignal.timeout(25000),
+        signal: AbortSignal.timeout(125000),
       });
       if (!response.ok) {
         setStatus(
@@ -106,6 +128,7 @@ export function CommsSection() {
     } catch {
       setStatus("error");
     } finally {
+      setProgress("");
       locked.current = false;
       setBusy(false);
     }
@@ -192,12 +215,10 @@ export function CommsSection() {
                 </button>
               )}
             </div>
-            <small>PDF, JPG, PNG, WebP · 2 MB</small>
+            <small>PDF, JPG, PNG, WebP · 15 MB</small>
             <button className="btn">
               {busy
-                ? en
-                  ? "Sending…"
-                  : "Mengirim…"
+                ? progress || (en ? "Sending…" : "Mengirim…")
                 : en
                   ? "Send message"
                   : "Kirim Pesan"}

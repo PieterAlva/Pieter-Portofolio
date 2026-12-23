@@ -13,8 +13,8 @@ function checkPdf(bytes: Buffer) {
     throw Error("pdf xref");
 }
 
-export async function prepare(file: File) {
-  if (!file.size || file.size > 2097152) throw Error("size");
+export async function prepare(file: File, limit = 15 * 1024 * 1024) {
+  if (!file.size || file.size > limit) throw Error("size");
   const bytes = Buffer.from(await file.arrayBuffer());
   if (file.type === "application/pdf" || (!file.type && /\.pdf$/i.test(file.name))) {
     checkPdf(bytes);
@@ -34,7 +34,7 @@ export async function prepare(file: File) {
     width: 1800, height: 1800, fit: "inside", withoutEnlargement: true,
   });
   const output = await safe.toBuffer();
-  if (output.length > 2097152) throw Error("size");
+  if (output.length > limit) throw Error("size");
   return {
     extension: format === "jpeg" ? "jpg" : format,
     image: output.toString("base64"),

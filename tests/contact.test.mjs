@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import sharp from "sharp";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
-import { validate } from "../src/lib/validation.ts";
+import { validate, maxBytes, chunkBytes } from "../src/lib/validation.ts";
 import { prepare } from "../src/lib/attachment.ts";
 import { projects } from "../src/data/projects.ts";
 test("validates, trims and rejects ambiguous inputs", () => {
@@ -52,7 +52,7 @@ test("optional WhatsApp number is kept separate from the message", () => {
 test("rejects disguised, oversized and wide files", async () => {
   for (const bytes of [
     Buffer.from("hello"),
-    Buffer.alloc(2097153),
+    Buffer.alloc(maxBytes + 1),
     await sharp({
       create: { width: 6001, height: 1, channels: 3, background: "red" },
     })
@@ -83,8 +83,42 @@ test("preserves PDF bytes and rejects forged or truncated documents", async () =
   const output = await prepare(pdf(bytes));
   assert.equal(output.extension, "pdf");
   assert.deepEqual(Buffer.from(output.image, "base64"), bytes);
-  for (const invalid of [bytes.subarray(0,200), "%PDF-1.7\nstartxref\n12\n%%EOF", "text", Buffer.alloc(2097153)])
+  for (const invalid of [bytes.subarray(0,200), "%PDF-1.7\nstartxref\n12\n%%EOF", "text", Buffer.alloc(maxBytes + 1)])
     await assert.rejects(prepare(pdf(invalid)));
+});
+test("15 MiB PDF is accepted and an extra byte is rejected", async () => {
+  assert.equal(maxBytes, 15 * 1024 * 1024);
+  const source = readFileSync("public/Pieter Alva Pradana-CV Revisi.pdf");
+  const end = source.lastIndexOf("startxref");
+  const file = new File([source.subarray(0, end), Buffer.alloc(maxBytes - source.length, 32),
+    source.subarray(end)], "boundary.pdf", {type: "application/pdf"});
+  const result = await prepare(file);
+  assert.equal(Buffer.from(result.image, "base64").length, maxBytes);
+  await assert.rejects(prepare(new File([file, " "], "large.pdf")), /size/);
+});
+test("temporary parts are scoped to the message and removed after assembly", () => {
+  const storage = new Map();
+  const cache = {
+    put: (key, value) => storage.set(key,value),
+    get: (key) => storage.get(key),
+    putAll: (entries) => {
+      for (const [key,value] of Object.entries(entries)) {
+        assert.ok(value.length <= 100000);
+        storage.set(key,value);
+      }
+    },
+    getAll: (keys) => Object.fromEntries(keys.map(k => [k, storage.get(k)])),
+    removeAll: (keys) => keys.forEach(k => storage.delete(k)),
+  };
+  const context = { CacheService: { getScriptCache: () => cache } };
+  vm.runInNewContext(readFileSync("integrations/Pieter.gs", "utf8"), context);
+  context.json_ = (v) => v;
+  const part = {part:"0", id:crypto.randomUUID(), sender:"test", action:"take"};
+  const image = Buffer.alloc(chunkBytes, 42).toString("base64");
+  assert.ok(context.part_({...part, action:"stage", image}).ok);
+  assert.equal(context.part_({...part, id:crypto.randomUUID()}).ok, false);
+  assert.equal(context.part_(part).image, image);
+  assert.equal(context.part_(part).ok, false);
 });
 test("Apps Script simulation guards formulas and recognizes retries", () => {
   const rows = [];

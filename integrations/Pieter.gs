@@ -42,7 +42,7 @@ function json_(data) {
 
 function doPost(e) {
   try {
-    if (!e.postData || e.postData.length > 3000000) return json_({ok:false});
+    if (!e.postData || e.postData.length > 21040000) return json_({ok:false});
     const input = JSON.parse(e.postData.contents);
     const config = settings_();
     if (!input.secret || typeof input.secret !== 'string' || input.secret.length < 32) return json_({ok:false});
@@ -56,8 +56,10 @@ function doPost(e) {
       if (file.getSize() > 2000000 || file.getMimeType() !== 'image/webp') return json_({ok:false});
       return json_({ok:true, image:Utilities.base64Encode(file.getBlob().getBytes())});
     }
-    if (input.action === 'health') return json_({ok:authorizePortfolio() === 'Pesan',revision:3});
-    if (input.action !== 'message' || !/^[a-f0-9-]{36}$/.test(input.id) || !/^[a-f0-9]{64}$/.test(input.sender)) return json_({ok:false});
+    if (input.action === 'health') return json_({ok:authorizePortfolio() === 'Pesan',revision:4});
+    if (!/^[a-f0-9-]{36}$/.test(input.id) || !/^[a-f0-9]{64}$/.test(input.sender)) return json_({ok:false});
+    if (input.action === 'stage' || input.action === 'take') return part_(input);
+    if (input.action !== 'message') return json_({ok:false});
     const lock = LockService.getScriptLock();
     lock.waitLock(10000);
     try {
@@ -68,6 +70,30 @@ function doPost(e) {
   } catch (_) {
     return json_({ok:false});
   }
+}
+
+// One 3 MiB part is 4 MiB of base64. Keep cache entries under 100 KB.
+function part_(input) {
+  if (!/^[0-3]$/.test(input.part)) return json_({ok:false});
+  const cache = CacheService.getScriptCache();
+  const prefix = input.sender + ':' + input.id + ':' + input.part + ':';
+  const step = 96 * 1024;
+  const keys = Array.from({length: Math.ceil(4194304 / step)}, (_, i) => prefix + i);
+  if (input.action === 'stage') {
+    if (!input.image || input.image.length !== 4194304) return json_({ok:false});
+    const counter = 'parts:' + input.sender;
+    const n = Number(cache.get(counter) || 0);
+    if (n >= 24) return json_({ok:false,limited:true});
+    cache.put(counter,String(n+1),600);
+    const data = {};
+    keys.forEach((key, i) => { data[key] = input.image.slice(i*step,(i+1)*step); });
+    cache.putAll(data,600);
+    return json_({ok:true});
+  }
+  const data = cache.getAll(keys);
+  if (!keys.every(k => data[k])) return json_({ok:false});
+  cache.removeAll(keys);
+  return json_({ok:true,image:keys.map(k => data[k]).join('')});
 }
 
 function save_(config, input) {
@@ -106,7 +132,7 @@ function save_(config, input) {
     const name = 'pesan-' + input.id + '.' + ext;
     const matches = folder.getFilesByName(name);
     const bytes = Utilities.base64Decode(input.image);
-    if (bytes.length > 2097152) return json_({ok:false});
+    if (bytes.length > 15728640) return json_({ok:false});
     const file = matches.hasNext() ? matches.next() : folder.createFile(Utilities.newBlob(bytes,types[ext],name));
     if (file.getSharingAccess() !== DriveApp.Access.PRIVATE) throw Error('privacy');
     url = file.getUrl();
