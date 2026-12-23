@@ -25,12 +25,12 @@ Branch `main` terhubung dengan proyek Vercel yang sudah ada. Setelah push, perik
 
 ## Notifikasi WhatsApp untuk pemilik
 
-Setelah Sheets mengonfirmasi baris baru, Vercel mengirim templat ke nomor pemilik dari `contact.whatsapp`. Pengiriman ulang ID yang sama tidak memicu notifikasi lagi. Perubahan manual di Sheets dan klik tautan WhatsApp tidak memicu notifikasi. Nomor pengunjung, isi pesan, dan lampiran tidak diteruskan ke Meta.
+Setelah Sheets mengonfirmasi baris baru, Vercel mengirim pemberitahuan ke pemilik akun [Pingwa](https://pingwa.dev/). Isi pesan tetap sebagai berikut.
 
-1. Siapkan nomor pengirim di [WhatsApp Cloud API](https://developers.facebook.com/documentation/business-messaging/whatsapp/overview) dan gunakan nomor portofolio sebagai penerima.
-2. Di [WhatsApp Manager](https://business.facebook.com/wa/manage/message-templates/), ajukan templat bahasa Indonesia (`id`) bernama `portofolio_pieter_pesan_baru`. Gunakan teks tetap tanpa variabel berikut.
+> Ada Info Dari Database Google Sheets Portofolio WEB Pieter
 
-   > Ada Info Dari Database Google Sheets Portofolio WEB Pieter
+Gunakan paket Free. Simpan PINGWA_KEY sebagai Secret Production di Vercel dan deploy ulang setelah mengganti kunci. Jangan menyimpan kunci di Git. Nomor pengunjung, isi pesan, dan lampiran tidak dikirim ke Pingwa.
 
-3. Setelah disetujui, isi `WHATSAPP_PHONE_NUMBER_ID` dengan ID nomor pengirim dan `WHATSAPP_ACCESS_TOKEN` dengan token pengiriman sebagai variabel sensitif Production di Vercel. Jangan menyimpan token dalam Git atau menggunakan awalan NEXT_PUBLIC. Deploy ulang.
-4. Kirim satu formulir baru. Periksa baris di tab Pesan dan pesan masuk WhatsApp pemilik. Respons sukses situs menandakan data tersimpan di Sheets. Pengiriman WhatsApp berjalan terpisah tanpa percobaan ulang otomatis. Jika gagal, periksa log Vercel untuk `WhatsApp notification failed`.
+ID pengiriman yang sama tidak memicu notifikasi kedua. Perubahan manual pada Sheets atau klik tautan chat tidak memicu notifikasi. Kuota bulanan, batas harian, dan pembatasan teks berulang berlaku. Tidak ada pembelian atau peningkatan paket otomatis dalam aplikasi.
+
+Log Vercel menampilkan status notifikasi tanpa kunci atau isi formulir. Status accepted berarti layanan menerima permintaan. Periksa WhatsApp pemilik untuk memastikan penerimaan. Jika kuota habis atau penyedia gagal, pesan tetap tersimpan di Sheets.
