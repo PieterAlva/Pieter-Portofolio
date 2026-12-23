@@ -71,22 +71,18 @@ export function Navbar() {
       </a>
       <div className="wrap bar">
         <SectionLink
-          className="monogram"
+          className="brand"
           aria-label="Pieter Alva Pradana"
           href="/#core-sys"
           onClick={() => setOpen(false)}
         >
-          <svg
-            viewBox="0 0 56 40"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="5"
-            strokeLinejoin="round"
-            aria-hidden
-          >
-            <path d="M4 36 14 5h11c14 0 9 18-3 18h-8" />
-            <path d="M22 36 42 5l7 31m-20-8h18" stroke="var(--accent)" />
+          <svg viewBox="0 0 48 48" width="40" height="40" aria-hidden>
+            <path fill="#c76806" d="M14 23 15 41 26 30 44 4Z" />
+            <path fill="#ffb023" d="M2 18 46 3 14 25Z" />
+            <path fill="#ffda82" d="M15 41 20 28 46 3 14 25Z" />
+            <path fill="currentColor" d="M20 28 46 3 33 45Z" />
           </svg>
+          <span>Pieter<b>.</b></span>
         </SectionLink>
         <nav
           id="menu"

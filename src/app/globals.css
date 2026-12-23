@@ -160,11 +160,43 @@ footer a,
   justify-content: space-between;
   gap: 16px;
 }
-.monogram {
-  display: grid;
+.brand {
+  display: inline-flex;
   align-items: center;
-  width: 48px;
+  flex: none;
   height: 48px;
+  gap: 9px;
+  font-size: 1.55rem;
+  font-weight: 850;
+  letter-spacing: -0.055em;
+  color: var(--text);
+}
+.brand b {
+  color: var(--accent);
+}
+.brand svg {
+  width: 38px;
+  height: 38px;
+  animation: takeoff 0.85s cubic-bezier(0.2, 0.8, 0.25, 1) both;
+  transition: translate 0.4s, rotate 0.4s;
+}
+.brand:is(:hover, :focus-visible, :active) svg {
+  translate: 3px -4px;
+  rotate: -8deg;
+}
+@keyframes takeoff {
+  from {
+    opacity: 0;
+    transform: translate(-12px, 10px) rotate(12deg) scale(0.75);
+  }
+}
+@media (max-width: 369px) {
+  .brand span {
+    display: none;
+  }
+  .brand {
+    width: 44px;
+  }
 }
 .actions {
   gap: 1px;
