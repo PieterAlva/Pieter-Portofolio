@@ -9,6 +9,7 @@ import {
 import { siSap } from "simple-icons";
 import { Mill, Toolpath } from "./EngineeringIcons";
 import { Localized } from "./Localized";
+import { OrbitBackdrop } from "./OrbitBackdrop";
 
 function Sap() {
   return (
@@ -32,10 +33,13 @@ const certificates = [
 export function CertificatesSection() {
   return (
     <section id="certificates" className="wrap section" aria-labelledby="cert-title">
-      <h2 id="cert-title">
-        <Localized id="Sertifikat" en="Certificates" />
-        <span>.</span>
-      </h2>
+      <div className="section-heading">
+        <h2 id="cert-title">
+          <Localized id="Sertifikat" en="Certificates" />
+          <span>.</span>
+        </h2>
+        <OrbitBackdrop />
+      </div>
       <ul className="certificates">
         {certificates.map(([id, en, Icon, color], index) => (
           <li

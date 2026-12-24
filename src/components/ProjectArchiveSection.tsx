@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
-import { galleryProjects } from "@/data/projects";
+import { projectsByYear } from "@/data/projects";
 import { OrbitBackdrop } from "./OrbitBackdrop";
 import { usePreferences } from "./PreferencesProvider";
 import { ProjectPreview } from "./ProjectPreview";
@@ -36,41 +36,50 @@ export function ProjectArchiveSection() {
             ))}
           </div>
         </div>
-        <div className="gallery" key={filter}>
-          {galleryProjects.map((p) =>
-            filter === "All" || filter === p.category ? (
-              <article
-                key={p.slug}
-                onPointerMove={trackPointer}
-                onPointerLeave={resetPointer}
-              >
-                <Link href={"/projects/" + p.slug} prefetch={false}>
-                  <ProjectPreview project={p} />
-                  <div className="project-info">
-                    <small>
-                      {p.category} · {p.year}
-                    </small>
-                    <h3>{p.title[lang]}</h3>
-                    <p>{p.description[lang]}</p>
-                    <div className="stack">
-                      {p.stack.map((tech) => (
-                        <span key={tech}>{tech}</span>
-                      ))}
+        {projectsByYear(filter).map(([year, projects]) => (
+          <div
+            className="project-year"
+            id={"projects-" + year}
+            role="group"
+            aria-label={year}
+            key={filter + year}
+          >
+            <div className="year-label" aria-hidden="true">{year}</div>
+            <div className="gallery">
+              {projects.map((p) => (
+                <article
+                  key={p.slug}
+                  onPointerMove={trackPointer}
+                  onPointerLeave={resetPointer}
+                >
+                  <Link href={"/projects/" + p.slug} prefetch={false}>
+                    <ProjectPreview project={p} />
+                    <div className="project-info">
+                      <small>
+                        {p.category} · {p.year}
+                      </small>
+                      <h3>{p.title[lang]}</h3>
+                      <p>{p.description[lang]}</p>
+                      <div className="stack">
+                        {p.stack.map((tech) => (
+                          <span key={tech}>{tech}</span>
+                        ))}
+                      </div>
+                      <div className="role">
+                        {p.role}
+                        {p.collaboration && " · " + p.collaboration[lang]}
+                      </div>
+                      <b>
+                        {en ? "View details" : "Lihat Detail"}{" "}
+                        <ArrowUpRight size={18} />
+                      </b>
                     </div>
-                    <div className="role">
-                      {p.role}
-                      {p.collaboration && " · " + p.collaboration[lang]}
-                    </div>
-                    <b>
-                      {en ? "View details" : "Lihat Detail"}{" "}
-                      <ArrowUpRight size={18} />
-                    </b>
-                  </div>
-                </Link>
-              </article>
-            ) : null,
-          )}
-        </div>
+                  </Link>
+                </article>
+              ))}
+            </div>
+          </div>
+        ))}
       </div>
     </section>
   );

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import sharp from "sharp";
-import { galleryProjects, projects } from "../src/data/projects.ts";
+import { projectsByYear, projects } from "../src/data/projects.ts";
 import { organizations, school } from "../src/data/experience.ts";
 
 test("the portfolio uses current project names, dates and original widescreen covers", async () => {
@@ -56,7 +56,23 @@ test("the 2025 mall parking website has its own bilingual page and cover", () =>
   assert.equal(parking.title.id, "Reservasi Parkir Mobil Mall");
   assert.match(parking.title.en, /Mall Parking/);
   assert.equal(parking.file, "reservasi-parkir-cover.webp");
-  assert.equal(galleryProjects[0], parking);
-  assert.equal(galleryProjects.length, projects.length);
-  assert.deepEqual(new Set(galleryProjects), new Set(projects));
+});
+
+test("the archive keeps parking with 2025 in every applicable filter", () => {
+  for (const category of ["All", "Website", "Mobile", "Game"]) {
+    const groups = projectsByYear(category);
+    const visible = projects.filter((p) => category === "All" || p.category === category);
+    assert.deepEqual(groups.flatMap(([, items]) => items), visible);
+    assert.deepEqual(groups.map(([year]) => year), [...new Set(visible.map((p) => p.year))]);
+    for (const [year, items] of groups) {
+      assert.ok(items.length && items.every((p) => p.year === year));
+    }
+    if (category === "All" || category === "Website") {
+      const year = groups.find(([, items]) =>
+        items.some((p) => p.slug === "reservasi-parkir-mall"),
+      );
+      assert.equal(year?.[0], "2025");
+      assert.ok(year[1].length > 1);
+    }
+  }
 });

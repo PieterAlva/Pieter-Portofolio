@@ -3,6 +3,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { ArrowUpRight, Paperclip, X } from "lucide-react";
 import { usePreferences } from "./PreferencesProvider";
 import { Socials } from "./BrandIcons";
+import { SectionArt } from "./SectionArt";
 import { fields, limits, validate, validPhone, requiredAttachments, maxFiles, maxBytes, chunkBytes } from "@/lib/validation";
 const labels = {
   name: ["Nama lengkap", "Full name"],
@@ -156,6 +157,7 @@ export function CommsSection() {
             <span>.</span>
           </h2>
           <Socials labels />
+          <SectionArt scene="contact" />
         </div>
         <form onSubmit={send} onChange={changed}>
           <fieldset disabled={busy}>

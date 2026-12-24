@@ -1,7 +1,6 @@
 export const projects = [
   {
     slug: "reservasi-parkir-mall",
-    featured: true,
     title: {
       id: "Reservasi Parkir Mobil Mall",
       en: "Mall Parking Reservations",
@@ -444,8 +443,13 @@ export const projects = [
 ].sort((a, b) => b.year.localeCompare(a.year));
 export type Project = (typeof projects)[number];
 
-// Keep previous/next navigation chronological while pinning the featured work.
-export const galleryProjects = [
-  ...projects.filter((project) => project.featured),
-  ...projects.filter((project) => !project.featured),
-];
+export function projectsByYear(category: string) {
+  const groups = new Map<string, Project[]>();
+  for (const project of projects) {
+    if (category !== "All" && project.category !== category) continue;
+    const group = groups.get(project.year);
+    if (group) group.push(project);
+    else groups.set(project.year, [project]);
+  }
+  return Array.from(groups);
+}

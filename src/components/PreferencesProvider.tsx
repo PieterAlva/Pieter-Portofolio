@@ -67,7 +67,21 @@ export function PreferencesProvider({
     document
       .querySelectorAll("main>section:not(:first-child)")
       .forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
+    // Pause decorative loops outside the viewport, leaving scroll reveals alone.
+    const motion = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        entry.target.classList.toggle("motion-paused", !entry.isIntersecting);
+      }
+    }, { rootMargin: "160px" });
+    document
+      .querySelectorAll(
+        "[data-scene], .orbit-field, .profile, .skills, .certificates, .milestones, .organizations ul, .contact .full",
+      )
+      .forEach((element) => motion.observe(element));
+    return () => {
+      observer.disconnect();
+      motion.disconnect();
+    };
   }, [path]);
   return (
     <Context.Provider value={{ en, light, toggle }}>

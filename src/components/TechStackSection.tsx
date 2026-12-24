@@ -111,7 +111,7 @@ const groups = [
 export function TechStackSection() {
   return (
     <section className="wrap section" id="tech-stack">
-      <div className="skills-heading">
+      <div className="section-heading">
         <h2>
           <Localized id="Keahlian" en="Skills" />
           <span>.</span>

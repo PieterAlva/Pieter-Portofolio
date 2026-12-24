@@ -1,14 +1,18 @@
 "use client";
 import { usePreferences } from "./PreferencesProvider";
+import { SectionArt } from "./SectionArt";
 export function BioSection() {
   const { en } = usePreferences();
   return (
     <section id="bio-data" className="band">
       <div className="wrap section split">
-        <h2>
-          {en ? "About me" : "Tentang saya"}
-          <span>.</span>
-        </h2>
+        <div>
+          <h2>
+            {en ? "About me" : "Tentang saya"}
+            <span>.</span>
+          </h2>
+          <SectionArt scene="bio" />
+        </div>
         <div className="bio">
           <p>
             {en
