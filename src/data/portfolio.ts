@@ -7,3 +7,11 @@
   linkedin: "https://www.linkedin.com/in/pieter-alva-pradana-7135a7324/",
   cvUrl: "/Pieter%20Alva%20Pradana-CV.New.pdf",
 };
+
+export const profile = {
+  name: "Pieter Alva Pradana",
+  initials: "PAP",
+  profession: "Frontend Developer & Web Designer",
+  url: "https://pieter-portofolio.vercel.app/",
+  photo: "/images/pieter-profile.jpg",
+};

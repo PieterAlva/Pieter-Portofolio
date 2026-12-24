@@ -11,6 +11,14 @@ Gunakan Node.js 26 sesuai konfigurasi production. Jalankan `npm ci`, kemudian `n
 - Sampul mengikuti nama berkas pada properti `file`. Hanya slug terdaftar yang dapat meminta sampul. Saat Drive mati, halaman menampilkan salinan WebP lokal di `public/images/projects`. Aset yang dimasukkan ke folder sampul dan cocok dengan nama tersebut dapat dilihat pengunjung.
 - Kode formulir ada di `CommsSection.tsx`, validasi di `src/lib`, dan endpoint di `src/app/api`.
 
+## Pencarian dan profil publik
+
+Identitas dan alamat resmi ada di `src/data/portfolio.ts`. Halaman profil, data terstruktur di setiap studi kasus, dan [peta situs](https://pieter-portofolio.vercel.app/sitemap.xml) memakai daftar proyek yang sama. Periksa kembali pendidikan di `src/lib/seo.ts` saat memperbarui riwayat sekolah.
+
+Untuk [Google Search Console](https://search.google.com/search-console/), tambahkan properti awalan URL `https://pieter-portofolio.vercel.app/`. Pilih verifikasi tag HTML, simpan isi atribut `content` sebagai `GOOGLE_SITE_VERIFICATION` di Vercel Production, lalu deploy ulang. Setelah verifikasi, kirim `sitemap.xml` dan gunakan Inspeksi URL untuk halaman utama.
+
+Untuk [IndexNow](https://www.indexnow.org/documentation), `npm run build` menyiapkan berkas verifikasi saat variabel lingkungan `INDEXNOW_KEY` tersedia. Simpan kunci di Vercel Production. Sertakan URL absolut `/indexnow-{key}.txt` sebagai `keyLocation` saat mengirim URL yang berubah setelah rilis. Build tidak mengirim permintaan pengindeksan.
+
 ## Integrasi Google
 
 Folder privat `ATTACHMENTS_ID` berisi subfolder bulanan seperti `Desember 2026`. Waktu penerimaan di tab Pesan dan nama folder memakai waktu yang sama dalam zona Asia/Jakarta. Apps Script membuat folder jika belum ada saat menerima lampiran. Jika dua folder memiliki nama bulan yang sama atau folder dibagikan, penyimpanan dihentikan. Pertahankan satu folder privat per bulan dan zona waktu spreadsheet Asia/Jakarta.

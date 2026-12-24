@@ -3,33 +3,38 @@ import localFont from "next/font/local";
 import { PreferencesProvider } from "@/components/PreferencesProvider";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { profile } from "@/data/portfolio";
+import { description, siteName } from "@/lib/seo";
 import "./globals.css";
 const manrope = localFont({
   src: "../../node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2",
   weight: "200 800",
   display: "swap",
 });
-const title = "Pieter Alva Pradana | Frontend Developer & Web Designer";
-const description =
-  "Portofolio Pieter Alva Pradana, mahasiswa Rekayasa Perangkat Lunak di Surakarta. Jelajahi proyek web, aplikasi mobile, desain antarmuka, dan game 2D.";
+const title = `${siteName} | ${profile.profession}`;
+const portrait = { url: profile.photo, alt: profile.name };
 export const metadata: Metadata = {
-  metadataBase: new URL("https://pieter-portofolio.vercel.app"),
-  title: { default: title, template: "%s | Pieter Alva Pradana" },
+  metadataBase: new URL(profile.url),
+  title: { default: title, template: `%s | ${siteName}` },
   description,
+  authors: [{ name: profile.name, url: profile.url }],
+  robots: { index: true, follow: true, "max-image-preview": "large" },
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION },
   alternates: { canonical: "/" },
   openGraph: {
+    siteName,
     title,
     description,
     url: "/",
     locale: "id_ID",
     type: "website",
-    images: ["/images/pieter-profile.jpg"],
+    images: [portrait],
   },
   twitter: {
     card: "summary",
     title,
     description,
-    images: ["/images/pieter-profile.jpg"],
+    images: [portrait],
   },
 };
 export default function RootLayout({

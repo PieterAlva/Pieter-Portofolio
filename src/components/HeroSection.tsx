@@ -1,7 +1,7 @@
 "use client";
 import Image from "next/image";
 import { ArrowDownRight, Download, MapPin } from "lucide-react";
-import { contact } from "@/data/portfolio";
+import { contact, profile } from "@/data/portfolio";
 import { usePreferences } from "./PreferencesProvider";
 import { Socials } from "./BrandIcons";
 import { OrbitBackdrop } from "./OrbitBackdrop";
@@ -75,10 +75,10 @@ function Portrait() {
             </defs>
           </svg>
           <Image
-            src="/images/pieter-profile.jpg"
+            src={profile.photo}
             width={432}
             height={432}
-            alt="Pieter Alva Pradana"
+            alt={profile.name}
             preload
             unoptimized
           />

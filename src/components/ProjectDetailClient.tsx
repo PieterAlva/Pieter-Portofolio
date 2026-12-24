@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { Project } from "@/data/projects";
+import { profile } from "@/data/portfolio";
 import { usePreferences } from "./PreferencesProvider";
 import { ProjectPreview } from "./ProjectPreview";
 import { OrbitBackdrop } from "./OrbitBackdrop";
@@ -31,8 +32,12 @@ export function ProjectDetailClient({
     ],
     [en ? "Technology" : "Teknologi", p.stack.join(" · ")],
     [
-      en ? "My contribution" : "Kontribusi saya",
-      p.role + (p.collaboration ? " · " + p.collaboration[lang] : ""),
+      en ? "Contribution" : "Kontribusi",
+      <span key="contribution">
+        <Link className="contributor" href="/#bio-data">{profile.name}</Link>
+        {" · "}{p.role}
+        {p.collaboration && " · " + p.collaboration[lang]}
+      </span>,
     ],
   ] as const;
   return (

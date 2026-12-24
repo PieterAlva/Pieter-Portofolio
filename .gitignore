@@ -4,6 +4,7 @@ out/
 build/
 coverage/
 qa-results/
+/public/indexnow-*.txt
 .vercel/
 .env*
 !.env.example

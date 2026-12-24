@@ -1,6 +1,7 @@
 "use client";
 import { usePreferences } from "./PreferencesProvider";
 import { SectionArt } from "./SectionArt";
+import { profile } from "@/data/portfolio";
 export function BioSection() {
   const { en } = usePreferences();
   return (
@@ -14,6 +15,11 @@ export function BioSection() {
           <SectionArt scene="bio" />
         </div>
         <div className="bio">
+          <p>
+            {en
+              ? `I’m ${profile.name} (${profile.initials}), a frontend developer and web designer based in Surakarta, Indonesia.`
+              : `Saya ${profile.name} (${profile.initials}), frontend developer dan web designer di Surakarta, Indonesia.`}
+          </p>
           <p>
             {en
               ? "Before I wrote code, I learned to read mechanical drawings at SMK Katolik Santo Mikael Surakarta. I liked tracing how one part affected the next."
