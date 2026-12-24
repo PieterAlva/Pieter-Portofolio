@@ -975,8 +975,8 @@ figcaption svg {
 }
 @media (max-width: 499px) {
   .organizations li {
-    flex-direction: column-reverse;
-    align-items: flex-start;
+    flex-flow: column-reverse nowrap;
+    align-items: stretch;
     gap: 4px;
   }
   .organizations li div {
