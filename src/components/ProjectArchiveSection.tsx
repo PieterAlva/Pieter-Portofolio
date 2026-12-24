@@ -19,6 +19,7 @@ export function ProjectArchiveSection() {
             {en ? "Projects" : "Proyek"}
             <span>.</span>
           </h2>
+          <OrbitBackdrop />
           <div
             className="filters"
             aria-label={en ? "Project category" : "Kategori proyek"}
@@ -40,14 +41,12 @@ export function ProjectArchiveSection() {
             filter === "All" || filter === p.category ? (
               <article
                 key={p.slug}
-                className={p.featured ? "featured" : undefined}
                 onPointerMove={trackPointer}
                 onPointerLeave={resetPointer}
               >
                 <Link href={"/projects/" + p.slug} prefetch={false}>
                   <ProjectPreview project={p} />
                   <div className="project-info">
-                    {p.featured && <OrbitBackdrop />}
                     <small>
                       {p.category} · {p.year}
                     </small>
