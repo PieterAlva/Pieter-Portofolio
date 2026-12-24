@@ -4,6 +4,7 @@ import { ArrowDownRight, Download, MapPin } from "lucide-react";
 import { contact } from "@/data/portfolio";
 import { usePreferences } from "./PreferencesProvider";
 import { Socials } from "./BrandIcons";
+import { OrbitBackdrop } from "./OrbitBackdrop";
 import { resetPointer, trackPointer } from "./pointerMotion";
 
 function OrbitDecorations() {
@@ -147,49 +148,52 @@ export function HeroSection() {
   return (
     <section
       id="core-sys"
-      className="hero wrap"
+      className="hero"
       onPointerMove={trackPointer}
       onPointerLeave={resetPointer}
     >
-      <div className="introduction">
-        <p className="eyebrow">{en ? "Hi, I’m" : "Halo, saya"}</p>
-        <h1>
-          <span className="name-line">Pieter Alva</span>{" "}
-          <span className="name-line">
-            Pradana<span>.</span>
-            <svg aria-hidden viewBox="0 0 320 20" fill="none">
-              <path
-                d="M5 16 Q122 -4 315 10 Q172 7 79 17"
-                stroke="var(--accent)"
-                strokeWidth="4"
-                strokeLinecap="round"
-                pathLength="1"
-              />
-            </svg>
-          </span>
-        </h1>
-        <p className="profession">
-          Frontend Developer <span>&amp;</span> Web Designer
-        </p>
-      </div>
-      <Portrait />
-      <div className="hero-info">
-        <p className="summary">
-          {en
-            ? "I study Software Engineering at Universitas Pignatelli Triputra Surakarta. I enjoy designing interfaces and building web and mobile apps that make everyday tasks easier."
-            : "Saya mahasiswa Rekayasa Perangkat Lunak di Universitas Pignatelli Triputra Surakarta. Saya senang merancang antarmuka dan mengembangkan aplikasi web maupun mobile yang mudah digunakan dan membantu menyelesaikan kebutuhan sehari-hari."}
-        </p>
-        <div className="buttons">
-          <a className="btn" href="#project-archive">
-            {en ? "View projects" : "Lihat Proyek"}
-            <ArrowDownRight />
-          </a>
-          <a className="btn outline" href={contact.cvUrl} download>
-            {en ? "Download CV" : "Unduh CV"}
-            <Download />
-          </a>
+      <OrbitBackdrop />
+      <div className="wrap hero-layout">
+        <div className="introduction">
+          <p className="eyebrow">{en ? "Hi, I’m" : "Halo, saya"}</p>
+          <h1>
+            <span className="name-line">Pieter Alva</span>{" "}
+            <span className="name-line">
+              Pradana<span>.</span>
+              <svg aria-hidden viewBox="0 0 320 20" fill="none">
+                <path
+                  d="M5 16 Q122 -4 315 10 Q172 7 79 17"
+                  stroke="var(--accent)"
+                  strokeWidth="4"
+                  strokeLinecap="round"
+                  pathLength="1"
+                />
+              </svg>
+            </span>
+          </h1>
+          <p className="profession">
+            Frontend Developer <span>&amp;</span> Web Designer
+          </p>
         </div>
-        <Socials />
+        <Portrait />
+        <div className="hero-info">
+          <p className="summary">
+            {en
+              ? "I study Software Engineering at Universitas Pignatelli Triputra Surakarta. I enjoy designing interfaces and building web and mobile apps that make everyday tasks easier."
+              : "Saya mahasiswa Rekayasa Perangkat Lunak di Universitas Pignatelli Triputra Surakarta. Saya senang merancang antarmuka dan mengembangkan aplikasi web maupun mobile yang mudah digunakan dan membantu menyelesaikan kebutuhan sehari-hari."}
+          </p>
+          <div className="buttons">
+            <a className="btn" href="#project-archive">
+              {en ? "View projects" : "Lihat Proyek"}
+              <ArrowDownRight />
+            </a>
+            <a className="btn outline" href={contact.cvUrl} download>
+              {en ? "Download CV" : "Unduh CV"}
+              <Download />
+            </a>
+          </div>
+          <Socials />
+        </div>
       </div>
     </section>
   );

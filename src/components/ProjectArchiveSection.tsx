@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
-import { projects } from "@/data/projects";
+import { galleryProjects } from "@/data/projects";
+import { OrbitBackdrop } from "./OrbitBackdrop";
 import { usePreferences } from "./PreferencesProvider";
 import { ProjectPreview } from "./ProjectPreview";
 import { resetPointer, trackPointer } from "./pointerMotion";
@@ -35,33 +36,37 @@ export function ProjectArchiveSection() {
           </div>
         </div>
         <div className="gallery" key={filter}>
-          {projects.map((p) =>
+          {galleryProjects.map((p) =>
             filter === "All" || filter === p.category ? (
               <article
                 key={p.slug}
+                className={p.featured ? "featured" : undefined}
                 onPointerMove={trackPointer}
                 onPointerLeave={resetPointer}
               >
                 <Link href={"/projects/" + p.slug} prefetch={false}>
                   <ProjectPreview project={p} />
-                  <small>
-                    {p.category} · {p.year}
-                  </small>
-                  <h3>{p.title[lang]}</h3>
-                  <p>{p.description[lang]}</p>
-                  <div className="stack">
-                    {p.stack.map((tech) => (
-                      <span key={tech}>{tech}</span>
-                    ))}
+                  <div className="project-info">
+                    {p.featured && <OrbitBackdrop />}
+                    <small>
+                      {p.category} · {p.year}
+                    </small>
+                    <h3>{p.title[lang]}</h3>
+                    <p>{p.description[lang]}</p>
+                    <div className="stack">
+                      {p.stack.map((tech) => (
+                        <span key={tech}>{tech}</span>
+                      ))}
+                    </div>
+                    <div className="role">
+                      {p.role}
+                      {p.collaboration && " · " + p.collaboration[lang]}
+                    </div>
+                    <b>
+                      {en ? "View details" : "Lihat Detail"}{" "}
+                      <ArrowUpRight size={18} />
+                    </b>
                   </div>
-                  <div className="role">
-                    {p.role}
-                    {p.collaboration && " · " + p.collaboration[lang]}
-                  </div>
-                  <b>
-                    {en ? "View details" : "Lihat Detail"}{" "}
-                    <ArrowUpRight size={18} />
-                  </b>
                 </Link>
               </article>
             ) : null,

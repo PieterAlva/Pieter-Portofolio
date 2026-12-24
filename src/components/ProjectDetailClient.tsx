@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { Project } from "@/data/projects";
 import { usePreferences } from "./PreferencesProvider";
 import { ProjectPreview } from "./ProjectPreview";
+import { OrbitBackdrop } from "./OrbitBackdrop";
 type Adjacent = Pick<Project, "title" | "slug">;
 export function ProjectDetailClient({
   project: p,
@@ -41,6 +42,7 @@ export function ProjectDetailClient({
         {en ? "All projects" : "Daftar proyek"}
       </Link>
       <div className="lead">
+        <OrbitBackdrop />
         <small>
           {p.category} · {p.year}
         </small>

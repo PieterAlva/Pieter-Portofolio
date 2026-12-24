@@ -251,9 +251,71 @@ nav a {
 nav a[aria-current] {
   color: var(--accent);
 }
-.hero {
+.hero,
+.lead {
   position: relative;
   isolation: isolate;
+}
+.hero {
+  overflow: clip;
+}
+.orbit-field {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: -1;
+  pointer-events: none;
+  color: var(--accent);
+  background:
+    radial-gradient(ellipse 40% 58% at 68% 38%, #ffab1e18, transparent),
+    radial-gradient(ellipse 32% 55% at 100% 65%, #5887ff16, transparent);
+  mask-image: linear-gradient(90deg, #000d, #0003 14% 36%, black 54%, #000b);
+}
+.orbit-field svg {
+  position: absolute;
+  inset: 0 auto auto -5%;
+  width: 110%;
+  height: 100%;
+  animation: ribbon-drift 9s ease-in-out infinite alternate;
+}
+@keyframes ribbon-drift {
+  from { transform: translateY(-3%) rotate(-2deg); }
+  to { transform: translateY(6%) rotate(3deg); }
+}
+.orbit-trail {
+  animation: orbit-travel 6s linear -3.5s infinite reverse;
+}
+.orbit-trail:nth-child(3) {
+  animation-duration: 11s;
+  animation-delay: -8s;
+}
+.orbit-trail:nth-child(4) {
+  animation-duration: 9s;
+  animation-delay: -1s;
+}
+@keyframes orbit-travel {
+  from { stroke-dashoffset: 4; }
+  to { stroke-dashoffset: -96; }
+}
+.orbit-field i {
+  position: absolute;
+  width: clamp(7px, 1vw, 16px);
+  aspect-ratio: 1;
+  background: currentColor;
+  clip-path: polygon(50% 0, 59% 41%, 100% 50%, 59% 59%, 50% 100%, 41% 59%, 0 50%, 41% 41%);
+  animation: starlight 5.8s ease-in-out infinite;
+}
+.orbit-field i:nth-child(odd) {
+  width: 4px;
+  border-radius: 50%;
+  clip-path: none;
+  box-shadow: 0 0 10px currentColor;
+}
+.lead .orbit-field {
+  inset: 0 -4%;
+  mask-image: radial-gradient(ellipse 40% 60% at 60% 40%, #0009, transparent);
+}
+.hero-layout {
   display: grid;
   padding-block: 28px 52px;
   row-gap: 24px;
@@ -699,6 +761,22 @@ figcaption svg {
   margin-top: 44px;
   gap: 40px 32px;
 }
+.skills-heading {
+  display: flex;
+  align-items: center;
+  gap: 4%;
+}
+.skills-heading .orbit-field {
+  position: relative;
+  flex: 1;
+  height: clamp(60px, 7vw, 90px);
+  background: none;
+  mask-image: linear-gradient(90deg, transparent, #000c 25% 80%, transparent);
+}
+.skills-heading .orbit-field svg {
+  top: -10%;
+  height: 165%;
+}
 .skills > div {
   position: relative;
   border-top: 1px solid var(--line);
@@ -721,34 +799,61 @@ figcaption svg {
 }
 .skills ul {
   padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px 22px;
-  margin-top: 22px;
+  display: grid;
+  grid-template-columns: repeat(var(--items), 1fr);
+  gap: 22px 6px;
+  margin-top: 24px;
 }
 .skills li {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 9px;
+  gap: 12px;
   color: var(--muted);
-  font-size: 0.94rem;
-  font-weight: 550;
+  font-size: clamp(0.75rem, 1.06vw, 0.88rem);
+  font-weight: 650;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
   transition: color 0.18s;
 }
 .skills li:hover {
   color: var(--text);
 }
+.skill-logo {
+  --start: calc(var(--phase) + var(--delay) - 4s);
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: clamp(50px, 4.6vw, 62px);
+  aspect-ratio: 1;
+  color: color-mix(in srgb, var(--brand) 74%, var(--text));
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, currentColor 15%, transparent), transparent);
+  animation: logo-lift 4.2s ease-in-out var(--start) infinite;
+}
+.skill-logo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(transparent 28%, currentColor 49%, transparent 50% 78%, currentColor 99%, transparent);
+  mask-image: radial-gradient(closest-side, transparent 91%, black 94% 96%, transparent 99%);
+  animation: logo-orbit 4.2s ease-in-out var(--start) infinite;
+}
+@keyframes logo-orbit {
+  0% { opacity: 0.12; transform: rotate(-120deg); }
+  38% { opacity: 0.85; }
+  75%, 100% { opacity: 0.12; transform: rotate(240deg); }
+}
 .skills svg {
-  width: 27px;
-  height: 27px;
-  color: color-mix(in srgb, var(--brand) 82%, var(--text));
-  animation: logo-lift 6s ease-in-out calc(var(--phase) + var(--delay)) infinite;
+  width: 56%;
+  height: 56%;
+  transition: scale 0.25s;
 }
 .skills svg.diagram {
-  width: 34px;
-  height: 34px;
-  flex: none;
-  animation: none;
+  width: 72%;
+  height: 72%;
 }
 .diagram .spindle {
   animation: turning 1.4s ease-in-out infinite alternate;
@@ -773,17 +878,13 @@ figcaption svg {
   80% { stroke-dashoffset: 0.8; }
 }
 .skills li:hover svg {
-  scale: 1.14;
-  transition: scale 0.2s;
+  scale: 1.12;
 }
 @keyframes logo-lift {
-  0%, 36%, 100% {
-    transform: none;
-  }
-  16% {
-    transform: translateY(-6px) scale(1.12);
-    filter: drop-shadow(0 5px 6px color-mix(in srgb, currentColor 35%, transparent));
-  }
+  0%, 100% { transform: translateY(2px) rotate(0); }
+  25% { transform: translateY(-3px) rotate(-4deg); }
+  42% { transform: translateY(-7px) scale(1.08); }
+  65% { transform: translateY(-2px) rotate(3deg); }
 }
 @keyframes orbit {
   to {
@@ -891,6 +992,11 @@ figcaption svg {
 .gallery {
   gap: 28px;
 }
+.gallery article:only-child {
+  grid-column: 1 / -1;
+  width: min(100%, 580px);
+  justify-self: center;
+}
 .gallery article {
   animation: appear 0.42s ease-out both;
 }
@@ -929,8 +1035,23 @@ small {
   font-size: 0.86rem;
   font-weight: 700;
 }
-.gallery a > :not(.cover) {
+.project-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   margin-inline: 8px;
+}
+.featured a {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+}
+.featured .project-info {
+  position: relative;
+  isolation: isolate;
+}
+.featured .orbit-field {
+  inset: 0 -12px auto;
+  height: 125px;
+  mask-image: linear-gradient(90deg, transparent 10%, #0004 48%, black 85%, transparent);
 }
 .gallery a:is(:hover, :focus-visible) {
   border-color: var(--accent);
@@ -994,6 +1115,7 @@ small {
   margin-top: 12px;
 }
 .gallery b {
+  align-self: flex-start;
   font-size: 0.93rem;
   gap: 8px;
   margin-top: 16px;
@@ -1297,6 +1419,17 @@ footer a,
   animation: appear 0.4s ease-out;
 }
 @media (max-width: 759px) {
+  .hero .orbit-field {
+    bottom: 22%;
+    mask-image: linear-gradient(90deg, black, #0002 28% 72%, black);
+    background: radial-gradient(closest-side at 50% 58%, #ffab1e30, transparent);
+  }
+  .hero .orbit-field svg {
+    height: 82%;
+  }
+  .hero::before {
+    mask-image: radial-gradient(ellipse 70% 40% at 50% 46%, black, transparent);
+  }
   .hero-info {
     display: flex;
     flex-direction: column;
@@ -1336,8 +1469,24 @@ footer a,
     font-size: 0.79rem;
   }
 }
+@media (max-width: 659px) {
+  .skills ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    column-gap: 0;
+  }
+  .skills li {
+    width: calc(100% / var(--items));
+  }
+  .skills > div:first-child li {
+    width: 25%;
+  }
+  .skills > div:nth-child(6) li {
+    width: 33.333%;
+  }
+}
 @media (min-width: 660px) {
-  .skills,
   .gallery {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1353,8 +1502,46 @@ footer a,
     grid-column: 1/-1;
   }
 }
+@media (min-width: 660px) and (max-width: 1099px) {
+  .skills {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    column-gap: 20px;
+  }
+  .skills > div {
+    grid-column: span 4;
+  }
+  .skills > div:first-child,
+  .skills > div:nth-child(6) {
+    grid-column: 1 / -1;
+  }
+  .skills > div:nth-last-child(-n+3) {
+    grid-column: span var(--items);
+  }
+}
+@media (min-width: 660px) and (max-width: 999px) {
+  .gallery article:nth-child(odd):last-child {
+    grid-column: 1 / -1;
+    width: min(100%, 580px);
+    justify-self: center;
+  }
+}
+@media (min-width: 1100px) {
+  .skills {
+    grid-template-columns: repeat(14, minmax(0, 1fr));
+    gap: 44px 24px;
+  }
+  .skills > div {
+    grid-column: span var(--items);
+  }
+  .skills > div:nth-child(6) {
+    grid-column: span 7;
+  }
+  .skills > div:nth-last-child(-n+3) {
+    grid-column: span calc(var(--items) + 2);
+  }
+}
 @media (min-width: 760px) {
-  .hero {
+  .hero-layout {
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
     column-gap: 5%;
     row-gap: 20px;
@@ -1417,7 +1604,7 @@ footer a,
   }
 }
 @media (min-width: 760px) and (max-height: 820px) {
-  .hero {
+  .hero-layout {
     padding-block: 40px;
   }
   .hero h1 {
@@ -1458,13 +1645,34 @@ footer a,
     height: 2px;
     background: currentColor;
   }
-  .skills,
   .gallery {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
-
-  .skills {
-    gap: 56px 48px;
+  .gallery article {
+    grid-column: span 2;
+  }
+  .gallery .featured {
+    grid-column: 1 / -1;
+  }
+  .featured a {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    align-items: center;
+    gap: clamp(24px, 3vw, 44px);
+    padding: 16px;
+  }
+  .featured .project-info {
+    margin: 0 16px 0 0;
+    padding-block: 12px;
+  }
+  .featured small {
+    margin-top: 0;
+  }
+  .featured h3 {
+    font-size: clamp(1.65rem, 2.4vw, 2.1rem);
+  }
+  .gallery:has(> .featured):has(> :last-child:nth-child(3n)) > :nth-last-child(-n + 2) {
+    grid-column: span 3;
   }
   .buttons .btn {
     min-height: 54px;

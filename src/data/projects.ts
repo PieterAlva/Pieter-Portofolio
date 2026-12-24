@@ -1,5 +1,49 @@
 export const projects = [
   {
+    slug: "reservasi-parkir-mall",
+    featured: true,
+    title: {
+      id: "Reservasi Parkir Mobil Mall",
+      en: "Mall Parking Reservations",
+    },
+    file: "reservasi-parkir-cover.webp",
+    category: "Website",
+    year: "2025",
+    role: "Web Developer",
+    collaboration: null,
+    stack: ["PHP", "MySQL", "Bootstrap", "JavaScript"],
+    description: {
+      id: "Sebelum berangkat ke mal, pengunjung bisa memilih mobil yang terdaftar, menentukan waktu kedatangan, dan memesan parkir Ekonomi, Eksekutif, atau VIP.",
+      en: "Before heading to the mall, visitors can select a registered car, set an arrival time and book Economy, Executive or VIP parking.",
+    },
+    problem: {
+      id: "Jam kedatangan pengunjung bisa berbeda dari jadwal reservasi. Petugas perlu mencocokkan mobil yang datang dengan pesanan dan menghitung biaya sesuai lama parkir.",
+      en: "Drivers can arrive at a different time than they booked. Staff need to match each car to its reservation and charge for the time it actually spent in the garage.",
+    },
+    goal: {
+      id: "Memudahkan pengunjung memesan parkir lebih awal dan membantu petugas menghitung tarif berdasarkan waktu masuk dan keluar.",
+      en: "Let visitors reserve parking in advance and help staff calculate fees from actual entry and exit times.",
+    },
+    solution: {
+      id: "Situs ini menghubungkan reservasi dengan nomor polisi mobil. Saat mobil tiba, petugas mencatat jam kedatangan. Ketika mobil keluar, sistem menghitung biaya berdasarkan durasi dan tipe parkir yang dipilih.",
+      en: "The website links each reservation to a license plate. Staff record the arrival time at check-in. At checkout, the system calculates the fee using the length of stay and the selected parking tier.",
+    },
+    features: {
+      id: [
+        "Pemesanan berdasarkan kendaraan, tanggal, jam, dan tipe parkir",
+        "Pemeriksaan jadwal yang bentrok untuk mobil yang sama",
+        "Pencatatan waktu kedatangan dan perhitungan biaya per jam",
+        "Riwayat transaksi dengan pilihan pembayaran tunai atau dompet digital",
+      ],
+      en: [
+        "Booking by vehicle, date, time and parking tier",
+        "Schedule conflict checks for the same car",
+        "Arrival logging and hourly fee calculation",
+        "Transaction history with cash and digital wallet payment options",
+      ],
+    },
+  },
+  {
     slug: "web-bengkel-motor",
     title: {
       id: "Sistem Informasi Bengkel Motor",
@@ -399,3 +443,9 @@ export const projects = [
   },
 ].sort((a, b) => b.year.localeCompare(a.year));
 export type Project = (typeof projects)[number];
+
+// Keep previous/next navigation chronological while pinning the featured work.
+export const galleryProjects = [
+  ...projects.filter((project) => project.featured),
+  ...projects.filter((project) => !project.featured),
+];

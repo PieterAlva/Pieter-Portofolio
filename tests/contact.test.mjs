@@ -263,8 +263,8 @@ test("attachments use private Indonesian month folders at the WIB year boundary"
   root.createFolder("Januari 2027");
   assert.throws(() => context.attachmentFolder_(root, after), /duplicate/);
 });
-test("nine unique projects include both languages", () => {
-  assert.equal(new Set(projects.map((p) => p.slug)).size, 9);
+test("projects have unique slugs and include both languages", () => {
+  assert.equal(new Set(projects.map((p) => p.slug)).size, projects.length);
   for (const p of projects)
     assert.equal(
       readFileSync("public/images/projects/" + p.file).toString("ascii", 8, 12),

@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import sharp from "sharp";
-import { projects } from "../src/data/projects.ts";
+import { galleryProjects, projects } from "../src/data/projects.ts";
 import { organizations, school } from "../src/data/experience.ts";
 
 test("the portfolio uses current project names, dates and original widescreen covers", async () => {
   const files = new Set(projects.map((p) => p.file));
-  assert.equal(files.size, 9);
+  assert.equal(files.size, 10);
+  assert.equal(files.size, projects.length);
   for (const file of files) {
     const image = await sharp("public/images/projects/" + file).metadata();
     assert.equal(image.width, 1280);
@@ -44,4 +45,18 @@ test("SMP admissions and the 2025 projects have the correct dates", () => {
   assert.equal(admissions.year, "2026");
   assert.equal(bySlug.get("website-prodi-rpl").year, "2025");
   assert.equal(bySlug.get("check-gizi").year, "2025");
+  assert.ok(projects.every((project, i) => !i || project.year <= projects[i - 1].year));
+});
+
+test("the 2025 mall parking website has its own bilingual page and cover", () => {
+  const parking = projects.find((p) => p.slug === "reservasi-parkir-mall");
+  assert.ok(parking);
+  assert.equal(parking.year, "2025");
+  assert.equal(parking.category, "Website");
+  assert.equal(parking.title.id, "Reservasi Parkir Mobil Mall");
+  assert.match(parking.title.en, /Mall Parking/);
+  assert.equal(parking.file, "reservasi-parkir-cover.webp");
+  assert.equal(galleryProjects[0], parking);
+  assert.equal(galleryProjects.length, projects.length);
+  assert.deepEqual(new Set(galleryProjects), new Set(projects));
 });

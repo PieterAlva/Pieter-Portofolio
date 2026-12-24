@@ -28,8 +28,11 @@ import {
   Lathe, Mill, Cnc, SolidModel, Toolpath, FirstAngle, ThirdAngle,
 } from "./EngineeringIcons";
 import { Localized } from "./Localized";
+import { OrbitBackdrop } from "./OrbitBackdrop";
 
 import type { CSSProperties } from "react";
+
+const monochrome = new Set(["000000", siGithub.hex, siUnity.hex]);
 
 const groups = [
   [
@@ -108,13 +111,22 @@ const groups = [
 export function TechStackSection() {
   return (
     <section className="wrap section" id="tech-stack">
-      <h2>
-        <Localized id="Keahlian" en="Skills" />
-        <span>.</span>
-      </h2>
+      <div className="skills-heading">
+        <h2>
+          <Localized id="Keahlian" en="Skills" />
+          <span>.</span>
+        </h2>
+        <OrbitBackdrop />
+      </div>
       <div className="skills" id="technology-groups">
         {groups.map(([id, en, items], groupIndex) => (
-          <div key={id} style={{ "--phase": (groupIndex * 0.85 - 6) + "s" } as CSSProperties}>
+          <div
+            key={id}
+            style={{
+              "--phase": -groupIndex * 0.83 + "s",
+              "--items": items.length,
+            } as CSSProperties}
+          >
             <h3>
               <Localized id={id} en={en} />
             </h3>
@@ -124,21 +136,23 @@ export function TechStackSection() {
                   key={item.title}
                   style={
                     {
-                      "--delay": index * 0.24 + "s",
+                      "--delay": index * 0.42 + "s",
                       "--brand":
-                        "hex" in item && item.hex !== "000000"
+                        "hex" in item && !monochrome.has(item.hex)
                           ? "#" + item.hex
-                          : "currentColor",
+                          : "var(--text)",
                     } as CSSProperties
                   }
                 >
-                  {"Icon" in item ? (
-                    <item.Icon />
-                  ) : (
-                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-                      <path d={item.path} />
-                    </svg>
-                  )}
+                  <span className="skill-logo" aria-hidden="true">
+                    {"Icon" in item ? (
+                      <item.Icon />
+                    ) : (
+                      <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d={item.path} />
+                      </svg>
+                    )}
+                  </span>
                   {"en" in item ? (
                     <Localized id={item.title} en={item.en} />
                   ) : (
