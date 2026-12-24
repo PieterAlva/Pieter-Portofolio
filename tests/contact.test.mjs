@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import { validate, requiredAttachments, maxBytes, chunkBytes } from "../src/lib/validation.ts";
 import { prepare, splitBatch } from "../src/lib/attachment.ts";
+import { contact } from "../src/data/portfolio.ts";
 import { projects } from "../src/data/projects.ts";
 test("validates, trims and rejects ambiguous inputs", () => {
   const data = new FormData();
@@ -115,7 +116,7 @@ test("accepts JPG, PNG and WebP, preserves formats and removes metadata", async 
   }
 });
 test("preserves PDF bytes and rejects forged or truncated documents", async () => {
-  const bytes = readFileSync("public/Pieter Alva Pradana-CV Revisi.pdf");
+  const bytes = readFileSync("public" + decodeURIComponent(contact.cvUrl));
   const pdf = (b) => new File([b], "doc.pdf", {type:"application/pdf"});
   const output = await prepare(pdf(bytes));
   assert.equal(output.extension, "pdf");
@@ -125,7 +126,7 @@ test("preserves PDF bytes and rejects forged or truncated documents", async () =
 });
 test("15 MiB PDF is accepted and an extra byte is rejected", async () => {
   assert.equal(maxBytes, 15 * 1024 * 1024);
-  const source = readFileSync("public/Pieter Alva Pradana-CV Revisi.pdf");
+  const source = readFileSync("public" + decodeURIComponent(contact.cvUrl));
   const end = source.lastIndexOf("startxref");
   const file = new File([source.subarray(0, end), Buffer.alloc(maxBytes - source.length, 32),
     source.subarray(end)], "boundary.pdf", {type: "application/pdf"});

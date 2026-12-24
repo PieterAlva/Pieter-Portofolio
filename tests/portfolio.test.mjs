@@ -35,3 +35,13 @@ test("eight campus and school roles and both study periods are dated", () => {
     ["September 2024 – Sekarang", "Juli 2021 – Mei 2024"],
   );
 });
+
+test("SMP admissions and the 2025 projects have the correct dates", () => {
+  const bySlug = new Map(projects.map((project) => [project.slug, project]));
+  const admissions = bySlug.get("ppdb-siswa");
+  assert.match(admissions.title.id, /SMP/);
+  assert.match(admissions.title.en, /Junior High School/);
+  assert.equal(admissions.year, "2026");
+  assert.equal(bySlug.get("website-prodi-rpl").year, "2025");
+  assert.equal(bySlug.get("check-gizi").year, "2025");
+});

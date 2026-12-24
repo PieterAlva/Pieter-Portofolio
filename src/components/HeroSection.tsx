@@ -4,8 +4,9 @@ import { ArrowDownRight, Download, MapPin } from "lucide-react";
 import { contact } from "@/data/portfolio";
 import { usePreferences } from "./PreferencesProvider";
 import { Socials } from "./BrandIcons";
+import { resetPointer, trackPointer } from "./pointerMotion";
 
-function Portrait() {
+function Portrait({ children }: { children: React.ReactNode }) {
   return (
     <figure className="profile">
       <div className="frame">
@@ -97,6 +98,7 @@ function Portrait() {
           <path d="M32 0C35 24 40 29 64 32 40 35 35 40 32 64 29 40 24 35 0 32 24 29 29 24 32 0" />
         </svg>
       </div>
+      {children}
       <figcaption>
         <MapPin size={17} />
         Surakarta, Indonesia
@@ -104,22 +106,37 @@ function Portrait() {
     </figure>
   );
 }
-export function HeroSection() {
+export function HeroSection({ children }: { children: React.ReactNode }) {
   const { en } = usePreferences();
   return (
-    <section id="core-sys" className="hero wrap">
+    <section
+      id="core-sys"
+      className="hero wrap"
+      onPointerMove={trackPointer}
+      onPointerLeave={resetPointer}
+    >
       <div className="introduction">
         <p className="eyebrow">{en ? "Hi, I’m" : "Halo, saya"}</p>
         <h1>
-          Pieter Alva
-          <br />
-          Pradana<span>.</span>
+          <span className="name-line">Pieter Alva</span>{" "}
+          <span className="name-line">
+            Pradana<span>.</span>
+            <svg aria-hidden viewBox="0 0 320 20" fill="none">
+              <path
+                d="M5 16 Q122 -4 315 10 Q172 7 79 17"
+                stroke="var(--accent)"
+                strokeWidth="4"
+                strokeLinecap="round"
+                pathLength="1"
+              />
+            </svg>
+          </span>
         </h1>
         <p className="profession">
           Frontend Developer <span>&amp;</span> Web Designer
         </p>
       </div>
-      <Portrait />
+      <Portrait>{children}</Portrait>
       <div className="hero-info">
         <p className="summary">
           {en

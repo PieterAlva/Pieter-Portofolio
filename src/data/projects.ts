@@ -88,18 +88,18 @@ export const projects = [
   {
     slug: "ppdb-siswa",
     title: {
-      id: "Website PPDB Siswa",
-      en: "Student Admissions Portal",
+      id: "Website PPDB Siswa SMP",
+      en: "Junior High School Admissions Portal",
     },
     file: "ppdb-siswa-cover.webp",
     category: "Website",
-    year: "2025",
+    year: "2026",
     role: "Full-Stack Web Developer",
     collaboration: null,
     stack: ["Next.js", "TypeScript", "Tailwind CSS", "MySQL", "REST API"],
     description: {
-      en: "End-to-end online student admission portal (PPDB) featuring multi-step registration, document verification, and real-time quota monitoring.",
-      id: "Portal Penerimaan Peserta Didik Baru (PPDB) online dengan alur pendaftaran bertahap, verifikasi dokumen, dan pemantauan kuota secara real-time.",
+      en: "Online junior high school admissions portal (PPDB) featuring multi-step registration, document verification, and real-time quota monitoring.",
+      id: "Portal Penerimaan Peserta Didik Baru (PPDB) SMP secara daring dengan alur pendaftaran bertahap, verifikasi dokumen, dan pemantauan kuota secara real-time.",
     },
     problem: {
       id: "Pendaftar harus datang dan mengantre untuk menyerahkan berkas serta memeriksa hasil seleksi.",
@@ -110,20 +110,20 @@ export const projects = [
       en: "Let students follow the entire admissions process from home.",
     },
     solution: {
-      en: "PPDB Siswa streamlines the annual new-student enrollment process by enabling prospective students to register online, upload required academic documents, and track their verification status without long on-site queues.",
-      id: "PPDB Siswa menyederhanakan proses pendaftaran siswa baru setiap tahun dengan memungkinkan calon siswa mendaftar secara online, mengunggah dokumen persyaratan, dan memantau status verifikasi tanpa antrean fisik.",
+      en: "The junior high school portal streamlines the annual new-student enrollment process by enabling prospective students to register online, upload required academic documents, and track their verification status without long on-site queues.",
+      id: "PPDB SMP menyederhanakan proses pendaftaran siswa baru setiap tahun dengan memungkinkan calon siswa mendaftar secara online, mengunggah dokumen persyaratan, dan memantau status verifikasi tanpa antrean fisik.",
     },
     features: {
       en: [
-        "Guided 3-step registration flow with NISN and track selection.",
+        "Guided 3-step registration flow with NISN validation.",
         "Admin verification panel for validating uploaded transcripts and certificates.",
-        "Live admission quota counter per study program.",
+        "Live admission quota counter.",
         "Printable registration proof and automated acceptance status updates.",
       ],
       id: [
-        "Alur pendaftaran 3 tahap dengan validasi NISN dan pilihan jurusan.",
+        "Alur pendaftaran 3 tahap dengan validasi NISN.",
         "Panel verifikasi panitia untuk memeriksa dokumen rapor dan sertifikat.",
-        "Penghitung kuota penerimaan secara langsung per program studi.",
+        "Penghitung kuota penerimaan secara langsung.",
         "Bukti pendaftaran siap cetak dan pembaruan status kelulusan otomatis.",
       ],
     },
@@ -136,7 +136,7 @@ export const projects = [
     },
     file: "prodi-rpl-cover.webp",
     category: "Website",
-    year: "2026",
+    year: "2025",
     role: "Frontend & UI Engineer",
     collaboration: null,
     stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Motion"],
@@ -316,7 +316,7 @@ export const projects = [
     },
     file: "check-gizi-cover.webp",
     category: "Mobile",
-    year: "2026",
+    year: "2025",
     role: "Mobile Developer & Designer",
     collaboration: null,
     stack: ["Flutter", "Dart", "SQLite", "Material UI", "Figma"],
@@ -397,5 +397,5 @@ export const projects = [
       ],
     },
   },
-];
+].sort((a, b) => b.year.localeCompare(a.year));
 export type Project = (typeof projects)[number];

@@ -5,10 +5,19 @@ import { TechStackSection } from "@/components/TechStackSection";
 import { ProjectArchiveSection } from "@/components/ProjectArchiveSection";
 import { EducationTimelineSection } from "@/components/EducationTimelineSection";
 import { CommsSection } from "@/components/CommsSection";
+import { siReact, siFlutter } from "simple-icons";
 export default function Home() {
   return (
     <main id="main">
-      <HeroSection />
+      <HeroSection>
+        {[siReact, siFlutter].map((icon) => (
+          <div key={icon.slug} className={"badge " + icon.slug} aria-hidden>
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d={icon.path} />
+            </svg>
+          </div>
+        ))}
+      </HeroSection>
       <BioSection />
       <TechStackSection />
       <ProjectArchiveSection />

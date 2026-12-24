@@ -5,6 +5,7 @@ import { ArrowUpRight } from "lucide-react";
 import { projects } from "@/data/projects";
 import { usePreferences } from "./PreferencesProvider";
 import { ProjectPreview } from "./ProjectPreview";
+import { resetPointer, trackPointer } from "./pointerMotion";
 export function ProjectArchiveSection() {
   const { en } = usePreferences();
   const lang = en ? "en" : "id";
@@ -36,7 +37,11 @@ export function ProjectArchiveSection() {
         <div className="gallery" key={filter}>
           {projects.map((p) =>
             filter === "All" || filter === p.category ? (
-              <article key={p.slug}>
+              <article
+                key={p.slug}
+                onPointerMove={trackPointer}
+                onPointerLeave={resetPointer}
+              >
                 <Link href={"/projects/" + p.slug} prefetch={false}>
                   <ProjectPreview project={p} />
                   <small>
@@ -44,7 +49,11 @@ export function ProjectArchiveSection() {
                   </small>
                   <h3>{p.title[lang]}</h3>
                   <p>{p.description[lang]}</p>
-                  <div className="stack">{p.stack.join(" · ")}</div>
+                  <div className="stack">
+                    {p.stack.map((tech) => (
+                      <span key={tech}>{tech}</span>
+                    ))}
+                  </div>
                   <div className="role">
                     {p.role}
                     {p.collaboration && " · " + p.collaboration[lang]}
