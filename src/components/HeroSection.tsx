@@ -6,7 +6,55 @@ import { usePreferences } from "./PreferencesProvider";
 import { Socials } from "./BrandIcons";
 import { resetPointer, trackPointer } from "./pointerMotion";
 
-function Portrait({ children }: { children: React.ReactNode }) {
+function OrbitDecorations() {
+  return (
+    <div className="sky" aria-hidden>
+      <svg className="planet" viewBox="0 0 120 96" fill="none">
+        <defs>
+          <radialGradient id="sunlit" cx="29%" cy="22%" r="78%">
+            <stop stopColor="#fff7ce" />
+            <stop offset=".48" stopColor="#ffc250" />
+            <stop offset=".82" stopColor="#ef810e" />
+            <stop offset="1" stopColor="#a9440b" />
+          </radialGradient>
+        </defs>
+        <g transform="rotate(-26 60 48)">
+          <ellipse
+            cx="60"
+            cy="48"
+            rx="54"
+            ry="11"
+            stroke="var(--accent)"
+            strokeWidth="4"
+          />
+          <circle cx="60" cy="48" r="32" fill="url(#sunlit)" />
+          <path
+            d="M28 48Q60 58 92 48L90 60Q60 72 30 60Z"
+            fill="#9c3800"
+            opacity=".38"
+          />
+          <path d="M6 48a54 11 0 0 0 108 0" stroke="#ffce68" strokeWidth="5" />
+          <path d="M10 49Q35 64 92 56" stroke="#fff4c7" strokeWidth="2" />
+        </g>
+      </svg>
+      <svg className="comet" viewBox="0 0 140 140" fill="currentColor">
+        <path d="M136 4Q114 76 42 115L32 104Q102 78 136 4Z" />
+        <path
+          d="M139 47Q117 95 62 121Q117 86 139 47ZM102 29Q84 71 31 88Q79 64 102 29Z"
+          opacity=".65"
+        />
+        <path
+          d="m31 77 9 19 22 3-16 15 4 21-19-10-19 10 4-21L1 99l21-3Z"
+          stroke="var(--bg)"
+          strokeWidth="4"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </div>
+  );
+}
+
+function Portrait() {
   return (
     <figure className="profile">
       <div className="frame">
@@ -61,20 +109,8 @@ function Portrait({ children }: { children: React.ReactNode }) {
               strokeDasharray="66 114"
               strokeDashoffset="54"
             />
-            <circle
-              cx="452"
-              cy="230"
-              r="6"
-              fill="var(--accent)"
-              stroke="var(--bg)"
-            />
-            <circle
-              cx="8"
-              cy="230"
-              r="6"
-              fill="var(--accent)"
-              stroke="var(--bg)"
-            />
+            <circle className="orbit-light" cx="452" cy="230" r="5" />
+            <circle className="orbit-light" cx="8" cy="230" r="5" />
           </g>
         </svg>
         <svg
@@ -98,7 +134,7 @@ function Portrait({ children }: { children: React.ReactNode }) {
           <path d="M32 0C35 24 40 29 64 32 40 35 35 40 32 64 29 40 24 35 0 32 24 29 29 24 32 0" />
         </svg>
       </div>
-      {children}
+      <OrbitDecorations />
       <figcaption>
         <MapPin size={17} />
         Surakarta, Indonesia
@@ -106,7 +142,7 @@ function Portrait({ children }: { children: React.ReactNode }) {
     </figure>
   );
 }
-export function HeroSection({ children }: { children: React.ReactNode }) {
+export function HeroSection() {
   const { en } = usePreferences();
   return (
     <section
@@ -136,7 +172,7 @@ export function HeroSection({ children }: { children: React.ReactNode }) {
           Frontend Developer <span>&amp;</span> Web Designer
         </p>
       </div>
-      <Portrait>{children}</Portrait>
+      <Portrait />
       <div className="hero-info">
         <p className="summary">
           {en
