@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/api/chat": [
       "./node_modules/@node-llama-cpp/linux-x64/**/*",
+      "./node_modules/node-llama-cpp/llama/*.json",
       "./node_modules/node-llama-cpp/dist/**/*.js",
       "./node_modules/node-llama-cpp/dist/**/*.json",
     ],
@@ -13,7 +14,7 @@ const nextConfig: NextConfig = {
     "/api/chat": [
       "./node_modules/@node-llama-cpp/*-cuda*/**/*",
       "./node_modules/@node-llama-cpp/*-vulkan/**/*",
-      "./node_modules/node-llama-cpp/llama/**/*",
+      "./node_modules/node-llama-cpp/llama/gitRelease.bundle",
     ],
   },
   async redirects() {
