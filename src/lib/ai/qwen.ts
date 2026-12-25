@@ -61,18 +61,37 @@ async function modelPath() {
 }
 
 async function load() {
-  const runtime = await import("node-llama-cpp");
-  const llama = await runtime.getLlama({
-    gpu: false,
-    build: "never",
-    progressLogs: false,
-    skipDownload: true,
-  });
-  const model = await llama.loadModel({
-    modelPath: await modelPath(),
-    gpuLayers: 0,
-  });
-  return { runtime, model };
+  let phase = "module";
+  try {
+    const runtime = await import("node-llama-cpp");
+    phase = "runtime";
+    const llama = await runtime.getLlama({
+      gpu: false,
+      build: "never",
+      progressLogs: false,
+      skipDownload: true,
+    });
+    phase = "weights";
+    const modelPathname = await modelPath();
+    phase = "model";
+    const model = await llama.loadModel({
+      modelPath: modelPathname,
+      gpuLayers: 0,
+    });
+    return { runtime, model };
+  } catch (error) {
+    // Only initialization errors, before user input is processed.
+    const message = error instanceof Error ? error.message : "unknown";
+    console.error(
+      "Qwen init",
+      phase,
+      message
+        .replace(/https?:\/\/\S+/g, "[URL]")
+        .replace(/[\w-]{42,}/g, "...")
+        .slice(0, 280),
+    );
+    throw error;
+  }
 }
 
 let loaded: ReturnType<typeof load> | undefined;

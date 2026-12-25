@@ -3,7 +3,11 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   serverExternalPackages: ["node-llama-cpp"],
   outputFileTracingIncludes: {
-    "/api/chat": ["./node_modules/@node-llama-cpp/linux-x64/**/*"],
+    "/api/chat": [
+      "./node_modules/@node-llama-cpp/linux-x64/**/*",
+      "./node_modules/node-llama-cpp/dist/**/*.js",
+      "./node_modules/node-llama-cpp/dist/**/*.json",
+    ],
   },
   outputFileTracingExcludes: {
     "/api/chat": [
