@@ -11,6 +11,14 @@ Gunakan Node.js 26 sesuai konfigurasi production. Jalankan `npm ci`, kemudian `n
 - Sampul mengikuti nama berkas pada properti `file`. Hanya slug terdaftar yang dapat meminta sampul. Saat Drive mati, halaman menampilkan salinan WebP lokal di `public/images/projects`. Aset yang dimasukkan ke folder sampul dan cocok dengan nama tersebut dapat dilihat pengunjung.
 - Kode formulir ada di `CommsSection.tsx`, validasi di `src/lib`, dan endpoint di `src/app/api`.
 
+## Pieter AI Agent
+
+Widget dan `/ai` berbagi riwayat lokal (hingga 20 percakapan, 30 pasang pesan per percakapan). Tanpa konfigurasi, pencarian portofolio berjalan di browser. Pengunjung dapat menghapus riwayat di `/ai`.
+
+Untuk mengaktifkan jawaban AI, gunakan variabel di `.env.example` pada `.env.local` atau Vercel. Pilih `AI_PROVIDER=openai`, isi `AI_MODEL` dengan model yang mendukung streaming Responses API, lalu isi `AI_API_KEY` dan setel `AI_ENABLED=true`. Produksi juga memerlukan `UPSTASH_REDIS_REST_URL` dan `UPSTASH_REDIS_REST_TOKEN` dengan akses tulis. Build dan deploy ulang sesudah konfigurasi berubah.
+
+Secara bawaan, batasnya 6 permintaan per menit per IP di Vercel, 100 permintaan per hari UTC untuk seluruh situs, dan 900 token keluaran per jawaban. Permintaan dihitung sebelum dikirim ke penyedia. Atur dua batas terakhir lewat `AI_DAILY_REQUEST_LIMIT` dan `AI_MAX_OUTPUT_TOKENS`. Hanya `next dev` yang boleh memakai penghitung lokal tanpa Redis.
+
 ## Pencarian dan profil publik
 
 Identitas dan alamat resmi ada di `src/data/portfolio.ts`. Halaman profil, data terstruktur di setiap studi kasus, dan [peta situs](https://pieter-portofolio.vercel.app/sitemap.xml) memakai daftar proyek yang sama. Periksa kembali pendidikan di `src/lib/seo.ts` saat memperbarui riwayat sekolah.

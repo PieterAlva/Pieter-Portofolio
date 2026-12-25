@@ -19,7 +19,7 @@ function Sap() {
   );
 }
 
-const certificates = [
+export const certificates = [
   ["Mesin Frais (Milling)", "Milling Machine Operation", Mill, "#56AEFF"],
   ["Mastercam", "Mastercam", Toolpath, "#ffab32"],
   ["UI/UX", "UI/UX", PanelsTopLeft, "#ed89bb"],

@@ -34,7 +34,7 @@ import type { CSSProperties } from "react";
 
 const monochrome = new Set(["000000", siGithub.hex, siUnity.hex]);
 
-const groups = [
+export const groups = [
   [
     "Frontend",
     "Frontend",

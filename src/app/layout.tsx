@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { PreferencesProvider } from "@/components/PreferencesProvider";
-import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
+import { SiteShell } from "@/components/ai/SiteShell";
+import { agentSettings } from "@/lib/ai/settings";
 import { profile } from "@/data/portfolio";
 import { description, siteName } from "@/lib/seo";
 import "./globals.css";
@@ -11,7 +11,7 @@ const manrope = localFont({
   weight: "200 800",
   display: "swap",
 });
-const title = `${siteName} | ${profile.profession}`;
+const title = `Portofolio ${profile.name} | ${profile.profession}`;
 const portrait = { url: profile.photo, alt: profile.name };
 export const metadata: Metadata = {
   metadataBase: new URL(profile.url),
@@ -53,9 +53,7 @@ export default function RootLayout({
       </head>
       <body className={manrope.className}>
         <PreferencesProvider>
-          <Navbar />
-          {children}
-          <Footer />
+          <SiteShell settings={agentSettings()}>{children}</SiteShell>
         </PreferencesProvider>
       </body>
     </html>

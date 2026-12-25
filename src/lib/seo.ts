@@ -4,7 +4,7 @@ import { projects, type Project } from "@/data/projects";
 
 export const siteName = `${profile.name} (${profile.initials})`;
 export const description =
-  `Portofolio ${siteName}, frontend developer dan web designer di Surakarta. Lihat biodata, pendidikan, pengalaman, dan proyek web, mobile, serta game.`;
+  `Portofolio resmi ${siteName}, frontend developer dan web designer di Surakarta. Temukan proyek web, aplikasi mobile, game, CV, dan kontak Pieter.`;
 
 export function siteUrl(path: string) {
   return new URL(path, profile.url).href;
@@ -34,8 +34,10 @@ export function profileSchema() {
       {
         "@type": "WebSite",
         "@id": websiteId,
-        name: siteName,
-        alternateName: profile.name,
+        name: `Portofolio ${profile.name}`,
+        alternateName: [siteName, new URL(profile.url).hostname],
+        description,
+        about: { "@id": person["@id"] },
         url: profile.url,
         publisher: { "@id": person["@id"] },
       },
@@ -49,6 +51,8 @@ export function profileSchema() {
         isPartOf: { "@id": websiteId },
         mainEntity: {
           ...person,
+          mainEntityOfPage: { "@id": siteUrl("#profile") },
+          knowsAbout: [...new Set(projects.flatMap((p) => p.stack))],
           alternateName: [
             profile.initials,
             "Pieter",
@@ -90,7 +94,7 @@ export function projectSchema(project: Project) {
       "@type": "WebSite",
       "@id": websiteId,
       url: profile.url,
-      name: siteName,
+      name: `Portofolio ${profile.name}`,
     },
     author: person,
     mainEntity: {

@@ -1,0 +1,105 @@
+.launcher {
+  position: fixed;
+  z-index: 15;
+  right: max(24px, env(safe-area-inset-right));
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 1px solid #966423;
+  display: grid;
+  place-items: center;
+  background: #141516;
+  box-shadow: 0 6px 24px #0004;
+  transition:
+    transform 0.22s,
+    border-color 0.22s,
+    box-shadow 0.22s;
+}
+.launcher::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 18px #ffab1e66;
+  animation: breathe 4s ease-in-out infinite;
+  pointer-events: none;
+}
+.launcher:hover,
+.launcher[aria-expanded="true"] {
+  border-color: var(--amber);
+  box-shadow:
+    0 6px 24px #0005,
+    0 0 14px #ffab1e50;
+  transform: scale(1.05);
+}
+.tip {
+  position: absolute;
+  right: calc(100% + 12px);
+  white-space: nowrap;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 7px 13px;
+  font-size: 14px;
+  font-weight: 700;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateX(4px);
+  transition: all 0.2s;
+}
+.launcher:is(:hover, :focus-visible) .tip {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+}
+.mark {
+  color: var(--amber);
+}
+.orbit {
+  transform-origin: center;
+  animation: rotate 36s linear infinite;
+}
+.launcher[aria-expanded="true"] .orbit {
+  animation-duration: 14s;
+}
+.mark[data-busy="true"] .orbit {
+  animation-duration: 3s;
+}
+.pulse {
+  animation: breathe 3s ease-in-out infinite;
+}
+@keyframes breathe {
+  50% {
+    opacity: 0.38;
+  }
+}
+@keyframes rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (max-width: 640px) {
+  .launcher {
+    right: max(16px, env(safe-area-inset-right));
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    width: 56px;
+    height: 56px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .launcher::before,
+  .orbit,
+  .pulse {
+    animation: none;
+  }
+  .launcher,
+  .tip {
+    transition: none;
+  }
+  .launcher:hover {
+    transform: none;
+  }
+}
