@@ -1125,7 +1125,7 @@ small {
     opacity: 1;
   }
   .gallery article:hover .cover img {
-    transform: scale(1.1) translate(calc(var(--x, 0) * -3%), calc(var(--y, 0) * -3%));
+    transform: scale(1.025);
   }
 }
 .gallery small {

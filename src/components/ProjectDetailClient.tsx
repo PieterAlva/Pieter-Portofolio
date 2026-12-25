@@ -49,7 +49,7 @@ export function ProjectDetailClient({
       <div className="lead">
         <OrbitBackdrop />
         <small>
-          {p.category} · {p.year}
+          {p.category} · {p.year} · {p.previewLabel}
         </small>
         <h1>{p.title[lang]}</h1>
         <p>{p.description[lang]}</p>

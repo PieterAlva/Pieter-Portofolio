@@ -18,8 +18,13 @@ export function ProjectPreview({
     <div className="cover">
       <Image
         fill
-        unoptimized
         preload={priority}
+        loading={priority ? undefined : "lazy"}
+        sizes={
+          priority
+            ? "(max-width: 1066px) 90vw, 960px"
+            : "auto, (max-width: 659px) 90vw, (max-width: 1315px) 45vw, 554px"
+        }
         src={"/images/projects/" + project.file}
         alt={project.title[en ? "en" : "id"]}
       />
@@ -29,7 +34,7 @@ export function ProjectPreview({
           unoptimized
           loading="lazy"
           fetchPriority="low"
-          src={"/api/cover/" + project.slug + "?v=2"}
+          src={"/api/cover/" + project.slug + "?v=" + project.file}
           alt=""
           style={{ opacity: ready ? 1 : 0 }}
           onLoad={() => setReady(true)}

@@ -56,7 +56,7 @@ export function ProjectArchiveSection() {
                     <ProjectPreview project={p} />
                     <div className="project-info">
                       <small>
-                        {p.category} · {p.year}
+                        {p.category} · {p.year} · {p.previewLabel}
                       </small>
                       <h3>{p.title[lang]}</h3>
                       <p>{p.description[lang]}</p>
