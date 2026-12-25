@@ -436,7 +436,7 @@ h1 {
 .timeline p,
 .detail p,
 .detail section > div,
-.bio p + p {
+.bio p {
   color: var(--muted);
 }
 .summary {
@@ -746,22 +746,12 @@ figcaption svg {
   display: grid;
   gap: 32px;
 }
-.bio p:first-child {
-  font-weight: 600;
-  font-size: clamp(1.22rem, 2vw, 1.63rem);
-  line-height: 1.55;
-  letter-spacing: -0.02em;
-}
-.bio p + p {
-  margin-top: 20px;
+.bio p {
   font-size: 1.05rem;
   line-height: 1.85;
 }
-.portfolio-url {
-  color: var(--accent);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  overflow-wrap: anywhere;
+.bio p + p {
+  margin-top: 20px;
 }
 .skills {
   margin-top: 44px;
