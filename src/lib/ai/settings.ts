@@ -17,5 +17,6 @@ function labels(en: boolean) {
 }
 export const expertise = { id: labels(false), en: labels(true) };
 export function agentSettings() {
-  return { enabled: !!getConfig(), expertise };
+  const config = getConfig();
+  return { enabled: !!config, selfHosted: !!config?.selfHosted, expertise };
 }

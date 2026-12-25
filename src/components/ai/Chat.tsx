@@ -218,15 +218,6 @@ export default function Chat({
   const Heading = panel ? "h2" : "h1";
   const sensitive = containsCredential(chat.draft);
   const disabled = !settings.enabled && mode === "general";
-  const status = busy
-    ? en
-      ? "Responding…"
-      : "Menjawab…"
-    : settings.enabled
-      ? "OpenAI"
-      : en
-        ? "Portfolio only"
-        : "Hanya portofolio";
 
   useEffect(() => {
     if (panel) input.current?.focus({ preventScroll: true });
@@ -302,7 +293,9 @@ export default function Chat({
           {panel && <Logo size={38} busy={busy} />}
           <div className={s.name}>
             <strong>Pieter AI Agent</strong>
-            <span role="status">{status}</span>
+            {busy && (
+              <span role="status">{en ? "Responding…" : "Menjawab…"}</span>
+            )}
           </div>
           <Control label={newLabel} action={fresh} disabled={busy}>
             <Plus />
@@ -379,8 +372,8 @@ export default function Chat({
                     ? "I can introduce you to Pieter Alva Pradana or help with other questions."
                     : "Saya dapat membantu Anda mengenal Pieter Alva Pradana atau menjawab berbagai pertanyaan lainnya."
                   : en
-                    ? "Explore Pieter Alva Pradana’s public portfolio. General AI is not configured."
-                    : "Jelajahi portofolio publik Pieter Alva Pradana. AI umum belum dikonfigurasi."}
+                    ? "Explore Pieter Alva Pradana’s projects, experience and skills."
+                    : "Jelajahi proyek, pengalaman, dan keahlian Pieter Alva Pradana."}
               </p>
               <div className={s.prompts}>
                 {prompts.map(([Icon, id, english], i) => {
@@ -453,8 +446,8 @@ export default function Chat({
               placeholder={
                 disabled
                   ? en
-                    ? "General AI is not configured"
-                    : "AI umum belum dikonfigurasi"
+                    ? "General AI is currently unavailable"
+                    : "AI umum sedang tidak tersedia"
                   : ask + "…"
               }
               maxLength={maxPrompt}
@@ -534,13 +527,17 @@ export default function Chat({
                 : en
                   ? "History on this device."
                   : "Riwayat di perangkat ini."}{" "}
-              {settings.enabled
+              {settings.selfHosted
                 ? en
-                  ? "Messages may be processed by OpenAI. Avoid sensitive data."
-                  : "Pesan dapat diproses OpenAI. Hindari data sensitif."
-                : en
-                  ? "Local search only."
-                  : "Pencarian lokal saja."}
+                  ? "Qwen3 runs on this server. Check important answers."
+                  : "Qwen3 berjalan di server ini. Periksa jawaban penting."
+                : settings.enabled
+                  ? en
+                    ? "AI providers may process messages. Avoid sensitive data."
+                    : "Pesan dapat diproses penyedia AI. Hindari data sensitif."
+                  : en
+                    ? "General AI is currently unavailable."
+                    : "AI umum sedang tidak tersedia."}
             </p>
           )}
         </div>

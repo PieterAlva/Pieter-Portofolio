@@ -15,9 +15,9 @@ Gunakan Node.js 26 sesuai konfigurasi production. Jalankan `npm ci`, kemudian `n
 
 Widget dan `/ai` berbagi riwayat lokal (hingga 20 percakapan, 30 pasang pesan per percakapan). Tanpa konfigurasi, pencarian portofolio berjalan di browser. Pengunjung dapat menghapus riwayat di `/ai`.
 
-Untuk mengaktifkan jawaban AI, gunakan variabel di `.env.example` pada `.env.local` atau Vercel. Pilih `AI_PROVIDER=openai`, isi `AI_MODEL` dengan model yang mendukung streaming Responses API, lalu isi `AI_API_KEY` dan setel `AI_ENABLED=true`. Produksi juga memerlukan `UPSTASH_REDIS_REST_URL` dan `UPSTASH_REDIS_REST_TOKEN` dengan akses tulis. Build dan deploy ulang sesudah konfigurasi berubah.
+Untuk menjalankan AI umum tanpa kunci API, gunakan `AI_ENABLED=true` dan `AI_PROVIDER=qwen` di `.env.local` atau Vercel. Saat pertanyaan umum pertama masuk, server mengunduh [Qwen3-0.6B Q4_K_M](https://huggingface.co/bartowski/Qwen_Qwen3-0.6B-GGUF) (Apache 2.0, 484 MB) ke folder sementara, memeriksa SHA-256, lalu menjalankannya lewat node-llama-cpp. Pertanyaan pengunjung tetap di server situs. Model kecil ini bisa keliru. Pertanyaan langsung tentang Pieter diambil dari data publik situs. Pilihan lain adalah `AI_PROVIDER=openai` dengan `AI_MODEL` dan `AI_API_KEY` untuk Responses API.
 
-Secara bawaan, batasnya 6 permintaan per menit per IP di Vercel, 100 permintaan per hari UTC untuk seluruh situs, dan 900 token keluaran per jawaban. Permintaan dihitung sebelum dikirim ke penyedia. Atur dua batas terakhir lewat `AI_DAILY_REQUEST_LIMIT` dan `AI_MAX_OUTPUT_TOKENS`. Hanya `next dev` yang boleh memakai penghitung lokal tanpa Redis.
+Di produksi, hubungkan Vercel Blob privat dan setel `AI_QUOTA_STORE=blob` atau gunakan variabel Upstash Redis di `.env.example`. Hanya `next dev` yang mendukung penghitung dalam memori. Batasi permintaan lewat `AI_DAILY_REQUEST_LIMIT` (12 per hari UTC untuk seluruh situs) dan `AI_MAX_OUTPUT_TOKENS` (320 token). Setiap IP dibatasi 6 permintaan per menit di Vercel. Penghitung bertambah sebelum inferensi dimulai. Deploy ulang sesudah mengubah konfigurasi.
 
 ## Pencarian dan profil publik
 

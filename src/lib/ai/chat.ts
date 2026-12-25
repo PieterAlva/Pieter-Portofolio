@@ -65,4 +65,8 @@ export type Expertise = Record<
   Language,
   { skills: string[]; certificates: string[] }
 >;
-export type AgentSettings = { enabled: boolean; expertise: Expertise };
+export type AgentSettings = {
+  enabled: boolean;
+  selfHosted: boolean;
+  expertise: Expertise;
+};

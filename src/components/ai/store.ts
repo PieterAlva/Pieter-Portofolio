@@ -14,8 +14,8 @@ import { lookup } from "@/lib/ai/portfolio";
 
 export const errors = {
   disabled: [
-    "AI umum belum dikonfigurasi. Coba tanyakan proyek, CV, atau kontak Pieter.",
-    "General AI is not configured. Try asking about Pieter’s projects, CV or contact details.",
+    "AI umum sedang tidak tersedia. Coba lagi nanti.",
+    "General AI is currently unavailable. Please try again later.",
   ],
   provider: [
     "Jawaban AI terputus atau penyedia tidak tersedia.",
@@ -266,7 +266,15 @@ export async function send(
     update({ chats, active: chat.id, busy }, !busy);
   }
   if (!retry) draft("");
-  if (!settings.enabled) {
+  if (
+    !settings.enabled ||
+    (settings.selfHosted &&
+      match &&
+      !/\b(compare|bandingkan|contoh kode|example code|suggest|sarankan|analisis|analyze|belajar|learn|recommend|rekomendasi)\b/i.test(
+        q,
+      ))
+  ) {
+    turn.local = true;
     if (match) turn.a = match.text;
     else turn.error = "disabled";
     render(false);
@@ -275,7 +283,7 @@ export async function send(
   controller = new AbortController();
   const signal = AbortSignal.any([
     controller.signal,
-    AbortSignal.timeout(55000),
+    AbortSignal.timeout(settings.selfHosted ? 120000 : 55000),
   ]);
   render(true);
   let frame = 0;
@@ -296,6 +304,17 @@ export async function send(
         : "provider";
   } finally {
     cancelAnimationFrame(frame);
+    // Preserve verified links and answers if a configured provider is unreachable.
+    if (
+      match &&
+      !turn.a &&
+      turn.error &&
+      ["unavailable", "provider", "rate", "timeout"].includes(turn.error)
+    ) {
+      turn.local = true;
+      turn.a = match.text;
+      turn.error = undefined;
+    }
     if (containsCredential(turn.a)) {
       turn.a = "";
       turn.error = "invalid";

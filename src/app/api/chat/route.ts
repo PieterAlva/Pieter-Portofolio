@@ -4,8 +4,9 @@ import { expertise } from "@/lib/ai/settings";
 import { lookup } from "@/lib/ai/portfolio";
 import { allow } from "@/lib/ai/rate";
 import { answer } from "@/lib/ai/provider";
+import { qwen } from "@/lib/ai/qwen";
 
-export const maxDuration = 60;
+export const maxDuration = 120;
 
 async function readInput(request: Request) {
   const reader = request.body?.getReader();
@@ -53,5 +54,8 @@ export async function POST(request: Request) {
   } catch {
     return reject(503);
   }
-  return answer(config, input, lookup(input, expertise)?.context, request);
+  const portfolio = lookup(input, expertise);
+  if (config.selfHosted)
+    return qwen(input, portfolio?.text, config.output, request);
+  return answer(config, input, portfolio?.context, request);
 }

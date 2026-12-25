@@ -3,7 +3,8 @@ import test from "node:test";
 import { registerHooks } from "node:module";
 import { getConfig } from "../src/lib/ai/config.ts";
 import { recent, validInput } from "../src/lib/ai/chat.ts";
-import { allow } from "../src/lib/ai/rate.ts";
+import { allow, reserveBlob } from "../src/lib/ai/rate.ts";
+import { BlobPreconditionFailedError } from "@vercel/blob";
 import { projects } from "../src/data/projects.ts";
 import { profile, contact } from "../src/data/portfolio.ts";
 
@@ -151,7 +152,7 @@ test("rejects common credentials before forwarding messages", () => {
   assert.equal(validInput(ask("How do I use process.env.AI_API_KEY?")), true);
 });
 
-test("production requires Redis, credentials and valid hard limits", () => {
+test("production requires shared storage and valid hard limits", () => {
   assert.ok(config);
   assert.equal(getConfig(env), undefined);
   for (const change of [
@@ -164,6 +165,62 @@ test("production requires Redis, credentials and valid hard limits", () => {
   ]) {
     assert.equal(getConfig({ ...env, ...redis, ...change }), undefined);
   }
+});
+
+test("private CPU inference needs no OpenAI token but still requires storage", () => {
+  const local = {
+    NODE_ENV: "production",
+    AI_ENABLED: "true",
+    AI_PROVIDER: "qwen",
+    AI_QUOTA_STORE: "blob",
+    AI_DAILY_REQUEST_LIMIT: "12",
+  };
+  assert.equal(getConfig(local), undefined);
+  const result = getConfig({ ...local, BLOB_READ_WRITE_TOKEN: "mock" });
+  assert.equal(result.selfHosted, true);
+  assert.equal(result.key, "");
+  assert.equal(result.daily, 12);
+  assert.equal(result.output, 320);
+});
+
+test("private Blob reservations fail closed and recheck concurrent updates", async () => {
+  let value,
+    version = 0;
+  const store = {
+    async get(path, options) {
+      assert.equal(options.access, "private");
+      assert.equal(options.useCache, false);
+      return (
+        value && {
+          statusCode: 200,
+          stream: new Response(value).body,
+          blob: { etag: String(version) },
+        }
+      );
+    },
+    async put(path, next, options) {
+      if (
+        (version && !options.allowOverwrite) ||
+        options.ifMatch !== (version ? String(version) : undefined)
+      )
+        throw new BlobPreconditionFailedError();
+      value = next;
+      version++;
+    },
+  };
+  const take = (id, minute = 1000, max = 10) =>
+    reserveBlob("mock", id, minute, max, new AbortController().signal, store);
+  assert.equal(await take("a"), true);
+  assert.deepEqual(
+    (await Promise.all([take("b", 1000, 2), take("c", 1000, 2)])).sort(),
+    [false, true],
+  );
+  assert.equal(await take("a", 1001, 2), false);
+  for (let n = 0; n < 6; n++) assert.equal(await take("a", 1441), true);
+  assert.equal(await take("a", 1441), false);
+  assert.equal(await take("a", 1442), true);
+  value = "{}";
+  await assert.rejects(take("a", 1442));
 });
 
 test("mock quotas reserve the minute and global day together and fail closed", async (t) => {

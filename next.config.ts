@@ -1,6 +1,17 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  serverExternalPackages: ["node-llama-cpp"],
+  outputFileTracingIncludes: {
+    "/api/chat": ["./node_modules/@node-llama-cpp/linux-x64/**/*"],
+  },
+  outputFileTracingExcludes: {
+    "/api/chat": [
+      "./node_modules/@node-llama-cpp/*-cuda*/**/*",
+      "./node_modules/@node-llama-cpp/*-vulkan/**/*",
+      "./node_modules/node-llama-cpp/llama/**/*",
+    ],
+  },
   async redirects() {
     return [
       {
