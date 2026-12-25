@@ -31,6 +31,76 @@ const names = new Map(
     PPDB: "Penerimaan Peserta Didik Baru",
   }),
 );
+// Reuse the same definitions for short answers and as context for open questions.
+const concepts: Record<string, [string, string]> = {
+  AI: [
+    "Sistem AI dapat mengenali pola, membuat prediksi, atau menghasilkan teks. Contohnya, filter spam mengenali pesan yang mencurigakan.",
+    "AI systems recognise patterns, make predictions or generate text. A spam filter, for example, detects suspicious messages.",
+  ],
+  ML: [
+    "Pembelajaran mesin adalah bagian dari AI. Model belajar dari contoh data untuk membuat prediksi pada data baru.",
+    "Machine learning is a branch of AI that learns patterns from examples to make predictions on new data.",
+  ],
+  LLM: [
+    "Model bahasa besar mempelajari pola dari teks dan menghasilkan jawaban dengan memprediksi token berikutnya. Jawabannya bisa keliru.",
+    "A large language model learns patterns from text and predicts the next token to generate a response. It can make mistakes.",
+  ],
+  API: [
+    "API menentukan cara dua aplikasi bertukar data atau meminta layanan. Misalnya, aplikasi cuaca meminta prakiraan untuk suatu kota melalui API.",
+    "An API defines how applications exchange data or request services. A weather app can use one to request a city forecast.",
+  ],
+  UI: [
+    "Antarmuka pengguna mencakup elemen yang dilihat atau digunakan, seperti tombol, menu, dan kolom isian.",
+    "The user interface includes elements people see or interact with, such as buttons, menus and forms.",
+  ],
+  UX: [
+    "Pengalaman pengguna mencakup seluruh proses memakai produk, termasuk seberapa mudah orang menyelesaikan tugasnya.",
+    "User experience covers the whole interaction with a product, including how easily people complete tasks.",
+  ],
+  RPL: [
+    "Bidang ini mencakup analisis kebutuhan, perancangan, pemrograman, pengujian, dan pemeliharaan perangkat lunak.",
+    "Software engineering includes requirements analysis, design, programming, testing and maintenance.",
+  ],
+  ERP: [
+    "Sistem ERP menghubungkan proses bisnis seperti pembelian, persediaan, penjualan, dan akuntansi dalam satu sistem.",
+    "An ERP system integrates business processes such as purchasing, inventory, sales and accounting.",
+  ],
+  SAP: [
+    "Dalam sertifikasi perangkat lunak, SAP merujuk pada perusahaan dan produk bisnisnya. Ujian biasanya menguji kemampuan menggunakan atau menerapkan solusi SAP tertentu.",
+    "In software certification, SAP refers to the business software company and its products. Exams assess skills with a particular SAP solution.",
+  ],
+  HTML: [
+    "HTML menyusun struktur dan isi halaman web.",
+    "HTML structures the content of a web page.",
+  ],
+  CSS: [
+    "CSS mengatur tampilan halaman web, seperti tata letak, warna, dan ukuran teks.",
+    "CSS controls layout, colours and typography on a web page.",
+  ],
+  SQL: [
+    "SQL digunakan untuk membaca dan mengubah data dalam basis data relasional.",
+    "SQL is used to query and modify data in relational databases.",
+  ],
+};
+
+function otherMeaning(subject: string) {
+  return /\b(?:akuntansi pemerintahan|pemerintah|perkuliahan|satuan acara|rekognisi|getah|tree|plant|air seni|universitas indonesia|user id)\b/i.test(
+    subject,
+  );
+}
+
+export function conceptNotes(text: string, en: boolean) {
+  if (otherMeaning(text)) return "";
+  return terms(text)
+    .slice(0, 4)
+    .map((term) =>
+      [term, names.get(term), concepts[term]?.[en ? 1 : 0]]
+        .filter(Boolean)
+        .join(" — "),
+    )
+    .join("\n");
+}
+
 function terms(q: string) {
   return [
     ...new Set(
@@ -69,7 +139,7 @@ export function referenceAnswer(messages: Message[], lang: Language) {
   const raw = messages.at(-1)!.content.trim();
   const q = normalize(raw);
   const en = lang === "en";
-  const wantsCourses = courses.test(raw);
+  const wantsCourses = courses.test(q);
   const follow = termFollowUp(raw);
   let subject = raw;
   if (follow) {
@@ -82,7 +152,12 @@ export function referenceAnswer(messages: Message[], lang: Language) {
   }
   const keys = terms(subject);
   if (!keys.length) {
-    if (follow && !wantsCourses && (expansion.test(q) || /singkatan/.test(q)))
+    if (
+      subject === raw &&
+      follow &&
+      !wantsCourses &&
+      (expansion.test(q) || /singkatan/.test(q))
+    )
       return en
         ? "Which abbreviation do you mean?"
         : "Singkatan apa yang Anda maksud?";
@@ -98,24 +173,39 @@ export function referenceAnswer(messages: Message[], lang: Language) {
     raw.toUpperCase() !== keys[0]
   )
     return;
-  // Leave open-ended questions and unrelated senses of the same acronym to the model.
-  if (
-    !expand &&
-    !follow &&
-    !wantsCourses &&
-    /\b(cara|membuat|perbedaan|versus|manfaat|kekurangan|kelemahan|kelebihan|dampak|contoh|terbaik|kegunaan|fungsi|why|how|compare|difference|benefits?|examples?|uses?|should|best|risks?)\b/i.test(
-      raw,
-    )
-  )
-    return;
-  if (wantsCourses && !keys.includes("AI") && !expand) return;
-  if (
-    keys.includes("SAP") &&
-    /\b(akuntansi pemerintahan|pemerintah|perkuliahan|getah|tree|plant)\b/i.test(
-      subject,
-    )
-  )
-    return;
+  if (otherMeaning(subject)) return;
+  // Only use a direct answer if we can answer the entire request. A known
+  // acronym inside a longer task is context, not necessarily its subject.
+  if (!follow) {
+    const rest = q
+      .replace(/\b[a-z]{2,5}\b/g, (word) =>
+        keys.includes(word === "iot" ? "IoT" : word.toUpperCase()) ? "" : word,
+      )
+      .replace(
+        /\b(?:apa|itu|dari|adalah|arti|pengertian|maksud|singkatan|kepanjangan|panjang|definisi|makna|jelaskan|tolong|dan|atau|saja|ya|dong|what|do|does|is|are|stand|stands|for|full|form|name|of|the|and|or|meaning|mean|define|please|abbreviation|expand)(?:nya)?\b/g,
+        "",
+      )
+      .replace(
+        /\b(?:dalam bahasa inggris|dalam bahasa indonesia|in english|in indonesian)\b/g,
+        "",
+      )
+      .replace(/[^\p{L}\p{N}]+/gu, " ")
+      .trim();
+    let remainder = rest;
+    if (keys.includes("SAP"))
+      remainder = remainder.replace(
+        /\b(?:dalam|pada|konteks|ujian|sertifikasi|perangkat lunak|in|certification|exam)\b/g,
+        "",
+      );
+    if (wantsCourses && keys.length === 1 && keys[0] === "AI")
+      remainder = remainder.replace(
+        /\b(?:mata kuliah|matakuliah|matkul|kurikulum|pelajaran|yang|di|ampu|diampu|dipelajari|umumnya|biasanya|umum|bidang|courses?|subjects?|typical|curriculum)(?:nya)?\b/g,
+        "",
+      );
+    if (remainder.trim()) return;
+  }
+  if (wantsCourses && (keys.length !== 1 || keys[0] !== "AI")) return;
+  if (!expand && keys.some((key) => !concepts[key])) return;
   const answers = keys.map((key) => {
     const name = names.get(key)!;
     let text =
@@ -126,19 +216,10 @@ export function referenceAnswer(messages: Message[], lang: Language) {
       "**" +
       name +
       "**.";
-    if (key === "AI") {
-      if (!en)
-        text += " Dalam bahasa Indonesia, AI berarti **kecerdasan buatan**.";
-      if (!expand && !follow && !wantsCourses)
-        text += en
-          ? " AI systems can learn patterns, recognise images or understand language."
-          : "Sistem AI dapat mempelajari pola, mengenali gambar, atau memahami bahasa.";
-    }
-    if (key === "SAP" && !follow) {
-      text += en
-        ? " In a software certification exam, SAP refers to the business software company and its products, including ERP systems."
-        : "Dalam konteks ujian sertifikasi perangkat lunak, SAP merujuk pada perusahaan dan produk pengelolaan bisnisnya, termasuk sistem ERP.";
-    }
+    if (key === "AI" && !en)
+      text += " Dalam bahasa Indonesia, AI berarti **kecerdasan buatan**.";
+    if (!wantsCourses && (!expand || definition.test(raw)))
+      text += " " + (concepts[key]?.[en ? 1 : 0] ?? "");
     return text;
   });
   // Example curriculum: https://www.cs.cmu.edu/bs-in-artificial-intelligence/curriculum

@@ -1,6 +1,7 @@
 "use client";
 import { usePreferences } from "./PreferencesProvider";
 import { SectionArt } from "./SectionArt";
+import { school } from "@/data/experience";
 export function BioSection() {
   const { en } = usePreferences();
   return (
@@ -16,13 +17,13 @@ export function BioSection() {
         <div className="bio">
           <p>
             {en
-              ? "Before I wrote code, I learned to read mechanical drawings at SMK Katolik Santo Mikael Surakarta. I liked tracing how one part affected the next."
-              : "Sebelum menulis kode, saya belajar membaca gambar teknik di SMK Katolik Santo Mikael Surakarta. Saya suka menelusuri bagaimana satu komponen mesin memengaruhi komponen lainnya."}
+              ? `Before I wrote code, I studied ${school[1][3]} at ${school[1][4]}. Reading technical drawings taught me to trace how one part affects the next.`
+              : `Sebelum menulis kode, saya belajar ${school[1][2]} di ${school[1][4]}. Saat membaca gambar teknik, saya suka menelusuri bagaimana satu komponen mesin memengaruhi komponen lainnya.`}
           </p>
           <p>
             {en
-              ? "I bring that curiosity to my Software Engineering degree at Universitas Pignatelli Triputra Surakarta. Whether working alone or with a team, I start with what people need to do, map out the steps and turn them into interfaces for the web and mobile."
-              : "Di program S1 Rekayasa Perangkat Lunak Universitas Pignatelli Triputra Surakarta, rasa ingin tahu itu terbawa saat saya menganalisis sistem. Baik sendiri maupun bersama tim, saya mulai dari kebutuhan pengguna, memetakan alurnya, lalu merancang dan membangun antarmuka web atau aplikasi mobile."}
+              ? "I bring that curiosity to systems analysis and UI/UX design. For Klik Kantin, my team and I built a way for students to order food from different stalls and collect it with a QR ticket."
+              : "Rasa ingin tahu itu saya bawa ke analisis sistem dan desain UI/UX. Di proyek Klik Kantin, misalnya, saya bersama tim membuat aplikasi agar mahasiswa bisa memesan makanan dari berbagai stan dan mengambilnya dengan tiket QR."}
           </p>
         </div>
       </div>

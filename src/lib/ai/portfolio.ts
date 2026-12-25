@@ -1,4 +1,5 @@
 import { contact, profile } from "@/data/portfolio";
+import { biography, publicName } from "@/data/identity";
 import { school, work, organizations } from "@/data/experience";
 import { projects, type Project } from "@/data/projects";
 import type { ChatInput, Expertise, Language } from "./chat";
@@ -36,7 +37,7 @@ export function linkFor(value: unknown, en: boolean) {
 const terms: [RegExp, string][] = [
   [/\b(cv|resume|curriculum vitae)\b/, contact.cvUrl],
   [
-    /kontak|hubungi|mengontak|contact|e-?mail|whatsapp|linkedin|instagram|reach (him|pieter)/,
+    /kontak|hubungi|mengontak|contact|e-?mail|whatsapp|linkedin|instagram|github|reach (him|pieter)/,
     "/#comms",
   ],
   [
@@ -111,6 +112,7 @@ export function lookup(input: ChatInput, expertise: Expertise) {
   const { mode, messages } = input;
   const q = messages.at(-1)!.content.trim().toLowerCase();
   if (mode === "general") return;
+  if (/\bpap smear\b/.test(q)) return;
   const lang = language(q, input.lang),
     en = lang === "en";
   const previous = messages.at(-3)?.content.toLowerCase() ?? "";
@@ -190,9 +192,9 @@ export function lookup(input: ChatInput, expertise: Expertise) {
     .filter(([pattern]) => pattern.test(sectionQuestion))
     .map(([, path]) => path);
   const base = [
-    profile.name + " (" + profile.initials + ")",
+    publicName,
     profile.profession,
-    "Surakarta, Indonesia",
+    profile.location,
     school[0][en ? 3 : 2],
     school[0][4],
   ].join(" · ");
@@ -207,7 +209,12 @@ export function lookup(input: ChatInput, expertise: Expertise) {
   );
   const facts: Record<string, string[]> = {
     "/": [profile.url],
-    "/#bio-data": [base, profile.url],
+    "/#bio-data": [
+      biography[lang],
+      profile.profession,
+      profile.location,
+      profile.url,
+    ],
     "/#tech-stack": expertise[lang].skills,
     "/#education": education(school),
     "/#experience": education(work),
@@ -219,6 +226,7 @@ export function lookup(input: ChatInput, expertise: Expertise) {
       contact.email,
       contact.whatsappDisplay,
       contact.linkedin,
+      contact.github,
       contact.instagram,
     ],
     [contact.cvUrl]: [new URL(contact.cvUrl, profile.url).href],
@@ -245,7 +253,23 @@ export function lookup(input: ChatInput, expertise: Expertise) {
     : "Informasi itu belum tersedia di portofolio publik Pieter.";
   let actions = parts;
   let text = unavailable;
-  if (website && !named.length && !parts.length) {
+  if (
+    /\b(?:pieter ai agent|pieter ai)\b/.test(q) &&
+    /^(?:apa itu|siapa|what is|who is|jelaskan)\b/.test(q)
+  ) {
+    actions = ["/ai", "/"];
+    text = en
+      ? `Pieter AI Agent is the assistant on ${profile.name}’s portfolio. It answers general questions and helps visitors explore Pieter’s projects and background. ${profile.url}`
+      : `Pieter AI Agent adalah asisten di portofolio ${profile.name}. Asisten ini menjawab pertanyaan umum serta membantu pengunjung menjelajahi proyek dan profil Pieter. ${profile.url}`;
+  } else if (
+    /\bpap\b/.test(q) &&
+    /\b(arti|kepanjangan|singkatan|meaning|stand for|maksud)\b/.test(q)
+  ) {
+    actions = ["/", "/#bio-data"];
+    text = en
+      ? `In this portfolio, **${profile.initials}** stands for **${profile.name}**. ${profile.url}`
+      : `Di portofolio ini, **${profile.initials}** adalah inisial **${profile.name}**. ${profile.url}`;
+  } else if (website && !named.length && !parts.length) {
     actions = ["/", "/#project-archive"];
     text =
       (en
@@ -287,8 +311,11 @@ export function lookup(input: ChatInput, expertise: Expertise) {
       .join("\n\n");
     if (parts.includes("/#bio-data")) actions = ["/", ...parts];
   } else if (
-    /portofolio|portfolio|website|situs|\bweb\b|url|link|^pieter( alva pradana)?[?!. ]*$/.test(
+    /portofolio|portfolio|website|situs|\bweb\b|url|link|^pieter[?!. ]*$/.test(
       q,
+    ) ||
+    [profile.name, profile.initials, ...profile.alternateNames].some(
+      (name) => name.toLowerCase() === q.replace(/[?!. ]+$/, ""),
     )
   ) {
     actions = ["/", "/#project-archive"];

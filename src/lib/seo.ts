@@ -1,10 +1,11 @@
 import { school } from "@/data/experience";
-import { contact, profile } from "@/data/portfolio";
+import { profile } from "@/data/portfolio";
+import { biography, professionalProfiles, publicName } from "@/data/identity";
 import { projects, type Project } from "@/data/projects";
 
-export const siteName = `${profile.name} (${profile.initials})`;
-export const description =
-  `Portofolio resmi ${siteName}, frontend developer dan web designer di Surakarta. Temukan proyek web, aplikasi mobile, game, CV, dan kontak Pieter.`;
+export const siteName = publicName;
+export const homeTitle = `${siteName} | ${profile.profession}`;
+export const description = biography.id;
 
 export function siteUrl(path: string) {
   return new URL(path, profile.url).href;
@@ -20,7 +21,7 @@ export function projectUrls(project: Project) {
 const websiteId = siteUrl("#website");
 const person = {
   "@type": "Person",
-  "@id": siteUrl("#bio-data"),
+  "@id": siteUrl("#person"),
   name: profile.name,
   url: profile.url,
 };
@@ -44,7 +45,7 @@ export function profileSchema() {
       {
         "@type": "ProfilePage",
         "@id": siteUrl("#profile"),
-        name: `Portofolio ${siteName}`,
+        name: homeTitle,
         description,
         url: profile.url,
         inLanguage: "id",
@@ -52,26 +53,26 @@ export function profileSchema() {
         mainEntity: {
           ...person,
           mainEntityOfPage: { "@id": siteUrl("#profile") },
-          knowsAbout: [...new Set(projects.flatMap((p) => p.stack))],
-          alternateName: [
-            profile.initials,
-            "Pieter",
-            "Alva",
-            "Pradana",
-            "Pieter Alva",
-            "Alva Pradana",
-            "Pieter Pradana",
+          knowsAbout: [
+            "Software Engineering",
+            "Web Development",
+            "Mobile Application Development",
+            "UI/UX Design",
+            "Systems Analysis",
+            "AI Integration",
           ],
+          alternateName: [profile.initials, ...profile.alternateNames],
           image: siteUrl(profile.photo),
           jobTitle: profile.profession,
-          description: `${siteName} adalah frontend developer dan web designer di Surakarta, serta mahasiswa Rekayasa Perangkat Lunak di ${university}.`,
-          homeLocation: { "@type": "City", name: "Surakarta" },
+          description: biography.id,
+          homeLocation: { "@type": "Place", name: profile.location },
           affiliation: { "@type": "CollegeOrUniversity", name: university },
           alumniOf: { "@type": "HighSchool", name: highSchool },
-          sameAs: [contact.linkedin, contact.instagram],
+          sameAs: professionalProfiles,
         },
         hasPart: projects.map((project) => ({
           "@type": "WebPage",
+          "@id": projectUrls(project).url + "#page",
           name: project.title.id,
           url: projectUrls(project).url,
           author: { "@id": person["@id"] },
@@ -87,9 +88,18 @@ export function projectSchema(project: Project) {
   return {
     "@context": "https://schema.org",
     "@type": "WebPage",
+    "@id": url + "#page",
     url,
     name,
+    description: project.description.id,
     inLanguage: "id",
+    breadcrumb: {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: siteName, item: profile.url },
+        { "@type": "ListItem", position: 2, name, item: url },
+      ],
+    },
     isPartOf: {
       "@type": "WebSite",
       "@id": websiteId,
@@ -99,6 +109,7 @@ export function projectSchema(project: Project) {
     author: person,
     mainEntity: {
       "@type": "CreativeWork",
+      "@id": url + "#project",
       name,
       url,
       image,

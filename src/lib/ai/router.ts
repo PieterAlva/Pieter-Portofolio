@@ -32,13 +32,19 @@ export function modeHistory(
 }
 
 function continues(q: string) {
+  if (termFollowUp(q)) return true;
+  if (
+    /^(?:lalu |terus |kalau )?(?:apa (?:itu|arti|kepanjangan)|what (?:is|are)|siapa|who is|jelaskan (?:apa itu|perbedaan))\s+(?!(?:his|its|he|dia|beliau|itu|the above)\b)\S/i.test(
+      q,
+    )
+  )
+    return false;
   return (
-    termFollowUp(q) ||
-    /^(?:lalu|terus|lanjut(?:kan)?|bagaimana dengan|kalau|jelaskan lagi|lebih (?:detail|singkat)|beri(?:kan)? contoh|contoh(?:nya)?|yang (?:tadi|mana|lain)|buat (?:lebih|versi)|how about|what about|continue|elaborate|give (?:an? )?example|make it|and (?:his|the))\b/i.test(
+    /^(?:lalu|terus|lanjut(?:kan)?|bagaimana dengan|kalau|jelaskan lagi|lebih (?:detail|singkat)|beri(?:kan)? contoh|contoh(?:nya)?|yang (?:tadi|mana|lain)|buat (?:lebih|versi)|how about|what about|continue|elaborate|give (?:an? )?example|make it|and (?:his|the)|explain (?:that|it)|can you (?:elaborate|simplify))\b/i.test(
       q,
     ) ||
     /^(?:why|mengapa|kenapa)(?: begitu| demikian| is that)?[?!. ]*$/i.test(q) ||
-    /\b(?:dia|ia|beliau|tadi|tersebut|itu tadi|nya|his|him|he|that project|it works|its|the above|that code|proyeknya|websitenya|teknologinya|pendidikannya|kontribusinya|perannya|kontaknya|sertifikatnya|kodenya|penjelasannya)\b/i.test(
+    /\b(?:dia|ia|beliau|tadi|tersebut|itu tadi|nya|his|him|he|that project|it works|its|the above|that code|proyeknya|websitenya|teknologinya|pendidikannya|kontribusinya|perannya|kontaknya|sertifikatnya|kodenya|penjelasannya|contohnya|bedanya|fungsinya|manfaatnya|kelebihannya|kekurangannya|keduanya|cara kerjanya|versi singkatnya)\b/i.test(
       q,
     )
   );
@@ -84,7 +90,8 @@ export function routeChat(request: ChatInput, expertise: Expertise): Result {
     ...request,
     messages: [...request.messages.slice(0, -1), latest],
   });
-  const person = /\b(?:pieter|pap|alva pradana)\b/i.test(q);
+  const person =
+    /\b(?:pieter|pap|alva pradana)\b/i.test(q) && !/\bpap smear\b/i.test(q);
   const reference = referenceAnswer(input.messages, en ? "en" : "id");
   const explicitProfile = person && !/\bpieter ai\b/i.test(q);
   if (reference && (!explicitProfile || input.mode === "general")) {

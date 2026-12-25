@@ -1,5 +1,15 @@
 // A small expression grammar. Only accept a complete arithmetic question.
-export function calculate(question: string, en: boolean) {
+export function calculate(question: string, en: boolean): string | undefined {
+  const percent = question
+    .trim()
+    .match(
+      /^(?:(?:berapa(?:kah)?|hitung(?:lah)?|what is|calculate)\s+)?(\d+(?:[.,]\d+)?)\s*(?:%|persen|percent)\s*(?:dari|of)\s+(-?\d+(?:[.,]\d+)?)[? ]*$/i,
+    );
+  if (percent) {
+    const result = calculate(`${percent[1]} / 100 * ${percent[2]}`, en);
+    if (result)
+      return `${percent[1]}% ${en ? "of" : "dari"} ${percent[2]} = ${result}`;
+  }
   const expression = question
     .toLowerCase()
     .replace(

@@ -39,7 +39,7 @@ export function InstagramIcon({
 }
 
 import { Mail } from "lucide-react";
-import { siWhatsapp } from "simple-icons";
+import { siGithub, siWhatsapp } from "simple-icons";
 import { contact } from "@/data/portfolio";
 export function Socials({ labels = false }: { labels?: boolean }) {
   return (
@@ -47,6 +47,12 @@ export function Socials({ labels = false }: { labels?: boolean }) {
       <a href={contact.linkedin} aria-label="LinkedIn">
         <LinkedinIcon />
         {labels && "LinkedIn"}
+      </a>
+      <a href={contact.github} aria-label="GitHub">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+          <path d={siGithub.path} />
+        </svg>
+        {labels && "GitHub"}
       </a>
       <a
         href={contact.instagram}

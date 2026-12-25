@@ -21,9 +21,11 @@ Di produksi, hubungkan Vercel Blob privat dan setel `AI_QUOTA_STORE=blob` atau g
 
 ## Pencarian dan profil publik
 
-Identitas dan alamat resmi ada di `src/data/portfolio.ts`. Halaman profil, data terstruktur di setiap studi kasus, dan [peta situs](https://pieter-portofolio.vercel.app/sitemap.xml) memakai daftar proyek yang sama. Periksa kembali pendidikan di `src/lib/seo.ts` saat memperbarui riwayat sekolah.
+Identitas dan alamat resmi ada di `src/data/portfolio.ts`. Biodata di `src/data/identity.ts` menggunakan riwayat pendidikan dari `src/data/experience.ts`. Data profil, Pieter AI, [ringkasan publik](https://pieter-portofolio.vercel.app/llms.txt) dan [peta situs](https://pieter-portofolio.vercel.app/sitemap.xml) merujuk ke katalog proyek yang sama. Perbarui tanggal di `src/app/sitemap.ts` saat isi halaman terkait berubah. Halaman percakapan `/ai` tetap memakai `noindex`. Bahasa Indonesia dan Inggris berbagi satu URL kanonis.
 
-Untuk [Google Search Console](https://search.google.com/search-console/), tambahkan properti awalan URL `https://pieter-portofolio.vercel.app/`. Pilih verifikasi tag HTML, simpan isi atribut `content` sebagai `GOOGLE_SITE_VERIFICATION` di Vercel Production, lalu deploy ulang. Setelah verifikasi, kirim `sitemap.xml` dan gunakan Inspeksi URL untuk halaman utama.
+Untuk [Google Search Console](https://search.google.com/search-console/), tambahkan properti awalan URL `https://pieter-portofolio.vercel.app/`. Pilih verifikasi tag HTML, simpan isi atribut `content` sebagai `GOOGLE_SITE_VERIFICATION` di Vercel Production, lalu deploy ulang. Setelah verifikasi, kirim `sitemap.xml`. Gunakan Inspeksi URL pada beranda dan proyek utama untuk meminta pengindeksan. Pantau laporan Halaman dan Performa.
+
+Di [Bing Webmaster Tools](https://www.bing.com/webmasters/), impor properti Google yang sudah terverifikasi atau tambahkan URL yang sama. Untuk verifikasi HTML manual, simpan nilai `content` dari tag `msvalidate.01` sebagai `BING_SITE_VERIFICATION` di Vercel Production dan deploy ulang. Verifikasi, periksa apakah sitemap sudah diimpor, kirim jika belum ada, lalu gunakan URL Inspection dan pantau laporan pengindeksan. Cantumkan tautan portofolio pada profil profesional milik sendiri.
 
 Untuk [IndexNow](https://www.indexnow.org/documentation), `npm run build` menyiapkan berkas verifikasi saat variabel lingkungan `INDEXNOW_KEY` tersedia. Simpan kunci di Vercel Production. Sertakan URL absolut `/indexnow-{key}.txt` sebagai `keyLocation` saat mengirim URL yang berubah setelah rilis. Build tidak mengirim permintaan pengindeksan.
 

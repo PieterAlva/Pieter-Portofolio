@@ -4,26 +4,31 @@ import { PreferencesProvider } from "@/components/PreferencesProvider";
 import { SiteShell } from "@/components/ai/SiteShell";
 import { agentSettings } from "@/lib/ai/settings";
 import { profile } from "@/data/portfolio";
-import { description, siteName } from "@/lib/seo";
+import { description, homeTitle, siteName } from "@/lib/seo";
 import "./globals.css";
 const manrope = localFont({
   src: "../../node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2",
   weight: "200 800",
   display: "swap",
 });
-const title = `Portofolio ${profile.name} | ${profile.profession}`;
+const bing = process.env.BING_SITE_VERIFICATION?.trim();
 const portrait = { url: profile.photo, alt: profile.name };
 export const metadata: Metadata = {
   metadataBase: new URL(profile.url),
-  title: { default: title, template: `%s | ${siteName}` },
+  title: { default: homeTitle, template: `%s | ${profile.name}` },
   description,
   authors: [{ name: profile.name, url: profile.url }],
+  creator: profile.name,
+  publisher: profile.name,
   robots: { index: true, follow: true, "max-image-preview": "large" },
-  verification: { google: process.env.GOOGLE_SITE_VERIFICATION },
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION?.trim() || undefined,
+    other: bing ? { "msvalidate.01": bing } : undefined,
+  },
   alternates: { canonical: "/" },
   openGraph: {
     siteName,
-    title,
+    title: homeTitle,
     description,
     url: "/",
     locale: "id_ID",
@@ -32,7 +37,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary",
-    title,
+    title: homeTitle,
     description,
     images: [portrait],
   },

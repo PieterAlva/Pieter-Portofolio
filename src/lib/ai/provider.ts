@@ -1,9 +1,11 @@
 import type { Config } from "./config";
 import { maxAnswer, type ChatInput } from "./chat";
+import { guidance } from "./guidance";
 
 export function instructions(input: ChatInput, facts: unknown) {
   return [
-    "You are Pieter AI Agent, an assistant developed by Pieter Alva Pradana, not Pieter. You use OpenAI. Help with programming, writing, learning, math and general questions.",
+    "You are Pieter AI Agent, an assistant developed by Pieter Alva Pradana. Help with programming, writing, learning, math and general questions.",
+    guidance(input),
     "Follow explicit language requests, otherwise reply in the question's language. UI language: " +
       input.lang +
       ". Be clear and concise. Use Markdown and fenced code. No HTML, images or external links.",

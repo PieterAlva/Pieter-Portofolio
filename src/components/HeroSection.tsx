@@ -2,6 +2,7 @@
 import Image from "next/image";
 import { ArrowDownRight, Download, MapPin } from "lucide-react";
 import { contact, profile } from "@/data/portfolio";
+import { school } from "@/data/experience";
 import { usePreferences } from "./PreferencesProvider";
 import { Socials } from "./BrandIcons";
 import { OrbitBackdrop } from "./OrbitBackdrop";
@@ -138,7 +139,7 @@ function Portrait() {
       <OrbitDecorations />
       <figcaption>
         <MapPin size={17} />
-        Surakarta, Indonesia
+        {profile.location}
       </figcaption>
     </figure>
   );
@@ -179,8 +180,8 @@ export function HeroSection() {
         <div className="hero-info">
           <p className="summary">
             {en
-              ? "I study Software Engineering at Universitas Pignatelli Triputra Surakarta. I enjoy designing interfaces and building web and mobile apps that make everyday tasks easier."
-              : "Saya mahasiswa Rekayasa Perangkat Lunak di Universitas Pignatelli Triputra Surakarta. Saya senang merancang antarmuka dan mengembangkan aplikasi web maupun mobile yang mudah digunakan dan membantu menyelesaikan kebutuhan sehari-hari."}
+              ? `I study Software Engineering at ${school[0][4]}. I design interfaces and build web and mobile apps, from school admissions to campus food ordering.`
+              : `Saya mahasiswa ${school[0][2]} di ${school[0][4]}. Saya merancang antarmuka dan mengembangkan aplikasi web serta mobile, mulai dari pendaftaran siswa hingga pemesanan makanan di kantin kampus.`}
           </p>
           <div className="buttons">
             <a className="btn" href="#project-archive">

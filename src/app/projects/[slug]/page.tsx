@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { projects } from "@/data/projects";
+import { profile } from "@/data/portfolio";
 import { ProjectDetailClient } from "@/components/ProjectDetailClient";
 import { JsonLd } from "@/components/JsonLd";
 import { projectSchema, projectUrls, siteName } from "@/lib/seo";
@@ -15,8 +16,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { url, image } = projectUrls(project);
   const title = project.title.id;
   const description = project.description.id;
-  const shareTitle = `${title} | ${siteName}`;
-  const images = [{ url: image, alt: title }];
+  const shareTitle = `${title} | ${profile.name}`;
+  const images = [
+    {
+      url: image,
+      alt: `${title} · ${project.previewLabel}`,
+      width: 1280,
+      height: 720,
+    },
+  ];
   return {
     title,
     description,
@@ -30,7 +38,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       locale: "id_ID",
       images,
     },
-    twitter: { card: "summary_large_image", title: shareTitle, description, images },
+    twitter: {
+      card: "summary_large_image",
+      title: shareTitle,
+      description,
+      images,
+    },
   };
 }
 export default async function Detail({ params }: Props) {

@@ -17,7 +17,9 @@ registerHooks({
         context,
       );
     if (
-      /^\.\/(chat|portfolio|reference|calculator|translation)$/.test(specifier)
+      /^\.\/(chat|portfolio|reference|calculator|translation|guidance)$/.test(
+        specifier,
+      )
     )
       return next(specifier + ".ts", context);
     return next(specifier, context);
@@ -333,6 +335,75 @@ test("technical terms are distinct from open-ended questions and unrelated trans
     route("Jelaskan apa itu SAP dalam bahasa Inggris").direct.source,
     "reference",
   );
+});
+
+test("the glossary explains definitions and leaves full tasks for the model", () => {
+  for (const mode of ["general", "auto", "portfolio"]) {
+    assert.match(route("Apa itu API?", mode).direct.text, /bertukar data/);
+    assert.match(route("Apa itu SQL?", mode).direct.text, /basis data/);
+    for (const q of [
+      "Apa itu AI dan bagaimana dampaknya pada pekerjaan?",
+      "Apa kepanjangan API dan buatkan contoh kode Python",
+      "Apa kepanjangan AI dan DNS?",
+      "Apa itu UI dalam konteks Universitas Indonesia?",
+      "What does an AI engineer do?",
+      "Apa arti SAP untuk akuntansi pemerintahan?",
+    ])
+      assert.equal(route(q, mode).direct, undefined, q);
+  }
+  const prompt = instructions(
+    ask("Jelaskan perbedaan AI dan ML", "general"),
+    null,
+  );
+  assert.match(prompt, /Bandingkan/);
+  assert.match(prompt, /Artificial Intelligence/);
+  assert.match(prompt, /Machine Learning/);
+});
+
+test("follow-ups retain the topic, fresh questions and translations reset it", () => {
+  const past = [user("Apa itu API?"), assistant("Konteks lama")];
+  const follow = route("Bagaimana cara kerjanya?", "general", past);
+  assert.equal(follow.input.messages.length, 3);
+  assert.match(
+    instructions(follow.input, null),
+    /Application Programming Interface/,
+  );
+  const next = route("Apa itu CSS dan apa fungsinya?", "general", past);
+  assert.equal(next.input.messages.length, 1);
+  assert.doesNotMatch(
+    instructions(next.input, null),
+    /Application Programming Interface/,
+  );
+  assert.equal(
+    route("Apa bahasa Inggrisnya aku sayang kamu?", "general", past).direct
+      .text,
+    "I love you",
+  );
+  assert.equal(
+    route("Kepanjangannya?", "general", [
+      user("Apa itu DNS?"),
+      assistant("..."),
+    ]).direct,
+    undefined,
+  );
+  assert.match(route("Hitung 12,5% dari 200").direct.text, /\*\*25\*\*/);
+  assert.match(route("What is 20 percent of 60?").direct.text, /\*\*12\*\*/);
+});
+
+test("professional initials, aliases and agent use the public portfolio", () => {
+  for (const name of [
+    profile.name,
+    profile.initials,
+    ...profile.alternateNames,
+  ])
+    assert.ok(route(name).direct.text.includes(profile.url));
+  assert.match(
+    route("Apa arti PAP?").direct.text,
+    /inisial.*Pieter Alva Pradana/,
+  );
+  assert.equal(route("Apa itu pap smear?").portfolio, undefined);
+  assert.match(route("Apa itu Pieter AI Agent?").direct.text, /asisten/);
+  assert.ok(route("Github Pieter").direct.text.includes(contact.github));
 });
 
 test("arithmetic respects precedence and never evaluates code", () => {
