@@ -1,7 +1,7 @@
 import { maxBytes, validInput } from "@/lib/ai/chat";
 import { getConfig } from "@/lib/ai/config";
 import { expertise } from "@/lib/ai/settings";
-import { lookup } from "@/lib/ai/portfolio";
+import { routeChat } from "@/lib/ai/router";
 import { allow } from "@/lib/ai/rate";
 import { answer } from "@/lib/ai/provider";
 import { qwen } from "@/lib/ai/qwen";
@@ -49,13 +49,26 @@ export async function POST(request: Request) {
     return reject(e instanceof RangeError ? 413 : 400);
   }
   if (!validInput(input)) return reject(400);
+  const plan = routeChat(input, expertise);
+  if (plan.direct) {
+    return new Response(
+      JSON.stringify({ delta: plan.direct.text }) + '\n{"done":true}\n',
+      {
+        headers: {
+          "Content-Type": "application/x-ndjson; charset=utf-8",
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff",
+        },
+      },
+    );
+  }
   try {
     if (!(await allow(config, request))) return reject(429);
   } catch {
     return reject(503);
   }
-  const portfolio = lookup(input, expertise);
+  const { portfolio } = plan;
   if (config.selfHosted)
-    return qwen(input, portfolio?.text, config.output, request);
-  return answer(config, input, portfolio?.context, request);
+    return qwen(plan.input, portfolio?.text, config.output, request);
+  return answer(config, plan.input, portfolio?.context, request);
 }

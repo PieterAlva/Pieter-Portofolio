@@ -63,8 +63,7 @@ const terms: [RegExp, string][] = [
     "/#bio-data",
   ],
 ];
-const identity =
-  /\b(pieter|alva pradana|pap|portofolio(nya)?|portfolio|your projects|karyamu|proyekmu)\b/;
+const identity = /\b(pieter|alva pradana|pap|your projects|karyamu|proyekmu)\b/;
 const aliases =
   /\b(apotek|pharmacy|kantin|rentcar|gizi|nutrition|predators?|bengkel|workshop|pelanggaran|ppdb|admissions?|prodi|parkir|parking)\b/;
 function namedProjects(q: string) {
@@ -94,7 +93,7 @@ export function language(q: string, fallback: Language): Language {
   if (/in english|bahasa inggris/i.test(q)) return "en";
   if (/in indonesian|bahasa indonesia/i.test(q)) return "id";
   if (
-    /\b(apa|siapa|bagaimana|tampilkan|jelaskan|saya|proyek|tolong|hubungi|portofolio|pendidikan|keahlian)\b/i.test(
+    /\b(apa|siapa|bagaimana|tampilkan|jelaskan|saya|aku|proyek|tolong|hubungi|portofolio|pendidikan|keahlian|berapa|hitung|kepanjangan(?:nya)?|singkatan(?:nya)?|terjemahkan|buatkan|berikan|mengapa|kenapa|matkul)\b/i.test(
       q,
     )
   )
@@ -110,7 +109,8 @@ export function language(q: string, fallback: Language): Language {
 
 export function lookup(input: ChatInput, expertise: Expertise) {
   const { mode, messages } = input;
-  const q = messages.at(-1)!.content.toLowerCase();
+  const q = messages.at(-1)!.content.trim().toLowerCase();
+  if (mode === "general") return;
   const lang = language(q, input.lang),
     en = lang === "en";
   const previous = messages.at(-3)?.content.toLowerCase() ?? "";
@@ -118,30 +118,61 @@ export function lookup(input: ChatInput, expertise: Expertise) {
     /\b(website|situs|web|url|link)(nya)?\b/.test(q) &&
     !/pro[jy]ek|projects?|program studi/.test(q);
   const follow =
-    /\b(his|he|him|it|that|those|this|dia|itu|tadi|tersebut|nya|lalu)\b|\w+nya\b/.test(
+    /\b(his|he|him|that project|dia|beliau|tadi|tersebut|nya|lalu|proyeknya|perannya|teknologinya|kontribusinya|websitenya|kontaknya|pendidikannya|sertifikatnya)\b/.test(
       q,
     );
   const named = namedProjects(q);
+  const aboutPerson =
+    identity.test(q) ||
+    /^(?:(?:lihat|buka|tampilkan|show|where is|apa|mana|link|alamat|website|web|situs|url)\s+)*(?:portofolio|portfolio)(?:\s*nya|\s*mu)?(?:\s+(?:apa|mana|di mana|resmi|link))*[?!. ]*$/.test(
+      q,
+    );
+  const projectRequest =
+    /\b(?:proyek|projek|projects?|karya)\b/.test(q) &&
+    /\b(mobile|web|website|android|flutter|game|games|gim)\b/.test(q) &&
+    !/\b(buat|buatkan|membuat|bagaimana|belajar|ide|cara|create|build|ideas|how)\b/.test(
+      q,
+    );
+  if (
+    !aboutPerson &&
+    !follow &&
+    /^(apa itu|what is|bagaimana cara|cara|buatkan|tolong buat|how (?:to|do)|bantu saya|help me|jelaskan cara kerja)\b/.test(
+      q,
+    ) &&
+    !named.some(
+      (p) =>
+        q.includes(p.title.id.toLowerCase()) ||
+        q.includes(p.title.en.toLowerCase()),
+    )
+  )
+    return;
   const related =
-    mode === "portfolio" ||
-    (mode === "auto" &&
-      (identity.test(q) ||
-        (named.length > 0 &&
-          (q.length < 25 ||
-            /pro[jy]ek|projects?|apotek|rentcar|ppdb|tiny predators|klik kantin|cek gizi|bengkel motor|program studi|parking reservations|parkir mobil|pelanggaran siswa|discipline system/.test(
-              q,
-            ))) ||
-        (follow &&
-          (identity.test(previous) || namedProjects(previous).length > 0)) ||
-        /^(?:(?:lihat|tampilkan|buka|show|view) )?(?:cv|skills?|kontak|sertifikat|pendidikan|pengalaman|projects?|proyek|contact|tentang saya|ruang ai|workspace|website)(nya)?[?!. ]*$/.test(
+    (mode === "portfolio" &&
+      (terms.some(([pattern]) => pattern.test(q)) ||
+        named.length > 0 ||
+        /^(mobile|game|web|website|android|flutter)[?!. ]*$/.test(q))) ||
+    aboutPerson ||
+    projectRequest ||
+    (named.length > 0 &&
+      (q.length < 25 ||
+        /pro[jy]ek|projects?|apotek|rentcar|ppdb|tiny predators|klik kantin|cek gizi|bengkel motor|program studi|parking reservations|parkir mobil|pelanggaran siswa|discipline system/.test(
           q,
-        )));
+        ))) ||
+    (follow &&
+      (identity.test(previous) ||
+        /portofolio|portfolio|proyek|projects?/.test(previous) ||
+        namedProjects(previous).length > 0)) ||
+    /^(?:(?:lihat|tampilkan|buka|show|view) )?(?:cv|skills?|kontak|sertifikat|pendidikan|pengalaman|projects?|proyek|contact|tentang saya|ruang ai|workspace|website)(nya)?[?!. ]*$/.test(
+      q,
+    );
   if (!related) return;
   const category = /\b(mobile|android|flutter)\b/.test(q)
     ? "Mobile"
     : /\b(games?|gim)\b/.test(q)
       ? "Game"
-      : /\b(web|website)\b/.test(q) && /pro[jy]ek|projects?/.test(q)
+      : /\b(web|website)\b/.test(q) &&
+          (/pro[jy]ek|projects?/.test(q) ||
+            (mode === "portfolio" && q === "web"))
         ? "Website"
         : "";
   const selected = named.length
@@ -151,8 +182,12 @@ export function lookup(input: ChatInput, expertise: Expertise) {
       : follow
         ? namedProjects(previous)
         : [];
+  const sectionQuestion = q.replace(
+    /\b(proyek|projek|project|sertifikat|keahlian|pendidikan|pengalaman|kontak|profil|teknologi|cv)nya\b/g,
+    "$1",
+  );
   const parts = terms
-    .filter(([pattern]) => pattern.test(q))
+    .filter(([pattern]) => pattern.test(sectionQuestion))
     .map(([, path]) => path);
   const base = [
     profile.name + " (" + profile.initials + ")",
@@ -202,7 +237,7 @@ export function lookup(input: ChatInput, expertise: Expertise) {
     features: p.features[lang],
   }));
   const unknown =
-    /belum ada|tidak ada|belum tersedia|not (available|listed|in)|missing|private|data pribadi|gaji|salary|alamat rumah|tanggal lahir|birthday/.test(
+    /belum ada|tidak ada|belum tersedia|not (available|listed|in)|missing|private|data pribadi|gaji|salary|alamat rumah|tanggal lahir|birthday|mata kuliah|matkul|nilai ujian|nomor sertifikat/.test(
       q,
     );
   const unavailable = en

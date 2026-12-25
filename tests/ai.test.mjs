@@ -16,11 +16,15 @@ registerHooks({
         new URL("../src/" + specifier.slice(2) + ".ts", import.meta.url).href,
         context,
       );
-    if (specifier === "./chat") return next("./chat.ts", context);
+    if (
+      /^\.\/(chat|portfolio|reference|calculator|translation)$/.test(specifier)
+    )
+      return next(specifier + ".ts", context);
     return next(specifier, context);
   },
 });
 const { lookup, linkFor } = await import("../src/lib/ai/portfolio.ts");
+const { routeChat, modeHistory } = await import("../src/lib/ai/router.ts");
 const { answer, deltas, instructions } =
   await import("../src/lib/ai/provider.ts");
 
@@ -36,6 +40,7 @@ const ask = (q, mode = "auto", history = []) => ({
   messages: [...history, user(q)],
 });
 const search = (...args) => lookup(ask(...args), expertise);
+const route = (...args) => routeChat(ask(...args), expertise);
 const env = {
   NODE_ENV: "production",
   AI_ENABLED: "true",
@@ -144,6 +149,186 @@ test("routing and conversation bounds", () => {
     { ...ask("ok"), lang: "xx" },
   ])
     assert.equal(validInput(bad), false);
+});
+
+for (const mode of ["general", "auto", "portfolio"]) {
+  test(
+    mode + " handles multi-part questions, follow-ups and clean topic switches",
+    () => {
+      const prior = [];
+      function next(q) {
+        const result = route(q, mode, prior);
+        assert.ok(result.direct, q);
+        prior.push(user(q), assistant(result.direct.text));
+        return result.direct.text;
+      }
+      assert.match(next("2 + 2 - (8 × 5)"), /-36/);
+      const course = next(
+        "apa kepanjanngan dari AI dan mata kuliah apa saja yang di ampu biasanya",
+      );
+      assert.match(course, /Artificial Intelligence/);
+      assert.match(course, /kecerdasan buatan/);
+      assert.match(course, /pembelajaran mesin/);
+      assert.match(course, /statistika/);
+      assert.doesNotMatch(course, /SAP|kelemahan/i);
+      const sap = next("apa arti dari SAP dalam ujian sertifikasi");
+      assert.match(
+        sap,
+        /Systems, Applications, and Products in Data Processing/,
+      );
+      prior.at(-1).content = "Sistem Administrasi Pemrosesan";
+      const expanded = next("kepanjangan nya apa");
+      assert.match(expanded, /Products in Data Processing/);
+      assert.doesNotMatch(expanded, /Administrasi|Artificial Intelligence/);
+      assert.equal(next("apa bahasa inggrisnya aku sayang kamu"), "I love you");
+      const other = route(
+        'Terjemahkan "Saya bekerja di rumah hari ini" ke bahasa Inggris',
+        mode,
+        prior,
+      );
+      assert.equal(other.input.messages.length, 1);
+      assert.equal(other.portfolio, undefined);
+      assert.equal(other.direct, undefined);
+      const fresh = route(
+        "Buat fungsi JavaScript untuk mengurutkan array",
+        mode,
+        prior,
+      );
+      assert.equal(fresh.input.messages.length, 1);
+      assert.equal(fresh.direct, undefined);
+    },
+  );
+}
+
+test("follow-ups only retain relevant conversation context", () => {
+  const past = [user("Siapa Pieter?"), assistant("Pieter Alva Pradana")];
+  assert.equal(route("Apa itu recursion?", "auto", past).portfolio, undefined);
+  assert.equal(
+    route("Apa itu recursion?", "auto", past).input.messages.length,
+    1,
+  );
+  assert.equal(route("Apa itu AI?", "auto", past).direct.source, "reference");
+  assert.match(
+    route("Apa saja proyeknya?", "auto", past).direct.text,
+    /Klik Kantin/,
+  );
+  assert.equal(route("Apa itu proyek web?", "auto").direct, undefined);
+  assert.equal(
+    route("Buatkan website portofolio untuk saya", "auto").portfolio,
+    undefined,
+  );
+  assert.equal(
+    route("Tampilkan proyek mobile", "portfolio").portfolio.actions.length,
+    3,
+  );
+  assert.equal(route("Siapa Pieter?", "general").portfolio, undefined);
+  assert.equal(route("Jelaskan Next.js", "general", past).direct, undefined);
+  assert.equal(route("Beri contoh", "general", past).input.messages.length, 3);
+  assert.match(
+    route("Apa kontribusinya?", "auto", [
+      user("Proyek apotek Pieter"),
+      assistant("..."),
+    ]).direct.text,
+    /diagram UML/,
+  );
+  assert.equal(
+    route("Ajari saya React dari proyek Pieter", "auto").portfolio.context
+      .projects.length,
+    10,
+  );
+  assert.equal(
+    route("Ajari saya React dari proyek Pieter", "auto").direct,
+    undefined,
+  );
+  assert.equal(
+    route("Pieter AI, buatkan contoh fungsi JavaScript", "auto").portfolio,
+    undefined,
+  );
+  assert.equal(
+    route("Mengapa langit berwarna biru?", "general", past).input.messages
+      .length,
+    1,
+  );
+  const turns = [
+    { q: "SAP", a: "old", mode: "general" },
+    { q: "CV Pieter", a: "recent", mode: "portfolio" },
+  ];
+  assert.equal(modeHistory(turns, "general").length, 0);
+  assert.deepEqual(modeHistory(turns, "portfolio"), [
+    user("CV Pieter"),
+    assistant("recent"),
+  ]);
+});
+
+test("technical terms are distinct from open-ended questions and unrelated translations", () => {
+  assert.match(
+    route("Apa kepanjangan UI dan UX?").direct.text,
+    /User Interface[\s\S]*User Experience/,
+  );
+  assert.match(
+    route("Kepanjangannya apa?", "auto", [
+      user("Apa itu API?"),
+      assistant("wrong"),
+    ]).direct.text,
+    /Application Programming Interface/,
+  );
+  assert.match(
+    route("What does it stand for?", "general", [
+      user("What is SAP?"),
+      assistant("wrong"),
+    ]).direct.text,
+    /stands for/,
+  );
+  assert.match(
+    route("Mata kuliahnya apa saja?", "general", [
+      user("apa itu AI?"),
+      assistant("..."),
+    ]).direct.text,
+    /visi komputer/,
+  );
+  assert.match(route("Kepanjangannya apa?").direct.text, /Singkatan apa/);
+  assert.equal(route("Bagaimana cara kerja AI?").direct, undefined);
+  assert.equal(route("Jelaskan perbedaan AI dan ML").direct, undefined);
+  assert.equal(
+    route("Terjemahkan aku mencintaimu ke bahasa Inggris.").direct.text,
+    "I love you",
+  );
+  assert.equal(
+    route("Translate to Indonesian: I love you!").direct.text,
+    "Aku sayang kamu",
+  );
+  assert.equal(
+    route("Bahasa Inggrisnya saya rindu kamu?").direct.text,
+    "I miss you",
+  );
+  assert.equal(
+    route("Aku sayang kamu bahasa inggrisnya apa?").direct.text,
+    "I love you",
+  );
+  assert.equal(
+    route("Jelaskan apa itu SAP dalam bahasa Inggris").direct.source,
+    "reference",
+  );
+});
+
+test("arithmetic respects precedence and never evaluates code", () => {
+  for (const [question, expected] of [
+    ["berapa hasil 2+2-8x5?", -36],
+    ["2 + 3 × 4", 14],
+    ["(2+3)*4", 20],
+    ["-3*(-2+4)", -6],
+    ["100 ÷ 5 ÷ 2", 10],
+    ["3 ditambah 2 dikali 7", 17],
+    ["2,5 * 2", 5],
+  ]) {
+    assert.ok(
+      route(question).direct.text.endsWith("**" + expected + "**"),
+      question,
+    );
+  }
+  assert.match(route("1 / (2 - 2)").direct.text, /tidak terdefinisi/);
+  assert.equal(route("1+2; alert('x')").direct, undefined);
+  assert.equal(route("2 + (3").direct, undefined);
 });
 
 test("rejects common credentials before forwarding messages", () => {

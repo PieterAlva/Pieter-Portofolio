@@ -105,11 +105,14 @@ export const Exchange = memo(function Exchange({
       <div className={s.answer}>
         <div className={s.source}>
           <Logo size={28} busy={busy} />
-          {turn.local
-            ? en
-              ? "Portfolio search"
-              : "Pencarian portofolio"
-            : "Pieter AI"}
+          Pieter AI
+          {(turn.local || turn.source === "portfolio") &&
+            (en ? " · Portfolio" : " · Portofolio")}
+          {turn.source === "calculator" &&
+            (en ? " · Calculator" : " · Kalkulator")}
+          {turn.source === "translation" &&
+            (en ? " · Translation" : " · Terjemahan")}
+          {turn.source === "reference" && (en ? " · Glossary" : " · Glosarium")}
           {busy && (
             <span
               className={s.dots}

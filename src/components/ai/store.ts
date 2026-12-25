@@ -10,7 +10,7 @@ import {
   type AgentSettings,
   type ChatInput,
 } from "@/lib/ai/chat";
-import { lookup } from "@/lib/ai/portfolio";
+import { modeHistory, routeChat, type Source } from "@/lib/ai/router";
 
 export const errors = {
   disabled: [
@@ -44,7 +44,9 @@ export type Turn = {
   q: string;
   a: string;
   actions: string[];
-  local: boolean;
+  local?: boolean; // Retain labels for conversations saved before per-turn routing.
+  mode?: Mode;
+  source?: Source;
   error?: keyof typeof errors;
 };
 type Conversation = {
@@ -242,21 +244,17 @@ export async function send(
     lang: en ? "en" : "id",
     mode: state.mode,
     messages: recent([
-      ...previous
-        .filter((t) => t.a && !t.error)
-        .flatMap((t) => [
-          { role: "user" as const, content: t.q },
-          { role: "assistant" as const, content: t.a },
-        ]),
+      ...modeHistory(previous, state.mode),
       { role: "user", content: q },
     ]),
   };
-  const match = lookup(input, settings.expertise);
+  const plan = routeChat(input, settings.expertise);
+  const match = plan.portfolio;
   const turn: Turn = {
     q,
     a: "",
     actions: match?.actions || [],
-    local: !settings.enabled,
+    mode: state.mode,
   };
   function render(busy: boolean) {
     const chats = [
@@ -266,17 +264,14 @@ export async function send(
     update({ chats, active: chat.id, busy }, !busy);
   }
   if (!retry) draft("");
-  if (
-    !settings.enabled ||
-    (settings.selfHosted &&
-      match &&
-      !/\b(compare|bandingkan|contoh kode|example code|suggest|sarankan|analisis|analyze|belajar|learn|recommend|rekomendasi)\b/i.test(
-        q,
-      ))
-  ) {
-    turn.local = true;
-    if (match) turn.a = match.text;
-    else turn.error = "disabled";
+  if (plan.direct || !settings.enabled) {
+    if (plan.direct) {
+      turn.a = plan.direct.text;
+      turn.source = plan.direct.source;
+    } else if (match) {
+      turn.a = match.text;
+      turn.source = "portfolio";
+    } else turn.error = "disabled";
     render(false);
     return;
   }
@@ -288,7 +283,7 @@ export async function send(
   render(true);
   let frame = 0;
   try {
-    turn.error = await stream(input, signal, (delta) => {
+    turn.error = await stream(plan.input, signal, (delta) => {
       turn.a += delta;
       if (!frame)
         frame = requestAnimationFrame(() => {
@@ -311,7 +306,7 @@ export async function send(
       turn.error &&
       ["unavailable", "provider", "rate", "timeout"].includes(turn.error)
     ) {
-      turn.local = true;
+      turn.source = "portfolio";
       turn.a = match.text;
       turn.error = undefined;
     }
