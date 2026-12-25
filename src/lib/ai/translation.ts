@@ -13,11 +13,20 @@ export function translationRequest(question: string): Translation | undefined {
     /^(.+?)\s+bahasa\s+(inggris|indonesia)\s*nya(?:\s+apa)?[?.!]*$/i,
   );
   const name = prefix?.[1] ?? suffix?.[2] ?? reverse?.[2];
-  const text = (prefix?.[2] ?? suffix?.[1] ?? reverse?.[1])
-    ?.trim()
-    .replace(/^["'“‘]|["'”’]\??$/g, "")
-    .trim();
-  if (!name || !text) return;
+  let phrase = (prefix?.[2] ?? suffix?.[1] ?? reverse?.[1])?.trim();
+  if (!name || !phrase) return;
+  // An unquoted statement can be embedded in a question about its translation.
+  if (
+    prefix &&
+    /^(?:apa(?:kah)?|gimana|bagaimana)\s+/i.test(q) &&
+    !/^(?:["'“‘]|(?:apa(?:kah)?|siapa|kenapa|mengapa|bagaimana|gimana|berapa|kapan|(?:di|ke|dari)\s*mana|bisakah|bolehkah|what|who|why|when|where|how|can|could|would|is|are|do|does)\b)/i.test(
+      phrase,
+    )
+  ) {
+    phrase = phrase.replace(/\?+$/, "");
+  }
+  const text = phrase.replace(/^["'“‘]|["'”’]\??$/g, "").trim();
+  if (!text) return;
   if (
     !prefix &&
     !reverse &&

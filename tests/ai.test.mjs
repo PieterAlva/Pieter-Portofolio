@@ -25,6 +25,7 @@ registerHooks({
 });
 const { lookup, linkFor } = await import("../src/lib/ai/portfolio.ts");
 const { routeChat, modeHistory } = await import("../src/lib/ai/router.ts");
+const { translationRequest } = await import("../src/lib/ai/translation.ts");
 const { answer, deltas, instructions } =
   await import("../src/lib/ai/provider.ts");
 
@@ -258,6 +259,29 @@ test("follow-ups only retain relevant conversation context", () => {
     user("CV Pieter"),
     assistant("recent"),
   ]);
+});
+
+test("translations separate the outer question from the original punctuation", () => {
+  assert.deepEqual(
+    translationRequest(
+      "Apa bahasa Inggrisnya saya sedang belajar di perpustakaan?",
+    ),
+    { target: "en", text: "saya sedang belajar di perpustakaan" },
+  );
+  for (const phrase of [
+    "Kapan kamu datang?",
+    "Di mana kelasnya?",
+    "Apa kabar?",
+  ]) {
+    assert.equal(
+      translationRequest("Apa bahasa Inggrisnya " + phrase)?.text,
+      phrase,
+    );
+  }
+  assert.equal(
+    translationRequest('Apa bahasa Inggrisnya "Kamu datang?"?')?.text,
+    "Kamu datang?",
+  );
 });
 
 test("technical terms are distinct from open-ended questions and unrelated translations", () => {
