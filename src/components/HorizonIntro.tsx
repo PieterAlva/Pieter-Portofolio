@@ -159,18 +159,20 @@ export function HorizonIntro() {
         if (cancelled || opening) return;
         opening = true;
         intro.dataset.exit = portal ? "portal" : "fade";
-        after(reduced ? 160 : portal ? 660 : 470, dismiss);
+        after(reduced ? 160 : portal ? 910 : 710, dismiss);
       };
       ready.then(() => {
         if (cancelled || opening) return;
-        // CSS may start later than the inline script. Count only visible scene time.
-        const clock = intro.querySelector(`.${s.hold}`)?.getAnimations?.()[0];
+        intro.dataset.ready = "";
+        // The sky starts at first paint. Leave the full text still for two
+        // seconds after the last line finishes entering at 2.32s.
+        const clock = intro.querySelector(`.${s.sky} svg`)?.getAnimations?.()[0];
         const elapsed = Number(clock?.currentTime ?? performance.now() - started);
-        after((reduced ? 200 : 1600) - elapsed, reveal);
+        after((reduced ? 200 : 4400) - elapsed, reveal);
       });
       const elapsed = performance.now() - started;
-      after((reduced ? 550 : 4620) - elapsed, reveal);
-      after((reduced ? 850 : 5550) - elapsed, dismiss);
+      after((reduced ? 550 : 5000) - elapsed, reveal);
+      after((reduced ? 850 : 5950) - elapsed, dismiss);
       window.addEventListener("keydown", skip);
       window.addEventListener("pagehide", dismiss);
     }

@@ -64,7 +64,7 @@ export default function RootLayout({
             __html: `(()=>{const d=document.documentElement;
               if(location.pathname!=='/ai'){
                 d.dataset.papIntro=performance.now();
-                setTimeout(()=>delete d.dataset.papIntro,matchMedia('(prefers-reduced-motion: reduce)').matches?850:5600);
+                setTimeout(()=>delete d.dataset.papIntro,matchMedia('(prefers-reduced-motion: reduce)').matches?850:6000);
               }
               try{if(localStorage.pieter_theme==='light')d.dataset.theme='light';if(localStorage.pieter_lang==='en')d.lang='en'}catch{}
             })()`,
