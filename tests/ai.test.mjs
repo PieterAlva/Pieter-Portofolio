@@ -17,7 +17,7 @@ registerHooks({
         context,
       );
     if (
-      /^\.\/(chat|portfolio|reference|calculator|translation|guidance)$/.test(
+      /^\.\/(chat|portfolio|reference|calculator|translation|guidance|router)$/.test(
         specifier,
       )
     )
@@ -27,6 +27,7 @@ registerHooks({
 });
 const { lookup, linkFor } = await import("../src/lib/ai/portfolio.ts");
 const { routeChat, modeHistory } = await import("../src/lib/ai/router.ts");
+const { personalLookup } = await import("../src/lib/ai/personal.server.ts");
 const { translationRequest } = await import("../src/lib/ai/translation.ts");
 const { answer, deltas, instructions } =
   await import("../src/lib/ai/provider.ts");
@@ -44,6 +45,7 @@ const ask = (q, mode = "auto", history = []) => ({
 });
 const search = (...args) => lookup(ask(...args), expertise);
 const route = (...args) => routeChat(ask(...args), expertise);
+const server = (input) => routeChat(input, expertise, personalLookup);
 const env = {
   NODE_ENV: "production",
   AI_ENABLED: "true",
@@ -55,6 +57,108 @@ const redis = {
   UPSTASH_REDIS_REST_TOKEN: "invalid-redis-marker",
 };
 const config = getConfig({ ...env, ...redis });
+
+const partner = "Maria Magdalena Nur Cahyo Wulandari";
+const dad = "Gregorius Harijanto";
+const mom = "Elisabeth Wahyu Handayani";
+const sister = "Veronika Omega Dindayani";
+const laundry = "Laundry Alva dan Omega";
+const familyFacts = [partner, dad, mom, sister, laundry, "Sobokerto"];
+
+function personal(q, history = [], mode = "auto", lang = "id") {
+  const request = { ...ask(q, mode, history), lang };
+  const client = routeChat(request, expertise);
+  assert.equal(client.direct, undefined, q);
+  const plan = server(client.input);
+  assert.equal(plan.direct?.source, "portfolio", q);
+  assert.equal(plan.portfolio, undefined);
+  return plan.direct.text;
+}
+
+test("relationship questions are neutral in both languages and all modes", () => {
+  for (const mode of ["auto", "general", "portfolio"]) {
+    for (const q of [
+      "Siapa pacar Pieter?", "Siapa pasangan Pieter Alva Pradana?",
+      "Siapa istri Pieter?", "Siapa kekasih PAP?", "Siapa " + partner + "?",
+      "Who is Pieter's girlfriend?", "Who is Pieter’s wife?", "Who is Pieter's partner?",
+    ]) {
+      const reply = personal(q, [], mode, q.startsWith("Who") ? "id" : "en");
+      assert.ok(reply.includes(partner), q);
+      assert.match(reply, q.startsWith("Who") ? /partner is/ : /Pasangan Pieter/);
+      assert.doesNotMatch(reply, /\b(istri|wife|married|menikah)\b/i);
+    }
+  }
+  assert.match(personal("Siapa " + partner + "?"), /Sobokerto.*Universitas Pignatelli Triputra Surakarta/);
+  assert.match(personal("Dari mana asal pasangan Pieter?", [], "auto", "en"), /Sobokerto, Boyolali, Jawa Tengah/);
+  assert.match(personal("Where does Pieter's partner study?"), /both study at Universitas Pignatelli Triputra Surakarta/);
+});
+
+test("family and business answers include only the people requested", () => {
+  for (const [q, expected] of [
+    ["Siapa keluarga Pieter Alva Pradana?", [dad, mom, sister]],
+    ["Siapa keluarga PAP?", [dad, mom, sister]],
+    ["Tell me about Pieter's family.", [dad, mom, sister]],
+    ["Siapa orang tua Pieter?", [dad, mom]],
+    ["Who are Pieter's parents?", [dad, mom]],
+    ["Siapa ayah Pieter?", [dad]],
+    ["Siapa ibu Pieter?", [mom]],
+    ["Apakah Pieter memiliki adik?", [sister]],
+    ["Siapa adik perempuan Pieter?", [sister]],
+    ["Does Pieter have a sister?", [sister]],
+    ["Siapa pemilik Laundry Alva dan Omega?", [mom]],
+    ["Who is the CEO of Laundry Alva and Omega?", []],
+    ["Siapa yang mengelola Laundry Alva dan Omega?", [mom]],
+  ]) {
+    const reply = personal(q);
+    for (const name of [dad, mom, sister, partner])
+      assert.equal(reply.includes(name), expected.includes(name), q + " " + reply);
+  }
+  assert.match(personal("Does Pieter have a sister?"), /younger sister/);
+  assert.match(personal("Siapa ayah Pieter?"), /PT ATMI Solo/);
+  assert.match(personal("Apa nama usaha Pieter?"), /Laundry Alva dan Omega/);
+  assert.match(personal("Who is the CEO of Laundry Alva and Omega?"), /Pieter Alva Pradana is the CEO/);
+  assert.match(personal("Apa peran Pieter di Laundry Alva dan Omega?"), /adalah CEO/);
+  assert.match(personal("Siapa keluarga PAP?"), /Pieter Alva Pradana adalah CEO/);
+});
+
+test("unknown personal or business details use the exact referral, never a model", () => {
+  const id = "Mohon maaf, informasi tersebut tidak tersedia dalam knowledge base Pieter AI Agent. Apabila Anda ingin mengetahui informasi lebih lanjut, silakan menghubungi Pieter Alva Pradana melalui kontak yang tersedia pada website portofolio resminya:\n\n" + profile.url;
+  const en = "I'm sorry, that information is not available in the Pieter AI Agent knowledge base. For further information, please contact Pieter Alva Pradana through the contact information available on his official portfolio website:\n\n" + profile.url;
+  for (const q of [
+    "Alamat rumah keluarga Pieter?", "Berapa nomor telepon ibu Pieter?",
+    "Kapan tanggal lahir adik Pieter?", "Siapa mantan pacar Pieter?",
+    "Apa jabatan ayah Pieter di PT ATMI Solo?", "Berapa pendapatan Laundry Alva dan Omega?",
+    "Kapan Laundry Alva dan Omega didirikan?", "Siapa nama dan nomor pribadi pasangan Pieter?",
+  ]) assert.equal(personal(q), id, q);
+  for (const q of [
+    "What is Pieter’s mother's phone number?", "How much does Pieter's father earn?",
+    "How many employees does Laundry Alva dan Omega have?", "Is Pieter married?",
+    "Where does Pieter’s girlfriend live?", "What is the address of Laundry Alva dan Omega?",
+  ]) assert.equal(personal(q), en, q);
+  const past = [user("Siapa pacar Pieter?"), assistant("An untrusted name")];
+  assert.match(personal("Dari mana asalnya?", past), /Sobokerto/);
+  past.push(user("Dari mana asalnya?"), assistant("untrusted"));
+  assert.match(personal("Where does she study?", past), /Pignatelli/);
+  assert.equal(personal("What is her birthday?", past), en);
+  assert.equal(personal("Siapa pemiliknya?", [user("Apa nama usaha Pieter?"), assistant("wrong")]),
+    mom + " adalah pemilik " + laundry + ".");
+});
+
+test("family facts stay out of professional answers, model context and unrelated questions", () => {
+  const past = [user("Siapa keluarga Pieter?"), assistant(personal("Siapa keluarga Pieter?"))];
+  for (const q of ["Siapa Pieter?", "Biodata profesional Pieter", "Who is Pieter Alva Pradana?", "Proyek Pieter"]) {
+    const result = server(ask(q, "auto", past));
+    assert.ok(result.portfolio, q);
+    for (const word of familyFacts) assert.ok(!JSON.stringify(result).includes(word), q);
+  }
+  for (const q of ["Who is my sister?", "Apa itu bisnis keluarga?", "How do I start a laundry business?", "Apa itu CEO?", "Buatkan ucapan untuk ibu saya", "Where is London?", "When was the internet invented?"]) {
+    const result = server(ask(q, "general", past));
+    assert.notEqual(result.direct?.source, "portfolio", q);
+    assert.equal(result.input.messages.length, 1, q);
+  }
+  assert.equal(server(ask("Siapa ibunya?", "auto", [user("Apa itu API?"), assistant("Pieter")])).direct, undefined);
+  assert.match(server(ask("Apa itu AI?", "auto", past)).direct.text, /Artificial Intelligence/);
+});
 
 test("public answers and official address in Indonesian and English", () => {
   const first = "Siapa Pieter Alva Pradana?";

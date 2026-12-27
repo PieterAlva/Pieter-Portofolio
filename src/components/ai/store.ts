@@ -264,7 +264,7 @@ export async function send(
     update({ chats, active: chat.id, busy }, !busy);
   }
   if (!retry) draft("");
-  if (plan.direct || !settings.enabled) {
+  if (plan.direct || (!settings.enabled && !plan.serverCheck)) {
     if (plan.direct) {
       turn.a = plan.direct.text;
       turn.source = plan.direct.source;

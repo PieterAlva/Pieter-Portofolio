@@ -11,7 +11,50 @@ type Result = {
   input: ChatInput;
   direct?: Direct;
   portfolio?: ReturnType<typeof lookup>;
+  serverCheck?: boolean;
 };
+type PersonalLookup = (input: ChatInput) => { text?: string; reset?: boolean };
+
+// Only intent cues belong in the browser. Names and answers live in the API.
+export const personalCue =
+  /\b(?:keluarga|ortu|orang\s*tua|ayah|bapak|papa|ibu|mama|adik|kakak|saudara|anak|kakek|nenek|pasangan|pacar|kekasih|istri|isteri|suami|mantan|tunangan|hubungan|menikah|nikah|jomblo|bisnis|usaha|laundry|pemilik|pengelola|ceo|gaji|umur|usia|lahir|ultah|ulang tahun|alamat rumah|pribadi|keuangan|family|parents?|father|mother|dad|mom|mum|siblings?|sisters?|brothers?|children|girlfriend|wife|partner|spouse|boyfriend|husband|married|marriage|dating|relationship|business|owner|salary|birthday|birth|age|home address|private)(?:nya)?\b/i;
+
+export const personalDetail =
+  /\b(alamat|nomor|no hp|ponsel|telepon|pendapatan|omzet|lahir|karyawan|pegawai|didirikan|address|phone|birthday|salary|employees|founded|revenue)\b/i;
+export const personalFollowUp =
+  /\b(\w+nya|nya|dia|ia|beliau|keduanya|mereka|tadi|tersebut|he|she|they|his|her|their|its|it|them)\b|^(?:lebih lanjut|tell me more|di ?mana kuliah|dari ?mana asal|kapan didirikan|siapa (?:pemilik|ceo)|who (?:is the (?:owner|ceo)|owns it))[?!. ]*$/i;
+
+function checkOnServer(input: ChatInput, person: boolean) {
+  const q = input.messages.at(-1)!.content.trim();
+  if (personalCue.test(q)) return true;
+  if (
+    personalDetail.test(q) &&
+    !/\b(website|situs|url|web|kontak|contact)\b/i.test(q)
+  )
+    return true;
+  if (person) return false;
+  if (
+    personalFollowUp.test(q) &&
+    input.messages
+      .slice(0, -1)
+      .some(
+        (m) =>
+          m.role === "user" &&
+          (personalCue.test(m.content) ||
+            (/\b(siapa|who|tentang|about)\b/i.test(m.content) &&
+              !/\b(pieter|pap|alva pradana)\b/i.test(m.content))),
+      )
+  )
+    return true;
+  // An explicit name may otherwise get Pieter's bio in Portfolio mode.
+  return (
+    /\b(siapa|who|tell me about|ceritakan tentang)\b/i.test(q) ||
+    (input.mode === "portfolio" &&
+      /\b(profil|tentang|about|pendidikan|kuliah|kontak|contact|education|study|studies|campus)\b.+\s\w+/i.test(
+        q,
+      ))
+  );
+}
 
 // A mode change starts a fresh context without deleting anything from the visible chat.
 export function modeHistory(
@@ -59,7 +102,11 @@ function scoped(input: ChatInput) {
 
 // Both the widget and the API run this decision. The server never trusts an
 // answer, a source label or a navigation target supplied by the browser.
-export function routeChat(request: ChatInput, expertise: Expertise): Result {
+export function routeChat(
+  request: ChatInput,
+  expertise: Expertise,
+  personal?: PersonalLookup,
+): Result {
   const current = request.messages.at(-1)!;
   const q =
     current.content
@@ -86,14 +133,27 @@ export function routeChat(request: ChatInput, expertise: Expertise): Result {
       direct: { source: "calculator", text: arithmetic },
     };
 
-  const input = scoped({
+  const conversation = {
     ...request,
     messages: [...request.messages.slice(0, -1), latest],
-  });
+  };
   const person =
     /\b(?:pieter|pap|alva pradana)\b/i.test(q) && !/\bpap smear\b/i.test(q);
+  const decision = personal?.(conversation);
+  if (decision?.text)
+    return {
+      input: standalone,
+      direct: { source: "portfolio", text: decision.text },
+    };
+  const input = decision?.reset ? standalone : scoped(conversation);
   const reference = referenceAnswer(input.messages, en ? "en" : "id");
   const explicitProfile = person && !/\bpieter ai\b/i.test(q);
+  if (
+    !personal &&
+    (!reference || personalCue.test(q)) &&
+    checkOnServer(conversation, person)
+  )
+    return { input: conversation, serverCheck: true };
   if (reference && (!explicitProfile || input.mode === "general")) {
     return {
       input: standalone,

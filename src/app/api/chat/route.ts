@@ -2,6 +2,7 @@ import { maxBytes, validInput } from "@/lib/ai/chat";
 import { getConfig } from "@/lib/ai/config";
 import { expertise } from "@/lib/ai/settings";
 import { routeChat } from "@/lib/ai/router";
+import { personalLookup } from "@/lib/ai/personal.server";
 import { allow } from "@/lib/ai/rate";
 import { answer } from "@/lib/ai/provider";
 import { qwen } from "@/lib/ai/qwen";
@@ -40,8 +41,6 @@ export async function POST(request: Request) {
   if (headers.get("content-type")?.split(";")[0].trim() !== "application/json")
     return reject(415);
   if (Number(headers.get("content-length")) > maxBytes) return reject(413);
-  const config = getConfig();
-  if (!config) return reject(503);
   let input: unknown;
   try {
     input = await readInput(request);
@@ -49,7 +48,7 @@ export async function POST(request: Request) {
     return reject(e instanceof RangeError ? 413 : 400);
   }
   if (!validInput(input)) return reject(400);
-  const plan = routeChat(input, expertise);
+  const plan = routeChat(input, expertise, personalLookup);
   if (plan.direct) {
     return new Response(
       JSON.stringify({ delta: plan.direct.text }) + '\n{"done":true}\n',
@@ -62,6 +61,8 @@ export async function POST(request: Request) {
       },
     );
   }
+  const config = getConfig();
+  if (!config) return reject(503);
   try {
     if (!(await allow(config, request))) return reject(429);
   } catch {
