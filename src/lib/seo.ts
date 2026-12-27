@@ -5,7 +5,7 @@ import { projects, type Project } from "@/data/projects";
 
 export const siteName = publicName;
 export const homeTitle = `${siteName} | ${profile.profession}`;
-export const description = biography.id;
+export const description = `Portofolio resmi ${publicName}, mahasiswa ${school[0][2]} di ${school[0][4]}. Jelajahi proyek web, aplikasi mobile, desain UI/UX, dan pengalaman Pieter.`;
 
 export function siteUrl(path: string) {
   return new URL(path, profile.url).href;

@@ -314,7 +314,14 @@ test("technical terms are distinct from open-ended questions and unrelated trans
   );
   assert.match(route("Kepanjangannya apa?").direct.text, /Singkatan apa/);
   assert.equal(route("Bagaimana cara kerja AI?").direct, undefined);
-  assert.equal(route("Jelaskan perbedaan AI dan ML").direct, undefined);
+  assert.match(
+    route("Jelaskan perbedaan AI dan ML").direct.text,
+    /bagian dari AI/,
+  );
+  assert.equal(
+    route("Jelaskan perbedaan AI dan ML untuk proyek akhir saya").direct,
+    undefined,
+  );
   assert.equal(
     route("Terjemahkan aku mencintaimu ke bahasa Inggris.").direct.text,
     "I love you",
@@ -358,6 +365,29 @@ test("the glossary explains definitions and leaves full tasks for the model", ()
   assert.match(prompt, /Bandingkan/);
   assert.match(prompt, /Artificial Intelligence/);
   assert.match(prompt, /Machine Learning/);
+});
+
+test("comparison questions cover both terms, their relationship and a concrete example", () => {
+  for (const mode of ["auto", "general", "portfolio"]) {
+    const q =
+      "Jelaskan perbedaan AI dan machine learning dengan satu contoh sederhana.";
+    const text = route(q, mode).direct.text;
+    assert.match(text, /Artificial Intelligence/);
+    assert.match(text, /Machine learning.*bagian dari AI/);
+    assert.match(text, /spam/);
+    assert.match(
+      route("What is the difference between UX and UI?", mode).direct.text,
+      /Pay button/,
+    );
+    assert.match(
+      route("Apa bedanya HTML dan CSS?", mode).direct.text,
+      /tombol/,
+    );
+    assert.equal(
+      route("Bandingkan UI dan UX dengan 3 contoh", mode).direct,
+      undefined,
+    );
+  }
 });
 
 test("follow-ups retain the topic, fresh questions and translations reset it", () => {

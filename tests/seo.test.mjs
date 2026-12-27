@@ -26,6 +26,12 @@ test("the site and all project pages attribute the same professional identity", 
   const [site, page] = profileSchema()["@graph"];
   const person = page.mainEntity;
   assert.equal(page["@type"], "ProfilePage");
+  assert.ok(
+    page.description.startsWith(
+      `Portofolio resmi ${profile.name} (${profile.initials})`,
+    ),
+  );
+  assert.ok(page.description.includes(school[0][4]));
   assert.equal(page.isPartOf["@id"], site["@id"]);
   assert.equal(person["@id"], profile.url + "#person");
   assert.equal(person["@type"], "Person");

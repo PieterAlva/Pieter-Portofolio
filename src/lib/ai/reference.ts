@@ -101,10 +101,18 @@ export function conceptNotes(text: string, en: boolean) {
     .join("\n");
 }
 
+function abbreviate(q: string) {
+  return q
+    .replace(/\b(?:artificial intelligence|kecerdasan buatan)\b/gi, "AI")
+    .replace(/\b(?:machine learning|pembelajaran mesin)\b/gi, "ML")
+    .replace(/\buser interface\b/gi, "UI")
+    .replace(/\buser experience\b/gi, "UX");
+}
+
 function terms(q: string) {
   return [
     ...new Set(
-      (q.match(/\b[a-z]{2,5}\b/gi) ?? [])
+      (abbreviate(q).match(/\b[a-z]{2,5}\b/gi) ?? [])
         .filter((word) => word.toLowerCase() !== "it" || word === "IT")
         .map((word) =>
           word.toLowerCase() === "iot" ? "IoT" : word.toUpperCase(),
@@ -112,6 +120,42 @@ function terms(q: string) {
         .filter((word) => names.has(word)),
     ),
   ];
+}
+
+// Only resolve a comparison locally when we can address the entire request.
+// Qualifiers like "in Python" or "for my project" need the full model.
+const comparisons: Record<string, [string, string]> = {
+  "AI/ML": [
+    "**AI (Artificial Intelligence)** adalah bidang yang mencakup sistem yang melakukan tugas seperti mengenali pola atau mengambil keputusan. **Machine learning (ML)** adalah bagian dari AI yang mempelajari pola dari data. AI juga bisa bekerja dengan aturan yang ditulis manusia.\n\nMisalnya, penyaring spam berbasis aturan menandai email yang memuat frasa tertentu. Penyaring berbasis ML belajar dari contoh email yang sudah ditandai sebagai spam atau bukan spam.",
+    "**Artificial intelligence (AI)** is the broader field of building systems that perform tasks such as recognising patterns or making decisions. **Machine learning (ML)** is a branch of AI that learns patterns from data. AI can also use hand-written rules.\n\nFor example, a rule-based spam filter flags emails containing specific phrases. An ML filter learns from examples of emails labelled as spam or legitimate.",
+  ],
+  "UI/UX": [
+    "**UI (User Interface)** adalah bagian produk yang dilihat dan digunakan. **UX (User Experience)** adalah pengalaman seseorang saat menyelesaikan tugas dengan produk itu.\n\nPada aplikasi pemesanan, warna dan posisi tombol Bayar termasuk UI. Kemudahan mengecek total dan menyelesaikan pembayaran termasuk UX.",
+    "**UI (User Interface)** is what people see and interact with. **UX (User Experience)** is the experience of completing a task with the product.\n\nFor example, the colour and position of a Pay button are UI. How easy it is to check the total and complete the purchase is UX.",
+  ],
+  "CSS/HTML": [
+    "**HTML** menyusun isi halaman web. **CSS** mengatur tampilannya. Misalnya, HTML membuat tombol, sedangkan CSS menentukan warna, ukuran, dan jarak tombol itu.",
+    "**HTML** defines the content and structure of a web page. **CSS** controls its presentation. For example, HTML creates a button and CSS sets its colour, size and spacing.",
+  ],
+};
+
+function comparison(q: string, keys: string[], en: boolean) {
+  if (
+    keys.length !== 2 ||
+    !/\b(beda|bedanya|perbedaan|bandingkan|vs|versus|compare|difference|differ)\b/i.test(
+      q,
+    )
+  )
+    return;
+  const pair = comparisons[[...keys].sort().join("/")];
+  if (!pair) return;
+  const rest = abbreviate(q)
+    .replace(
+      /\b(ai|ml|ui|ux|html|css|apa|itu|jelaskan|tolong|antara|dan|dengan|satu|contoh|sederhana|singkat|secara|beri|berikan|beda|bedanya|perbedaan|bandingkan|vs|versus|what|is|the|how|do|compare|difference|differ|between|and|please|explain|give|with|a|an|one|simple|example)\b/gi,
+      "",
+    )
+    .replace(/[\s.,!?-]/g, "");
+  if (!rest) return pair[en ? 1 : 0];
 }
 const expansion =
   /\b(kepanjangan|panjangnya|singkatan|kepanjangan(?:nya)?|stands? for|full (?:form|name)|expand|abbreviation)\b/i;
@@ -137,7 +181,7 @@ export function termFollowUp(q: string) {
 
 export function referenceAnswer(messages: Message[], lang: Language) {
   const raw = messages.at(-1)!.content.trim();
-  const q = normalize(raw);
+  const q = normalize(abbreviate(raw));
   const en = lang === "en";
   const wantsCourses = courses.test(q);
   const follow = termFollowUp(raw);
@@ -151,6 +195,8 @@ export function referenceAnswer(messages: Message[], lang: Language) {
     }
   }
   const keys = terms(subject);
+  const contrast = comparison(q, keys, en);
+  if (contrast) return contrast;
   if (!keys.length) {
     if (
       subject === raw &&
