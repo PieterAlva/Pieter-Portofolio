@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { PreferencesProvider } from "@/components/PreferencesProvider";
+import { HorizonIntro } from "@/components/HorizonIntro";
 import { SiteShell } from "@/components/ai/SiteShell";
 import { agentSettings } from "@/lib/ai/settings";
 import { profile } from "@/data/portfolio";
@@ -50,13 +51,28 @@ export default function RootLayout({
   return (
     <html lang="id" suppressHydrationWarning>
       <head>
+        <style>{`
+          #pap-intro { display:none }
+          html[data-pap-intro] { background:#040407 }
+          html[data-pap-intro] #pap-intro {
+            display:block; position:fixed; inset:0; z-index:1000; overflow:hidden;
+            background-color:#040407; overscroll-behavior:none; touch-action:none
+          }
+        `}</style>
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{const d=document.documentElement;if(localStorage.pieter_theme==='light')d.dataset.theme='light';if(localStorage.pieter_lang==='en')d.lang='en'}catch{}`,
+            __html: `(()=>{const d=document.documentElement;
+              if(location.pathname!=='/ai'){
+                d.dataset.papIntro=performance.now();
+                setTimeout(()=>delete d.dataset.papIntro,matchMedia('(prefers-reduced-motion: reduce)').matches?850:5600);
+              }
+              try{if(localStorage.pieter_theme==='light')d.dataset.theme='light';if(localStorage.pieter_lang==='en')d.lang='en'}catch{}
+            })()`,
           }}
         />
       </head>
       <body className={manrope.className}>
+        <HorizonIntro />
         <PreferencesProvider>
           <SiteShell settings={agentSettings()}>{children}</SiteShell>
         </PreferencesProvider>

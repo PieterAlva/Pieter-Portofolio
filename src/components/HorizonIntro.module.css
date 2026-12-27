@@ -1,0 +1,363 @@
+/* All layers, including the portal, share the emblem's optical centre. */
+.intro {
+  --span: min(128vw, 92svh, 950px);
+  --axis: calc(50% - min(12svh, 125px));
+  --ease: cubic-bezier(.19, .78, .21, 1);
+  --gold: #ffbf4b;
+  color: #fff9ed;
+  text-align: center;
+  user-select: none;
+  isolation: isolate;
+  contain: strict;
+}
+.sky,
+.sky svg,
+.intro::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.sky {
+  background:
+    radial-gradient(ellipse 44% 38% at 50% var(--axis), #bd710f3d, #9f4d0912 54%, transparent),
+    radial-gradient(ellipse at 50% var(--axis), #151112, #040407 76%);
+  animation: dawn .7s ease-out both;
+}
+.sky svg {
+  animation: drift 14s ease-in-out infinite alternate;
+}
+.glints {
+  animation: glint 2.4s ease-in-out infinite alternate;
+}
+.horizon {
+  position: absolute;
+  top: calc(var(--axis) + var(--span) * .07);
+  left: 50%;
+  width: max(145vw, 920px);
+  height: max(95vw, 700px);
+  border-radius: 50%;
+  transform: translateX(-50%);
+  background:
+    radial-gradient(ellipse 24% 9% at 50% 0, #da800d28, transparent),
+    linear-gradient(#0e0b0a, #060609 15%, #040407 32%);
+  border-top: 1px solid #ffd47c;
+  box-shadow:
+    0 -1px 4px #ffbe50aa, 0 -5px 19px #ff91004d, 0 -16px 68px #f6880033,
+    inset 0 2px 12px #ffa4212b, inset 0 12px 50px #dd720719;
+  animation: rise 1.2s var(--ease) .22s both;
+}
+.horizon::before,
+.horizon::after {
+  content: "";
+  position: absolute;
+  border-radius: inherit;
+}
+.horizon::before {
+  inset: -11px -34px;
+  border-top: 1px solid #ffb93b3b;
+}
+.horizon::after {
+  width: 100vw;
+  left: 50%;
+  top: -1px;
+  height: 2px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent 12%, #ffc04844 35%, #ffedbd, #ffc04844 65%, transparent 88%);
+  box-shadow: 0 0 38px #ffab16;
+}
+.sky::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 58% 60% at 50% var(--axis), transparent 29%, #04040780 67%, #040407f5);
+}
+@keyframes dawn { from { opacity: 0 } }
+@keyframes drift { to { transform: translate3d(1%, -2%, 0) scale(1.05) } }
+@keyframes glint { from { opacity: .32 } to { opacity: .9 } }
+@keyframes rise {
+  from { opacity: 0; transform: translate(-50%, 6%) scale(.86) }
+}
+
+.stage {
+  position: absolute;
+  width: var(--span);
+  aspect-ratio: 800 / 360;
+  left: 50%;
+  top: var(--axis);
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+}
+.stage > * {
+  grid-area: 1 / 1;
+}
+.stage::before {
+  content: "";
+  position: absolute;
+  top: 65.55%;
+  width: 100%;
+  height: 50%;
+  background:
+    radial-gradient(ellipse 10% 6% at 37% 50%, #ffedae, #ffb11155 34%, transparent),
+    radial-gradient(ellipse 24% 32% at 37% 50%, #ff95004a, transparent),
+    radial-gradient(ellipse 8% 4% at 63% 50%, #ffdf8d, #ffac1555 34%, transparent),
+    radial-gradient(ellipse 16% 22% at 63% 50%, #ff910044, transparent);
+  transform: translateY(-50%);
+  animation: dawn .6s .48s both;
+}
+.orrery {
+  position: relative;
+  width: 100%;
+  overflow: visible;
+}
+/* The SVG's negative viewBox places its centre at the local origin (0,0). */
+.converge {
+  animation: converge .66s var(--ease) .31s both;
+}
+.tracks {
+  animation: tilt 8s ease-in-out infinite alternate;
+}
+.comet {
+  animation: orbit 4.4s linear -1.2s infinite;
+}
+.tracks > g:nth-child(2) .comet {
+  animation-duration: 3.3s;
+  animation-delay: -2.62s;
+}
+.tracks > g:nth-child(3) .comet {
+  animation-duration: 5.8s;
+  animation-delay: -.75s;
+}
+.wave {
+  opacity: 0;
+  animation: wave 2.65s ease-out .52s infinite both;
+}
+.wave + .wave {
+  animation-delay: .84s;
+}
+.dust {
+  stroke: #ffd069;
+  stroke-linecap: round;
+  stroke-width: 2.8;
+  animation: gather .8s var(--ease) both, stardust 19s linear .8s infinite;
+}
+.core {
+  width: 43%;
+  aspect-ratio: 1;
+  background: radial-gradient(closest-side, #fff7b5 0%, #ffb222 3%, #ec820d54 15%, #ff910019 45%, transparent);
+  animation: kindle 1.22s ease-out both;
+}
+.core::before {
+  content: "";
+  display: block;
+  position: relative;
+  top: 50%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #ffefb6, transparent);
+}
+@keyframes gather {
+  0% { transform: scale(2.15) rotate(-13deg); opacity: 0 }
+  24% { opacity: .95 }
+  64% { transform: scale(.54); opacity: .25 }
+  100% { transform: scale(1); opacity: .88 }
+}
+@keyframes stardust { to { transform: rotate(360deg) } }
+@keyframes kindle {
+  0% { transform: scale(.1); opacity: 0 }
+  36% { transform: scale(.8); opacity: .95 }
+  65% { transform: scale(1.25); opacity: .8 }
+  100% { transform: scale(1.7); opacity: 0 }
+}
+@keyframes converge {
+  from { transform: scale(.22) rotate(-21deg); opacity: 0 }
+}
+@keyframes orbit { from { stroke-dashoffset: 0 } to { stroke-dashoffset: -100 } }
+@keyframes tilt { from { transform: rotate(-2deg) } to { transform: rotate(7deg) } }
+@keyframes wave {
+  0% { opacity: 0; transform: scale(.9) }
+  10% { opacity: .28 }
+  65%, 100% { opacity: 0; transform: scale(1.65) }
+}
+
+.signature {
+  width: 20.8%;
+  line-height: 0;
+  animation: materialise .55s var(--ease) .72s backwards;
+}
+.mark {
+  width: 100%;
+  overflow: visible;
+  animation: breathe 2.8s ease-in-out 1.24s infinite alternate;
+}
+.ink path {
+  fill: url(#pap-silver);
+  stroke: #ffdc89;
+  stroke-width: .58;
+  stroke-dasharray: 180;
+  animation: trace .46s ease-out .73s both;
+}
+.ink path:nth-child(2) {
+  fill: url(#pap-gold);
+  animation-delay: .79s;
+}
+.ink path:last-child { animation-delay: .85s }
+.sheen {
+  fill: #fffae0;
+  --accent: #fff7ca;
+  animation: polish .62s ease-in-out 1.06s both;
+}
+@keyframes materialise { from { opacity: 0; transform: scale(.75) } }
+@keyframes trace {
+  0% { fill-opacity: 0; stroke-dashoffset: 180 }
+  55% { fill-opacity: .15; stroke-opacity: 1 }
+  100% { fill-opacity: 1; stroke-opacity: 0; stroke-dashoffset: 0 }
+}
+@keyframes polish {
+  from { clip-path: polygon(-20% 0, 0 0, -14% 100%, -34% 100%); opacity: 0 }
+  45% { opacity: .8 }
+  to { clip-path: polygon(115% 0, 135% 0, 121% 100%, 101% 100%); opacity: 0 }
+}
+@keyframes breathe {
+  from { transform: scale(1); filter: drop-shadow(0 0 6px #ffae211f) }
+  to { transform: scale(1.025); filter: drop-shadow(0 0 12px #ffae214f) }
+}
+
+.copy {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(var(--axis) + var(--span) * .23);
+  line-height: 1.32;
+}
+.copy > div { overflow: hidden }
+.copy > div > div { animation: unveil .44s var(--ease) var(--delay) both }
+.kicker {
+  --delay: 1s;
+  color: var(--gold);
+  font-size: clamp(10px, 1.45svh, 14px);
+  font-weight: 750;
+}
+.copy > .kicker > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.4em;
+  letter-spacing: .34em;
+  animation-name: unveil, track;
+}
+.kicker > div::before,
+.kicker > div::after {
+  content: "";
+  width: min(10vw, 75px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #ffcd71);
+}
+.kicker > div::after { transform: scaleX(-1) }
+.title {
+  --delay: 1.08s;
+  margin-top: min(1.15svh, 14px);
+  font-weight: 620;
+  font-size: min(7.7vw, 7.6svh, 80px);
+  letter-spacing: -.043em;
+  word-spacing: .035em;
+}
+.title span {
+  color: var(--gold);
+  background: linear-gradient(113deg, #ffdf94, #ffae22 80%);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.name {
+  --delay: 1.18s;
+  margin-top: min(2svh, 20px);
+  font-weight: 650;
+  font-size: clamp(16px, 2.65svh, 28px);
+  letter-spacing: -.025em;
+}
+.role {
+  --delay: 1.25s;
+  margin-top: .45em;
+  color: #b9b6b1;
+  font-size: clamp(12px, min(3.7vw, 2svh), 18px);
+  font-weight: 500;
+}
+.hold {
+  position: absolute;
+  bottom: max(4.5svh, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 12px;
+  color: #cac5ba;
+  white-space: nowrap;
+  overflow: hidden;
+  padding-top: 10px;
+  background: linear-gradient(#ffce7b38 0 0) top / 100% 1px no-repeat;
+  animation: dawn .3s 1.68s backwards;
+}
+.hold::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  animation: loading 1.4s ease-in-out infinite;
+}
+@keyframes track { from { letter-spacing: .58em } }
+@keyframes unveil { from { opacity: 0; transform: translateY(110%) } }
+@keyframes loading { from { transform: translateX(-100%) } to { transform: translateX(100%) } }
+
+/* A transparent hole in the fixed overlay never re-layers or clips the page. */
+@property --pap-radius {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+.intro[data-exit] .hold { display: none }
+.intro[data-exit] .copy { animation: recede .32s ease-in both }
+.intro[data-exit] .signature { animation: recede .2s ease-in both }
+.intro[data-exit] .orrery { animation: launch .59s ease-in both }
+.intro[data-exit] .dust { animation: disperse .46s ease-in both }
+.intro[data-exit="fade"] { animation: fade .46s ease-in-out both }
+.intro[data-exit="portal"] {
+  mask-image: radial-gradient(circle at 50% var(--axis), transparent calc(var(--pap-radius) - 1px), black var(--pap-radius));
+}
+.intro[data-exit="portal"]::after {
+  content: "";
+  background: radial-gradient(circle at 50% var(--axis),
+    #fff1bd var(--pap-radius), #ffc048 calc(var(--pap-radius) + 2px),
+    #ffab2438 calc(var(--pap-radius) + 6px), transparent calc(var(--pap-radius) + 32px));
+}
+.intro[data-exit="portal"],
+.intro[data-exit="portal"]::after {
+  animation: portal .56s cubic-bezier(.55, .04, .42, .98) .09s both;
+}
+@keyframes recede { to { opacity: 0; transform: scale(.87) } }
+@keyframes launch { to { transform: rotate(22deg) scale(1.25) } }
+@keyframes disperse { to { transform: scale(2.1); opacity: 0 } }
+@keyframes fade { to { opacity: 0 } }
+@keyframes portal { to { --pap-radius: 90vmax } }
+
+@media (max-width: 660px) {
+  .far, .tracks > g:last-child, .wave + .wave, .dust path:last-child { display: none }
+  .tracks { scale: .9 }
+  .mark { animation-name: pulse }
+  .copy { top: calc(var(--axis) + var(--span) * .26) }
+  .kicker { font-size: clamp(9px, 2.5vw, 12px) }
+  .title { margin-top: 1.65svh }
+  .name { font-size: clamp(16px, 4.7vw, 22px) }
+}
+@keyframes pulse { to { transform: scale(1.02) } }
+@media (max-height: 500px) {
+  .intro { --span: 76svh; --axis: 31% }
+  .name { font-size: 14px }
+  .role { font-size: 11px }
+  .hold { bottom: 2svh; padding-top: 3px; font-size: 10px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sky, .orrery, .copy, .core, .hold, .sheen, .stage::before { display: none }
+  .stage { top: 50% }
+  .signature { animation: dawn .15s ease-out both !important }
+  .ink path { stroke: none }
+  .intro[data-exit] { animation: fade .15s ease both !important; mask-image: none }
+  .intro[data-exit]::after { display: none }
+}
