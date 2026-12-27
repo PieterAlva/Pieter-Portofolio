@@ -9,7 +9,7 @@ export function Footer() {
     <footer className="wrap">
       <a
         href={profile.url}
-        aria-label={`${en ? "Official portfolio" : "Portofolio resmi"} ${publicName}`}
+        title={en ? "Official portfolio" : "Portofolio resmi"}
       >
         © {new Date().getFullYear()} {publicName}
       </a>
