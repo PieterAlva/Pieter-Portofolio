@@ -9,7 +9,9 @@ import {
   siTailwindcss,
   siPhp,
   siLaravel,
+  siCodeigniter,
   siFlutter,
+  siKotlin,
   siDart,
   siFirebase,
   siMysql,
@@ -38,35 +40,29 @@ export const groups = [
   [
     "Frontend",
     "Frontend",
+    [siHtml5, siCss, siJavascript, siTypescript, siNextdotjs, siTailwindcss],
+  ],
+  [
+    "Framework & Teknologi",
+    "Frameworks & Technologies",
     [
-      siHtml5,
-      siCss,
-      siJavascript,
-      siTypescript,
-      siReact,
-      siNextdotjs,
-      siTailwindcss,
+      siLaravel,
+      siCodeigniter,
+      { ...siReact, title: "React.JS" },
+      siFlutter,
+      siKotlin,
     ],
   ],
   [
     "Backend",
     "Backend",
-    [siPhp, siLaravel, siNodedotjs, { title: "REST API", Icon: Network }],
+    [siPhp, siNodedotjs, { title: "REST API", Icon: Network }],
   ],
-  ["Aplikasi mobile", "Mobile development", [siFlutter, siDart, siFirebase]],
+  ["Aplikasi mobile", "Mobile development", [siDart, siFirebase]],
   [
     "Basis data",
     "Databases",
     [siMysql, siSqlite, { title: "Firestore", Icon: Cloud }, siGooglesheets],
-  ],
-  [
-    "Desain",
-    "Design",
-    [
-      siFigma,
-      { title: "Canva", Icon: Brush },
-      { title: "UI/UX Design", Icon: PenTool },
-    ],
   ],
   [
     "Alat pengembangan",
@@ -78,6 +74,15 @@ export const groups = [
       siPostman,
       siVercel,
       siUnity,
+    ],
+  ],
+  [
+    "Desain",
+    "Design",
+    [
+      siFigma,
+      { title: "Canva", Icon: Brush },
+      { title: "UI/UX Design", Icon: PenTool },
     ],
   ],
   [

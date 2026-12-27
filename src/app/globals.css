@@ -1631,10 +1631,7 @@ footer a,
   .skills li {
     width: calc(100% / var(--items));
   }
-  .skills > div:first-child li {
-    width: 25%;
-  }
-  .skills > div:nth-child(6) li {
+  .skills ul:has(> :nth-child(5)) li {
     width: 33.333%;
   }
 }
@@ -1667,10 +1664,10 @@ footer a,
   .skills > div:nth-child(6) {
     grid-column: 1 / -1;
   }
-  .skills > div:nth-last-child(-n+3) {
+  .skills > div:is(:nth-child(2), :nth-child(3)) {
     grid-column: span var(--items);
   }
-  .skills > div:is(:nth-child(3), :nth-child(5), :nth-last-child(-n+2))::after {
+  .skills > div:is(:nth-child(3), :nth-child(5), :nth-child(8), :nth-child(10))::after {
     content: "";
   }
 }
@@ -1690,14 +1687,18 @@ footer a,
   .skills > div {
     grid-column: span var(--items);
   }
-  .skills > div:not(:nth-child(3n + 1))::after {
+  .skills > div:not(:first-child, :nth-child(4), :nth-child(7))::after {
     content: "";
+  }
+  .skills > div:nth-child(4),
+  .skills > div:nth-child(n + 7) {
+    grid-column: span calc(var(--items) + 1);
   }
   .skills > div:nth-child(6) {
     grid-column: span 7;
   }
-  .skills > div:nth-last-child(-n+3) {
-    grid-column: span calc(var(--items) + 2);
+  .skills > div:nth-child(8) {
+    grid-column: span 3;
   }
 }
 @media (min-width: 760px) {
