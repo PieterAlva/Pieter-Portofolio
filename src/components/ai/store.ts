@@ -11,6 +11,7 @@ import {
   type ChatInput,
 } from "@/lib/ai/chat";
 import { modeHistory, routeChat, type Source } from "@/lib/ai/router";
+import { readAnswer, silence } from "../audio/session";
 
 export const errors = {
   disabled: [
@@ -41,6 +42,7 @@ export const errors = {
   ],
 };
 export type Turn = {
+  voice?: string;
   q: string;
   a: string;
   actions: string[];
@@ -95,6 +97,7 @@ function restore(): State {
           c.turns.length <= maxTurns &&
           c.turns.every(
             (t) =>
+              t.voice === undefined &&
               typeof t.q === "string" &&
               t.q.length <= maxPrompt &&
               typeof t.a === "string" &&
@@ -117,17 +120,22 @@ function restore(): State {
 }
 
 function update(changes: Partial<State>, persist = true) {
+  const previous = state.chats;
   state = { ...state, ...changes };
   if (persist) {
     const { chats, active, mode } = state;
     try {
       // Limit the combined archive as well as individual conversations.
       let archive = chats;
-      let data = JSON.stringify({ chats: archive, active, mode });
+      const serialize = () =>
+        JSON.stringify({ chats: archive, active, mode }, (key, v) =>
+          key === "voice" ? undefined : v,
+        );
+      let data = serialize();
       while (data.length > 1500000 && archive.length > 1) {
         const oldest = archive.findLast((c) => c.id !== active);
         archive = archive.filter((c) => c !== oldest);
-        data = JSON.stringify({ chats: archive, active, mode });
+        data = serialize();
       }
       if (!chats.length && mode === "auto") localStorage.removeItem(key);
       else localStorage.setItem(key, data);
@@ -135,6 +143,15 @@ function update(changes: Partial<State>, persist = true) {
     } catch {
       state = { ...state, unsaved: true };
     }
+  }
+  if (persist && previous !== state.chats) {
+    const kept = new Set(
+      state.chats.flatMap((c) => c.turns.map((t) => t.voice)),
+    );
+    for (const chat of previous)
+      for (const turn of chat.turns)
+        if (turn.voice && !kept.has(turn.voice))
+          URL.revokeObjectURL(turn.voice);
   }
   listeners.forEach((fn) => fn());
 }
@@ -161,6 +178,7 @@ export function switchMode(mode: Mode) {
   if (!state.busy) update({ mode });
 }
 export function choose(id = "") {
+  silence();
   if (!state.busy) update({ active: id, draft: "" });
 }
 export function rename(id: string, title: string) {
@@ -173,6 +191,7 @@ export function rename(id: string, title: string) {
 }
 export function remove(id?: string) {
   if (state.busy) return;
+  silence();
   const chats = id ? state.chats.filter((c) => c.id !== id) : [];
   update({
     chats,
@@ -223,14 +242,30 @@ async function stream(
   }
 }
 
+export function askByVoice(q: string, en: boolean, settings: AgentSettings) {
+  if (state === initial) state = restore();
+  if (
+    state.busy ||
+    state.draft ||
+    containsCredential(q) ||
+    q.length > maxPrompt ||
+    (!settings.enabled && state.mode === "general")
+  )
+    return false;
+  void send(q, en, settings, false, undefined, true);
+  return true;
+}
 export async function send(
   question: string,
   en: boolean,
   settings: AgentSettings,
   retry = false,
+  voice?: string,
+  speak = false,
 ) {
   const q = question.trim();
   if (!q || q.length > maxPrompt || state.busy || containsCredential(q)) return;
+  silence();
   const current = state.chats.find((c) => c.id === state.active);
   const previous = (current?.turns || [])
     .slice(0, retry ? -1 : undefined)
@@ -251,6 +286,7 @@ export async function send(
   const plan = routeChat(input, settings.expertise);
   const match = plan.portfolio;
   const turn: Turn = {
+    voice: retry ? current?.turns.at(-1)?.voice : voice,
     q,
     a: "",
     actions: match?.actions || [],
@@ -262,6 +298,8 @@ export async function send(
       ...state.chats.filter((c) => c.id !== chat.id),
     ].slice(0, maxChats);
     update({ chats, active: chat.id, busy }, !busy);
+    if (!busy && speak && turn.a && !turn.error)
+      readAnswer(turn.a, chat.id + "-" + previous.length, en);
   }
   if (!retry) draft("");
   if (plan.direct || (!settings.enabled && !plan.serverCheck)) {

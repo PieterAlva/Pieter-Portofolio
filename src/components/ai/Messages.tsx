@@ -1,7 +1,17 @@
 import Link from "next/link";
 import { memo, useRef, useState } from "react";
 import Markdown, { type Components } from "react-markdown";
-import { ArrowUpRight, Check, Copy, RefreshCw, X } from "lucide-react";
+import {
+  ArrowUpRight,
+  Check,
+  Copy,
+  RefreshCw,
+  X,
+  Volume2,
+  Square,
+} from "lucide-react";
+import { AudioClip } from "./VoiceNote";
+import { useAudioSession, readAnswer, silence } from "../audio/session";
 import { usePreferences } from "../PreferencesProvider";
 import { linkFor } from "@/lib/ai/portfolio";
 import { errors, type Turn } from "./store";
@@ -81,11 +91,13 @@ const components: Components = {
 };
 
 export const Exchange = memo(function Exchange({
+  id,
   turn,
   busy,
   retry,
   navigate,
 }: {
+  id: string;
   turn: Turn;
   busy: boolean;
   retry?: () => void;
@@ -101,7 +113,10 @@ export const Exchange = memo(function Exchange({
       : "Buat ulang";
   return (
     <article className={s.exchange}>
-      <div className={s.question}>{turn.q}</div>
+      <div className={s.question}>
+        {turn.voice && <AudioClip url={turn.voice} />}
+        {turn.q}
+      </div>
       <div className={s.answer}>
         <div className={s.source}>
           <Logo size={28} busy={busy} />
@@ -165,6 +180,7 @@ export const Exchange = memo(function Exchange({
         {!busy && (
           <div className={s.tools}>
             {turn.a && <CopyButton content={() => turn.a} />}
+            {turn.a && <Speak message={turn.a} id={id} />}
             {retry && turn.error !== "disabled" && (
               <button
                 aria-label={regenerate}
@@ -181,3 +197,27 @@ export const Exchange = memo(function Exchange({
     </article>
   );
 });
+
+function Speak({ message, id }: { message: string; id: string }) {
+  const { en } = usePreferences();
+  const { speaking, recording, preview } = useAudioSession();
+  const active = speaking === id;
+  const label = active
+    ? en
+      ? "Stop reading"
+      : "Hentikan pembacaan"
+    : en
+      ? "Read aloud"
+      : "Bacakan jawaban";
+  return (
+    <button
+      type="button"
+      disabled={recording || preview}
+      aria-label={label}
+      title={label}
+      onClick={() => (active ? silence() : readAnswer(message, id, en))}
+    >
+      {active ? <Square fill="currentColor" /> : <Volume2 />}
+    </button>
+  );
+}

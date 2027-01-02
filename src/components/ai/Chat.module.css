@@ -271,7 +271,7 @@
   color: var(--muted);
 }
 .controls {
-  gap: 14px;
+  gap: 6px;
   justify-content: flex-end;
   margin-top: 6px;
 }
@@ -341,7 +341,95 @@
 }
 .panel .controls {
   margin-top: 0;
-  gap: 9px;
+  gap: 3px;
+}
+.controls [aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--soft);
+}
+.panel .count,
+.note + textarea + .controls .count {
+  display: none;
+}
+.note {
+  padding: 6px 6px 8px;
+  border-bottom: 1px solid var(--line);
+}
+.note small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  margin: 3px 0;
+}
+.note > div,
+.record {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.note > div {
+  justify-content: space-between;
+}
+.note time {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  font-size: 12px;
+}
+.note meter {
+  flex: 1;
+  min-width: 0;
+  max-width: 100px;
+}
+.note audio,
+.question audio {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+}
+.record {
+  color: var(--accent);
+}
+.question:has(audio) {
+  width: min(100%, 350px);
+  max-width: 100%;
+}
+.question audio {
+  margin-bottom: 6px;
+}
+@media (max-width: 460px) {
+  .controls .count {
+    display: none;
+  }
+  .workspace .top {
+    gap: 0;
+    padding-inline: 6px;
+  }
+  .workspace .name strong {
+    font-size: 13px;
+  }
+  .controls,
+  .panel .controls {
+    gap: 1px;
+  }
+}
+.composer {
+  max-height: max(110px, calc(var(--view) - 154px));
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.controls .count[data-limit="true"] {
+  display: block;
+  position: absolute;
+  right: 10px;
+  bottom: 100%;
+  padding: 2px 8px;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--band);
+  border-radius: 9px;
 }
 .panel .privacy {
   font-size: 11px;

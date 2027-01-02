@@ -74,7 +74,12 @@ export default function RootLayout({
       <body className={manrope.className}>
         <HorizonIntro />
         <PreferencesProvider>
-          <SiteShell settings={agentSettings()}>{children}</SiteShell>
+          <SiteShell
+            settings={agentSettings()}
+            buildYear={new Date().getFullYear()}
+          >
+            {children}
+          </SiteShell>
         </PreferencesProvider>
       </body>
     </html>

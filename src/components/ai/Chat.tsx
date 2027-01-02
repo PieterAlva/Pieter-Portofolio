@@ -12,6 +12,8 @@ import {
   CodeXml,
   Cpu,
   Languages,
+  Volume2,
+  VolumeX,
   Maximize2,
   Minus,
   Moon,
@@ -45,6 +47,9 @@ import {
   useChat,
 } from "./store";
 import { Exchange } from "./Messages";
+import { useVoiceNote } from "./VoiceNote";
+import { AudioButton } from "../audio/AudioButton";
+import { setSession, useAudioSession, silence } from "../audio/session";
 import s from "./Chat.module.css";
 
 const prompts = [
@@ -208,6 +213,11 @@ export default function Chat({
   const { en, light, toggle } = usePreferences();
   const chat = useChat();
   const { current, mode, busy } = chat;
+  const voice = useVoiceNote(chat.active, en, chat.draft);
+  const { reading } = useAudioSession();
+  const readLabel = en
+    ? "Read answers automatically"
+    : "Bacakan jawaban otomatis";
   const [side, setSide] = useState<boolean>();
   const [down, setDown] = useState(false);
   const log = useRef<HTMLDivElement>(null);
@@ -254,17 +264,32 @@ export default function Chat({
     if (pin.current && log.current)
       log.current.scrollTop = log.current.scrollHeight;
   }, [current]);
-  function submit(value: string, retry = false) {
-    if (disabled || busy) return;
+  function submit(value: string, retry = false, fromComposer = false) {
+    if (
+      disabled ||
+      busy ||
+      voice.busy ||
+      !value.trim() ||
+      containsCredential(value)
+    )
+      return;
     pin.current = true;
     setDown(false);
-    void send(value, en, settings, retry);
+    void send(
+      value,
+      en,
+      settings,
+      retry,
+      fromComposer ? voice.take() : undefined,
+      reading,
+    );
     input.current?.focus({ preventScroll: true });
   }
   const newLabel = en ? "New chat" : "Chat baru";
   const ask = en ? "Ask Pieter AI" : "Tanya Pieter AI";
   const openSide = en ? "Open sidebar" : "Buka panel samping";
   function fresh() {
+    voice.clear(false);
     choose();
     input.current?.focus({ preventScroll: true });
   }
@@ -297,6 +322,7 @@ export default function Chat({
               <span role="status">{en ? "Responding…" : "Menjawab…"}</span>
             )}
           </div>
+          {!panel && <AudioButton compact />}
           <Control label={newLabel} action={fresh} disabled={busy}>
             <Plus />
           </Control>
@@ -405,6 +431,7 @@ export default function Chat({
                 return (
                   <Exchange
                     key={current.id + "-" + i}
+                    id={current.id + "-" + i}
                     busy={busy && last}
                     turn={turn}
                     navigate={minimize}
@@ -436,9 +463,10 @@ export default function Chat({
             className={s.composer}
             onSubmit={(e) => {
               e.preventDefault();
-              submit(chat.draft);
+              submit(chat.draft, false, true);
             }}
           >
+            {voice.panel}
             <textarea
               ref={input}
               rows={1}
@@ -451,7 +479,7 @@ export default function Chat({
                   : ask + "…"
               }
               maxLength={maxPrompt}
-              disabled={disabled}
+              disabled={disabled || voice.busy}
               value={chat.draft}
               onChange={(e) => draft(e.target.value)}
               onKeyDown={(e) => {
@@ -462,7 +490,7 @@ export default function Chat({
                   e.keyCode !== 229
                 ) {
                   e.preventDefault();
-                  submit(chat.draft);
+                  submit(chat.draft, false, true);
                 }
               }}
             />
@@ -471,7 +499,7 @@ export default function Chat({
                 <select
                   aria-label={en ? "Answer mode" : "Mode jawaban"}
                   value={mode}
-                  disabled={busy}
+                  disabled={busy || voice.busy}
                   onChange={(e) => switchMode(e.target.value as Mode)}
                 >
                   {modes.map((m, i) => (
@@ -486,9 +514,26 @@ export default function Chat({
                 </select>
                 <ChevronDown size={15} />
               </div>
-              <span>
+              <span
+                className={s.count}
+                data-limit={chat.draft.length > maxPrompt - 100}
+              >
                 {chat.draft.length} / {maxPrompt}
               </span>
+              <button
+                className={s.control}
+                type="button"
+                aria-pressed={reading}
+                aria-label={readLabel}
+                title={readLabel}
+                onClick={() => {
+                  if (reading) silence();
+                  setSession({ reading: !reading });
+                }}
+              >
+                {reading ? <Volume2 size={18} /> : <VolumeX size={18} />}
+              </button>
+              {!busy && !disabled && voice.button}
               {busy ? (
                 <button
                   key="stop"
@@ -505,7 +550,9 @@ export default function Chat({
                   type="submit"
                   aria-label={en ? "Send" : "Kirim"}
                   className={s.send}
-                  disabled={!chat.draft.trim() || disabled || sensitive}
+                  disabled={
+                    !chat.draft.trim() || disabled || sensitive || voice.busy
+                  }
                 >
                   <ArrowUp size={20} />
                 </button>

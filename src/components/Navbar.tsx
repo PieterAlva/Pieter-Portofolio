@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Menu, X, Sun, Moon } from "lucide-react";
 import { usePreferences } from "./PreferencesProvider";
 import { PapPaths } from "./PapPaths";
+import { AudioButton } from "./audio/AudioButton";
 const links = [
   ["core-sys", "Beranda", "Home"],
   ["bio-data", "Tentang Saya", "About"],
@@ -98,6 +99,7 @@ export function Navbar() {
             </SectionLink>
           ))}
         </nav>
+        <AudioButton/>
         <div className="actions">
           <button
             onClick={() => toggle("lang")}
